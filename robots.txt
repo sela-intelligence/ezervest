@@ -1,3 +1,2 @@
-# Ezervest is a private members' platform: ask search engines not to index it.
 User-agent: *
-Disallow: /
+Allow: /
