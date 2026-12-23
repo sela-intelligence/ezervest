@@ -1,1 +1,57 @@
-<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ezervest has moved</title><body style="font:18px Arial;padding:28px;color:#062B72"><h2>Ezervest has moved</h2><p><a id="a" href="https://sela-intelligence.github.io/ezervest/portal.html">Continue to the new site</a></p><script>var u="https://sela-intelligence.github.io/ezervest/portal.html"+location.search+location.hash;document.getElementById("a").href=u;location.replace(u)</script>
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ezervest | Member Portal</title><link rel="icon" href="logo.jpg"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#062B72"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Ezervest"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="stylesheet" href="css/portal.css?v=34">
+
+</head><body>
+<header><img src="logo.jpg" alt="Ezervest"><div><b>EZERVEST</b><small>DIGITAL TWIN</small></div><div id="who"></div></header>
+<div id="toast" style="display:none;position:fixed;top:8px;left:8px;right:8px;z-index:9;background:#0D3990;color:#fff;border-radius:12px;padding:14px;box-shadow:0 6px 20px #0005"></div><div id="ezIntro" role="status" aria-label="Ezervest. Loading"><img class="ezi-logo" src="logo.jpg" alt="" width="150" height="150"></div><script>(function(){var o=document.getElementById("ezIntro");if(!o)return;setTimeout(function(){if(o.parentNode)o.parentNode.removeChild(o)},5000)})();</script><main id="app"><div class="ezf" aria-hidden="true"><img class="ezi-logo" src="logo.jpg" alt="" width="150" height="150"></div></main><style>#ezIntro{position:fixed;inset:0;z-index:2147483000;background:#fff;display:flex;align-items:center;justify-content:center}.ezf{min-height:100vh;display:flex;align-items:center;justify-content:center;background:#fff}.ezi-logo{display:block;width:150px;max-width:44vw;height:auto}</style><script>
+window.__ezervestStartupError = function (message) {
+  var app = document.getElementById('app'); if (!app) return; var io = document.getElementById('ezIntro'); if (io && io.parentNode) io.parentNode.removeChild(io);
+  var safe = String(message || 'Startup did not complete').replace(/[&<>"']/g, function (c) { return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]); });
+  app.innerHTML = '<section style="max-width:620px;margin:28px auto;padding:22px;border:1px solid #e6c66f;border-radius:14px;background:#fff;color:#102a55;font:15px/1.55 Arial,sans-serif"><h2 style="margin:0 0 8px;color:#062b72">Ezervest is having trouble starting</h2><p style="margin:0 0 12px">The portal could not finish loading. Please check your internet connection, refresh the page, or try again shortly.</p><p style="margin:0;color:#65728a;font-size:12px;overflow-wrap:anywhere">Technical detail: '+safe+'</p><button type="button" onclick="location.reload()" style="margin-top:16px;padding:11px 16px;border:0;border-radius:9px;background:#0d3990;color:#fff;font-weight:700">Reload portal</button></section>';
+};
+window.addEventListener('error', function(e) { if(window.__ezervestBootReady)return; if(e&&e.target&&/exceljs|fonts\.googleapis|\.css(\?|$)/.test(e.target.src||e.target.href||''))return; if(e&&e.target&&(e.target.src||e.target.href)) window.__ezervestStartupError('A required file could not be loaded: '+(e.target.src||e.target.href)); else if(e&&e.message) window.__ezervestStartupError(e.message); }, true);
+window.addEventListener('unhandledrejection', function(e) { var r=e&&e.reason; window.__ezervestStartupError(r&&r.message?r.message:'A startup request failed'); });
+</script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
+<script async src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
+<script src="js/core.js?v=42"></script>
+<script src="js/shared.js?v=25"></script>
+<script src="js/resumeimport.js?v=9"></script>
+<script src="js/resumeread.js?v=4"></script>
+<script src="js/resumepdf.js?v=9"></script>
+<script src="js/member.js?v=49"></script><script src="js/resume-order.js?v=1"></script>
+<script src="js/admin.js?v=17"></script>
+<script src="js/secretary.js?v=20"></script>
+<script src="js/auditor.js?v=11"></script>
+<script src="js/cio.js?v=14"></script>
+<script src="governance-content.js?v=11"></script>
+<script src="js/governance.js?v=13"></script>
+<script src="js/voting.js?v=14"></script>
+<script src="js/polls.js?v=14"></script>
+<script src="js/voice.js?v=12"></script>
+<script src="js/community.js?v=38"></script><script src="js/message-edit.js?v=1"></script>
+<script src="js/proposals.js?v=8"></script>
+<script src="js/secview.js?v=6"></script>
+<script src="js/push.js?v=6"></script>
+<script src="js/cfo.js?v=26"></script>
+<script src="js/directory.js?v=11"></script>
+<script src="js/mailer.js?v=6"></script>
+<script src="js/hub.js?v=13"></script>
+<script src="js/checkin.js?v=7"></script>
+<script src="js/restore.js?v=6"></script>
+<script src="js/state.js?v=32"></script>
+<script src="js/noticeboard.js?v=15"></script><script src="js/noticeboard-polish.js?v=2"></script>
+
+<script src="js/history.js?v=16"></script>
+<script src="js/nowpay.js?v=32"></script>
+<script src="js/offline.js?v=6"></script>
+
+<link rel="stylesheet" href="brand.css?v=33">
+<link rel="stylesheet" href="css/community.css?v=30">
+<link rel="stylesheet" href="css/noticeboard.css?v=20"><link rel="stylesheet" href="css/noticeboard-polish.css?v=1">
+<script>window.setTimeout(function(){if(window.__ezervestBootReady)return;var d=!window.firebase?'The Firebase service (gstatic.com) did not load. Check your data or Wi-Fi, then reload.':'The sign-in screen did not initialise. A required startup script may be unavailable.';if(window.__ezervestStartupError)window.__ezervestStartupError(d);},40000);</script>
+</body></html>
