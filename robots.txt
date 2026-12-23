@@ -1,2 +1,7 @@
 User-agent: *
+Disallow: /portal
+Disallow: /literacy
+Disallow: /documents/
+Disallow: /*.pdf$
+Allow: /library
 Allow: /

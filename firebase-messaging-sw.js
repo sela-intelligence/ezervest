@@ -6,7 +6,7 @@
 const EZ_CACHE = 'ez-offline-v1';
 const EZ_BASE = self.registration.scope;
 const ez = p => new URL(p, EZ_BASE).href;
-const EZ_SHELL = ['portal.html', 'index.html', 'logo.jpg', 'icon-192.png', 'icon-512.png', 'manifest.webmanifest'];
+const EZ_SHELL = ['portal.html', 'index.html', 'roe.html', 'logo.jpg', 'icon-192.png', 'icon-512.png', 'manifest.webmanifest'];
 const ezExternal = u => (u.hostname === 'www.gstatic.com' && u.pathname.indexOf('/firebasejs/') === 0) || u.hostname === 'cdn.jsdelivr.net' || u.hostname === 'fonts.googleapis.com' || u.hostname === 'fonts.gstatic.com';
 const ezCross = u => new URL(u).origin !== self.location.origin;
 
