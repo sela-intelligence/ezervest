@@ -1,6 +1,6 @@
 /* Ezervest service worker: (1) message alerts + "delivered" receipt, (2) offline copy of the portal.
    To force every device to rebuild its stored copy, change EZ_CACHE. */
-const EZ_CACHE = 'ez-offline-v3';
+const EZ_CACHE = 'ez-offline-v4';
 
 /* ---- 1) Push alerts. Wrapped so a failure here cannot stop offline mode. ---- */
 try {
