@@ -41,6 +41,6 @@ footer .fl{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 28px;paddi
 .read ul,.read ol{margin:0 0 10px;padding:0;list-style:none}.read li{position:relative;margin:0 0 8px;padding-left:36px}
 .read ul li::before{content:"";position:absolute;left:8px;top:.65em;width:8px;height:8px;border-radius:50%;background:#E0A830}
 .read ol{counter-reset:n}.read ol li::before{counter-increment:n;content:counter(n);position:absolute;left:0;top:1px;width:24px;height:24px;border-radius:50%;background:#041A4B;color:#F3CB6A;font:700 13px/24px Arial,sans-serif;text-align:center}
-.read .g{display:block;margin:12px 0;border:1px solid #E1E9F7;border-radius:18px;overflow:hidden}
-.read .g>div{padding:14px 18px;border-radius:0;box-shadow:none;border-left:4px solid #E0A830}.read .g>div+div{border-top:1px solid #E1E9F7}
-.read .g h3{font-size:18px;margin:0 0 2px}.read .g span{color:#65728a;font-size:15px}
+.read .g{display:grid;grid-template-columns:1fr;gap:14px;margin:14px 0}
+.read .g>div{padding:20px 24px;border:0;border-radius:26px;box-shadow:none;background:linear-gradient(140deg,#EEF3FF,#FEF8E8)}
+.read .g h3{font-size:21px;margin:0 0 4px}.read .g span{color:#65728a;font-size:15px}
