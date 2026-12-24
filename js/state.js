@@ -8,7 +8,7 @@ const auth=firebase.auth(),db=firebase.firestore(),storage=firebase.storage?fire
 try{db.enablePersistence({synchronizeTabs:true}).catch(e=>console.warn('Offline data cache unavailable:',e&&e.code||e))}catch(e){}
 const $=id=>document.getElementById(id),esc=s=>String(((_n)=>_n!=null?_n:(''))(s)).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const NF=n=>'UGX '+Number(n||0).toLocaleString('en-US'),MONEY=['saving','subscription','share','fine','dividend'],LB={saving:'Savings',subscription:'Subscription',share:'Shares',fine:'Fine',dividend:'Dividend',attendance:'Attendance',reading:'Reading'};
-let U,me,membersLoadError='',tab='home',menuReturnTab='home',memberQuery='',memberStatus='all',mine=[],queue=[],members={},anns=[],posts=[],votes=[],events=[],sugs=[],svs=[],resp=[],sessions=[],motions=[],checks=[],ballots=[],profs=[],myProf=null,intros=[],dirq='',acks=[],reviews=[],kin=null,certs=[],notes=[],transfers=[],apos=[],allA=[],libq='',yrSel=new Date().getFullYear(),minutes=[],investments=[],bizProps=[],auditQs=[],attendanceMeetingId='',attendanceDate=new Date().toISOString().slice(0,10),attendanceFilter='',cashPositions=[],budgets=[],dividendRuns=[],financialPeriods=[],reconciliations=[],agendas=[],resolutions=[],actionLog=[];
+let U,me,membersLoadError='',tab='home',menuReturnTab='home',memberQuery='',memberStatus='all',mine=[],queue=[],members={},anns=[],posts=[],votes=[],events=[],sugs=[],svs=[],resp=[],sessions=[],motions=[],checks=[],ballots=[],profs=[],myProf=null,intros=[],dirq='',acks=[],reviews=[],kin=null,certs=[],notes=[],transfers=[],apos=[],allA=[],libq='',yrSel=new Date().getFullYear(),minutes=[],investments=[],bizProps=[],auditQs=[],attendanceMeetingId='',attendanceDate=ymd(new Date()),attendanceFilter='',cashPositions=[],budgets=[],dividendRuns=[],financialPeriods=[],reconciliations=[],agendas=[],resolutions=[],actionLog=[];
 const show=h=>$('app').innerHTML=h,note=(id,x,ok)=>{$(id).className='msg'+(ok?' ok':'');$(id).textContent=x.message||x}; const isCertificateAdmin=()=>!!(U&&me&&me.role==='admin'&&(U.email||'').toLowerCase()===ADMIN&&U.emailVerified===true);
 const OFF=()=>['cfo','secretary','auditor','cio','admin'].includes(me.role);
 const isCfo=()=>!!me&&me.role==='cfo'&&me.status==='active';
@@ -124,14 +124,17 @@ let mySub=undefined,mySubLoading=false,kinEdit=false,ninShown=false;
 var mySubUid=null;
 var mySubErr=false;
 const cv=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
-const expE=cfoExport,expM=()=>csv([['Name','Email','Status','Role','Lock-in','Joined']].concat(Object.values(members).map(m=>[m.name,m.email,m.status,m.role,m.lockPeriod,m.joinedAt&&m.joinedAt.toDate?m.joinedAt.toDate().toISOString().slice(0,10):''])),'ezervest_members.csv');
+const expE=cfoExport,expM=()=>csv([['Name','Email','Status','Role','Lock-in','Joined']].concat(Object.values(members).map(m=>[m.name,m.email,m.status,m.role,m.lockPeriod,m.joinedAt&&m.joinedAt.toDate?ymd(m.joinedAt.toDate()):''])),'ezervest_members.csv');
 
 const pq=q=>{const p=q.split('|');return{t:p[0].trim(),o:p[1]?p[1].split(',').map(x=>x.trim()).filter(Boolean):[]}};
 const tally=mo=>{const pres=checks.filter(c=>c.session===mo.session).length,reg=Object.values(members).filter(m=>m.status==='active').length,bs=ballots.filter(b=>b.motion===mo.id),f=bs.filter(b=>b.choice==='for').length,a=bs.filter(b=>b.choice==='against').length,ab=bs.filter(b=>b.choice==='abstain').length,v=f+a,q=pres*2>reg;return{f,a,ab,pres,reg,q,pass:q&&v>0&&(mo.threshold==='twothirds'?f*3>=v*2:f*2>v)}};
 const csvl=v=>String(v||'').split(',').map(x=>x.trim().slice(0,40)).filter(Boolean).slice(0,8);
 const ovl=(a,b)=>(a||[]).filter(x=>(b||[]).some(y=>y.toLowerCase()===x.toLowerCase())).length;
 
-const AI={saving:'💰',subscription:'🧾',share:'📈',fine:'⚠️',dividend:'🎁'},byName=(a,b)=>a.name.localeCompare(b.name),today=()=>new Date().toISOString().slice(0,10);
+const AI={saving:'💰',subscription:'🧾',share:'📈',fine:'⚠️',dividend:'🎁'},byName=(a,b)=>a.name.localeCompare(b.name),today=()=>ymd(new Date());
 const reqFor=(j,d)=>{if(!j)return 0;const mo=(d.getFullYear()-j.getFullYear())*12+d.getMonth()-j.getMonth();return mo<0?0:ezSave(mo)};
 let gr=[],lf={u:'',t:'',m:''};
 const blank=()=>({u:'',t:'saving',d:today(),v:'',r:''});
+
+// Calendar date in the device's own time zone (toISOString() gives the UTC date, a day early after local midnight in Uganda).
+function ymd(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}

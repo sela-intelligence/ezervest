@@ -509,7 +509,7 @@ const PREVIOUS_SAVING_SHARE_PRICE=30000;
 function previousMemberIdentityKey(x){return String(x.membershipNumber||x.memberName||x.id).trim().toLowerCase();}
 function previousMemberShareUnits(x){const key=previousMemberIdentityKey(x),balance=previousFundsCache.filter(v=>(v.status||'held')==='held'&&previousMemberIdentityKey(v)===key).reduce((n,v)=>n+(Number(v.savingsAmount)||0),0);return Math.floor((balance+1e-8)/PREVIOUS_SAVING_SHARE_PRICE);}
 function previousFundsTotals(){const held=previousFundsCache.filter(x=>(x.status||'held')==='held'),savings=held.reduce((n,x)=>n+(Number(x.savingsAmount)||0),0),subscriptions=held.reduce((n,x)=>n+(Number(x.subscriptionAmount)||0),0),groups={};held.forEach(x=>{const key=previousMemberIdentityKey(x);groups[key]=(groups[key]||0)+(Number(x.savingsAmount)||0);});const shareUnits=Object.values(groups).reduce((n,balance)=>n+Math.floor((balance+1e-8)/PREVIOUS_SAVING_SHARE_PRICE),0);return {savings,subscriptions,shareUnits,records:held.length};}
-function previousFundsToday(){return new Date().toISOString().slice(0,10);}
+function previousFundsToday(){return ymd(new Date());}
 function previousFundsPage(){
  if(!isCfo())return '<section class="card"><p>Only the CFO can access previous members’ funds.</p></section>';
  if(!previousFundsLoaded&&!previousFundsLoading)setTimeout(loadPreviousFunds,0);
