@@ -1,5 +1,10 @@
 # Changelog
 
+## v28 (2026-12-24) - Cleanup
+- Removed the unused audio meetings code (screen, styles, rules, tests, secretary tick box). Publish `firestore.rules`.
+- Removed the "Rules of Engagement" link on the Page not found page.
+- Removed an old zip, stale script copies, duplicate PDFs and page backups. Older update notes moved to `docs/archive/`.
+
 ## v27.1 (2026-12-12) - Fix: NowPay recorded unfinished payments
 - **Cause:** tapping Pay saves a payment journey before any money has moved, and the CFO's live listener (`js/core.js`) copied every such journey into the approval queue as a pending ledger entry, so abandoned or not-yet-paid attempts showed as "payments awaiting approval" (also on the member's pending strip).
 - **Fix (`js/nowpay.js`):** a journey is mirrored into the CFO ledger only after the member submits the Transaction ID from their payment message. Members still see "Not finished · add your Transaction ID" and the banner for unfinished payments.

@@ -48,5 +48,3 @@ See `DEPLOYMENT_GUIDE.md` for the full checklist. Never publish `firestore.rules
 - Keep the repository **private**: it contains the Firebase web config, rules and governance documents.
 - After the first `npm install`, commit the generated `package-lock.json`.
 
-## Audio meetings (`js/meeting.js`, `css/meeting.css`)
-Services > Audio meetings. Officers (Administrator, CFO, Secretary, CIO) schedule; every active member joins by audio from the browser; the Auditor is a listener with read access to attendance. The host starts the room from 10 minutes before the scheduled time. Data lives in `audioMeetings/{id}` and its `participants`, `attendance`, `signals`, `chat` and `reactions` sub-collections (rules in `firestore.rules`, tests in `meetings.rules.test.js`, quick check `node tools/meeting-check.js`). Needs `Permissions-Policy: microphone=(self)` in `firebase.json`. **Publish the new `firestore.rules`.** Details and limits: see CHANGELOG v23.

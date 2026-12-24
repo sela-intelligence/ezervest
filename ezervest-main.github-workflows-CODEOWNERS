@@ -1,0 +1,6 @@
+# Replace @your-github-username with the real GitHub handle(s) or team, then uncomment.
+# Security-critical files need an owner's review before merge.
+# /firestore.rules   @your-github-username
+# /storage.rules     @your-github-username
+# /firebase.json     @your-github-username
+# /.github/          @your-github-username
