@@ -1,5 +1,10 @@
 # Changelog
 
+## v29.1 (2026-12-24) - Calendar dates and subscription prompt
+- Dates were built with `toISOString()`, which gives the UTC date. In Uganda this moved the subscription year boundaries back one day, and showed yesterday as "today" between midnight and 3 a.m. Now uses `ymd()` (`js/state.js`).
+- Overview no longer suggests an annual subscription when nothing is owed.
+- New check: `tools/date-check.js`. No rules, schema or design changes.
+
 ## v29 (2026-12-24) - Investment Portfolio; digital twin content removed from the public website
 - "Products and services" is now "Investment Portfolio" (`portfolio.html`): allocation pie chart above Prospective Investments, which holds the Investment Portfolio Framework.
 - New CIO page "Investment portfolio" (`js/cio-portfolio.js`) publishes `portfolio/public`. **Publish `firestore.rules` first.**
