@@ -27,6 +27,7 @@
       "CHANGELOG.md",
       "CONTRIBUTING.md",
       "*.zip",
+      "Ezervest-files-to-delete.txt",
       "*.test.js",
       "**/*.test.js",
       "*.github-CODEOWNERS",
