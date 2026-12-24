@@ -27,3 +27,9 @@ body:has(.portal-content.office){background:#fff}
 #app#app#app .portal-content.office.office.office.office .cfo-metric>*,#app#app#app .portal-content.office.office.office.office .cfo-metric-top span{display:block!important;color:#fff!important}
 #app#app#app .portal-content.office.office.office.office .cfo-metric :is(strong,b){color:#E0A830!important;font-size:24px!important;overflow-wrap:anywhere}
 #app#app#app .portal-content.office.office.office.office .official-cfo>.ot-entry{margin-top:14px!important}
+/* Dashboard tiles (hub pages) */
+#app#app#app .portal-content.office.office.office.office .ez-dgrid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important}
+#app#app#app .portal-content.office.office.office.office .ez-tile{display:flex!important;flex-direction:column;align-items:center;text-align:center;background:#062B72!important;border:0!important;border-radius:24px!important;padding:20px 10px!important;box-shadow:0 14px 28px rgba(6,43,114,.18)!important}
+#app#app#app .portal-content.office.office.office.office .ez-tile *{color:#fff!important;text-align:center}
+#app#app#app .portal-content.office.office.office.office .ez-tile-icon{display:grid!important;place-items:center;width:56px!important;height:56px!important;margin:0 auto 10px;border-radius:50%!important;background:#E0A830!important;box-shadow:0 0 0 6px rgba(224,168,48,.25)}
+#app#app#app .portal-content.office.office.office.office .ez-tile-icon,#app#app#app .portal-content.office.office.office.office .ez-tile-icon *{color:#041A4A!important}
