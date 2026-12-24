@@ -1,0 +1,64 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#062B72"><title>Member businesses | Ezervest</title><meta name="description" content="Businesses built by Ezervest members."><link rel="icon" href="logo.jpg"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@600&family=Source+Sans+3:wght@400;600&display=swap"><link rel="stylesheet" href="site.css?v=5"></head><body>
+<header><a class="brand" href="index.html"><img src="logo.jpg" alt="">ezervest</a><details><summary aria-label="Menu"><i></i></summary><nav><a href="index.html">Home</a><a href="about.html">What Ezervest is</a><a href="investment-clubs.html">Investment clubs</a><a href="digital-twins.html">Digital twins</a><a href="products.html">Products and services</a><a href="library.html">Library</a><a href="roe.html">Apply to join</a><a href="portal.html">Member sign in</a></nav></details></header>
+<div class="hero "><div class="w"><h1>Member businesses</h1><p>Businesses built by members under the Ezervest umbrella.</p></div></div>
+<main><section><div class="w"><style>.sela{display:grid;gap:28px;margin-bottom:56px;align-items:start}@media(min-width:760px){.sela{grid-template-columns:2fr 3fr}}.sela img{width:100%;height:auto;border-radius:20px;display:block}.sela h2{margin:0}.sela details{border-top:1px solid #E6EDFB;padding:14px 0}.sela summary{cursor:pointer;font-weight:600;color:#062B72}.oc{margin-top:18px;border:1px solid #E6EDFB;border-radius:18px;overflow:hidden;background:#fff}.oc-h{display:flex;gap:14px;align-items:center;padding:16px;background:#041A4B;color:#fff}.oc-av{flex:none;width:48px;height:48px;border-radius:50%;background:#E0A830;color:#041A4B;display:grid;place-items:center;font-weight:700}.oc-h small{display:block;color:#C9D6F2;font-size:13px}.oc-h strong{font-size:18px;line-height:1.3}.oc a.oc-r{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:13px 16px;border-top:1px solid #E6EDFB;text-decoration:none;color:#062B72}.oc-r span{color:#65728a;font-size:14px}.oc-r b{font-weight:600;text-align:right;overflow-wrap:anywhere;min-width:0}.sela .ab{white-space:pre-line}</style><div id="bz"></div><p id="bzNote" role="status">Loading businesses…</p></div></section></main>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+(function(){
+ var list=document.getElementById('bz'),note=document.getElementById('bzNote');
+ var SELA={name:'SelaBI Ltd',owner:'Muganyizi Hosea',tagline:'Business intelligence company, at the forefront of MSME intelligence.',flier:'selabi-flier.jpg',
+  about:'SelaBI is a digital twin technology provider. A digital twin is a living digital copy of something real, kept in step with it so you can see it, measure it and steer it. We mirror the systems behind things: workflows, rules, money, trust and behaviour.\n\nManifest it. Measure it. Control it.',
+  solve:'Hidden workflows: approvals, payments and obligations that nobody sees end to end.\nDecisions on guesswork: leaders relying on memory, spreadsheets and late reports.\nReactive control: problems that surface only after the loss, the fine or the dispute.',
+  serve:'Investment clubs and SACCOs: contributions, loans, fines, mobile-money payments, meetings, voting, minutes and member records.\nCompanies: operations, cash flow, assets and teams.\nInstitutions: governance, records and compliance.\nFamilies: budgets, property, goals and succession.\nDemonstrated in a case study: Ezervest.',
+  steps:'Discover your rules, flows and roles.\nModel them as a living twin.\nPilot with a small group.\nGo live with training and record migration.\nSupport and grow.',
+  pricing:'Clubs and SACCOs: a one-time setup of UGX 500,000, then 1% of members\u2019 savings each month (minimum UGX 30,000, maximum UGX 200,000).\nFounding offer for the first five groups: 40% off setup (UGX 300,000), with a 12-month term, feedback and a reference.\nCompanies and institutions: quoted individually.',
+  email:'selabiltd@gmail.com',phone:'+256 791 086 774'};
+ function el(t,text,parent){var e=document.createElement(t);if(text)e.textContent=text;parent.appendChild(e);return e}
+ function section(title,text,tag,parent){
+  var lines=String(text||'').split('\n').map(function(x){return x.trim()}).filter(Boolean);if(!lines.length)return;
+  var d=el('details','',parent);el('summary',title,d);var l=el(tag,'',d);
+  lines.forEach(function(x){var li=el('li','',l),m=x.match(/^([^:]{2,60}):\s+(.*)$/);if(m){el('b',m[1]+': ',li);li.appendChild(document.createTextNode(m[2]))}else li.textContent=x});
+ }
+ function link(text,href,parent){var a=el('a',text,parent);a.href=href;return a}
+ function contacts(b,parent){
+  var web=b.link&&/^https?:\/\//i.test(b.link)?b.link:'';
+  if(!(b.owner||b.phone||b.email||web))return;
+  var box=el('div','',parent);box.className='oc';
+  if(b.owner){
+   var h=el('div','',box);h.className='oc-h';
+   el('span',b.owner.trim().split(/\s+/).slice(0,2).map(function(w){return w.charAt(0).toUpperCase()}).join(''),h).className='oc-av';
+   var n=el('div','',h);el('small','Business owner',n);el('strong',b.owner,n);
+  }
+  function row(label,value,href,out){var r=el('a','',box);r.className='oc-r';r.href=href;el('span',label,r);el('b',value,r);if(out){r.target='_blank';r.rel='noopener'}}
+  if(b.phone){
+   var num=b.phone.replace(/[^0-9+]/g,''),wa=num.replace(/^\+/,'').replace(/^0(?=\d{9}$)/,'256');
+   row('Call',b.phone,'tel:'+num);
+   if(wa.length>=11)row('WhatsApp','Send a message','https://wa.me/'+wa,true);
+  }
+  if(b.email)row('Email',b.email,'mailto:'+b.email);
+  if(web)row('Website',web.replace(/^https?:\/\/(www\.)?/i,'').replace(/\/$/,''),web,true);
+ }
+ function card(b){
+  var a=el('article','',list);a.className='sela';
+  var i=el('img','',a);i.src=b.flier;i.alt=b.name+' flier';i.loading='lazy';
+  var d=el('div','',a);el('h2',b.name,d);
+  if(b.tagline)el('b',b.tagline,el('p','',d));
+  if(b.about)el('p',b.about,d).className='ab';
+  section('What we solve',b.solve,'ul',d);section('Who we serve',b.serve,'ul',d);section('How we work with you',b.steps,'ol',d);section('Pricing',b.pricing,'ul',d);
+  contacts(b,d);
+ }
+ card(SELA);
+ function show(items){
+  /* SelaBI is built into the page, so skip a duplicate added through the admin screen */
+  items.filter(function(b){return !/^\s*sela\s*bi\b/i.test(b.name||'')}).forEach(card);note.textContent='';
+ }
+ try{
+  firebase.initializeApp({apiKey:"AIzaSyBdLzN1n5iyP9AECpLOfydZxXW8g1cGZhc",projectId:"ezervest-digital-roe-be93f",appId:"1:804776204820:web:d785b7d7d4b8188161e501"});
+  firebase.firestore().collection('businesses').orderBy('createdAt','desc').limit(100).get()
+   .then(function(s){show(s.docs.map(function(d){return d.data()}))})
+   .catch(function(){note.textContent='Other businesses could not be loaded. Please try again later.'});
+ }catch(e){note.textContent='Other businesses could not be loaded. Check your connection and reload.'}
+})();
+</script>
+<footer><div class="w"><div class="fl"><a href="about.html">About Us</a><a href="privacy.html">Privacy Policy</a><a href="documents/Ezervest_Rules_of_Engagement_Version_1_0.pdf">Terms and Conditions</a></div><p class="cr">© <span id="yr">2026</span> Ezervest</p></div></footer><script>document.getElementById("yr").textContent=new Date().getFullYear()</script></body></html>

@@ -1587,6 +1587,29 @@ service cloud.firestore {
     }
 
 
+    // MEMBER BUSINESSES: shown on the public website (businesses.html). Only the Administrator may add, change or remove them.
+    match /businesses/{id} {
+      function bizOk(d) {
+        return d.keys().hasOnly(['name', 'owner', 'about', 'phone', 'link', 'flier', 'createdBy', 'createdAt', 'tagline', 'email', 'solve', 'serve', 'steps', 'pricing'])
+          && d.name is string && d.name.size() >= 2 && d.name.size() <= 100
+          && d.owner is string && d.owner.size() <= 100
+          && d.about is string && d.about.size() <= 600
+          && d.phone is string && d.phone.size() <= 30
+          && d.link is string && d.link.size() <= 208 && (d.link == '' || d.link.matches('(?i)https?://.*'))
+          && d.get('tagline', '') is string && d.get('tagline', '').size() <= 150
+          && d.get('email', '') is string && d.get('email', '').size() <= 100
+          && d.get('solve', '') is string && d.get('solve', '').size() <= 800
+          && d.get('serve', '') is string && d.get('serve', '').size() <= 800
+          && d.get('steps', '') is string && d.get('steps', '').size() <= 800
+          && d.get('pricing', '') is string && d.get('pricing', '').size() <= 800
+          && d.flier is string && d.flier.size() <= 700000 && d.flier.matches('data:image/jpeg;base64,.*');
+      }
+      allow read: if true;
+      allow create: if isAdmin() && bizOk(request.resource.data) && request.resource.data.createdAt == request.time;
+      allow update: if isAdmin() && bizOk(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }
