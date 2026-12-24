@@ -1,0 +1,281 @@
+/* Jump (never glide) to the top when a new page opens; the site CSS has smooth scrolling, which made pages slide upwards. */
+function jumpTop(){const h=document.documentElement,b=document.body,p=h.style.scrollBehavior,q=b.style.scrollBehavior;h.style.scrollBehavior='auto';b.style.scrollBehavior='auto';window.scrollTo(0,0);h.scrollTop=0;b.scrollTop=0;h.style.scrollBehavior=p;b.style.scrollBehavior=q}
+/* CORE: login/boot view, data refresh, navigation, page routing (render), menu and bottom bar.
+   DANGER ZONE: every role uses these functions. Edit only when you really mean to change ALL workspaces. */
+
+function authView(){show(`<div class="auth-shell"><aside class="auth-brand"><p class="auth-kicker">EZERVEST · DIGITAL TWIN</p><h1>Building generational wealth, together.</h1><p class="auth-lead">Your membership, contributions and governance records — secure, transparent and always at hand.</p><ul class="auth-motto"><li>Read</li><li>Attend</li><li>Save</li><li>Invest</li><li>Grow</li></ul></aside><div class="card auth-card"><h2>Member portal</h2><p class="sub">Sign in with the email you used for the ROE form.
+New? <a href="roe.html">Complete the ROE first</a>.</p><form id="af"><label class="auth-label" for="ae">Email address</label><input id="ae" type="email" placeholder="you@example.com" autocomplete="email" required><label class="auth-label" for="ap">Password</label><input id="ap" type="password" placeholder="Your password" autocomplete="current-password" required><button class="p w" style="margin-top:14px">Sign in</button></form><button class="l" id="rs" type="button">Forgot password?</button><div id="am" class="msg"></div></div></div>`);
+$('af').onsubmit=async e=>{e.preventDefault();try{await auth.signInWithEmailAndPassword($('ae').value.trim().toLowerCase(),$('ap').value)}catch(x){note('am','Email or password is incorrect.')}};
+$('rs').onclick=async()=>{try{await auth.sendPasswordResetEmail($('ae').value.trim());note('am','Reset email sent.',1)}catch(x){note('am','Enter your email first.')}}}
+
+async function refresh(){
+ const g=c=>db.collection(c),m=x=>x.docs.map(d=>({id:d.id,...d.data()})),safe=q=>q.get().catch(e=>{console.warn('Portal read skipped:',e&&e.code||e);return {docs:[]}});
+ const sv2=['secretary','admin','auditor'].includes(me.role),own=c=>sv2?g(c):g(c).where('uid','==',U.uid);
+ const pm=['admin','cfo','secretary','cio'].includes(me.role),pr=pm||me.role==='auditor';
+ membersLoadError='';
+ const jobs={
+  polls:pm?safe(g('polls')):Promise.all([safe(g('polls').where('status','==','open')),safe(g('polls').where('status','==','closed'))]).then(a=>({docs:[...a[0].docs,...a[1].docs]})),
+  pbal:pr?safe(g('pollBallots')):safe(g('pollBallots').where('uid','==',U.uid)),
+  anns:safe(g('announcements').orderBy('createdAt','desc').limit(10)),govDocs:safe(g('governingDocs')),
+  mine:safe(g('entries').where('uid','==',U.uid)),
+  posts:safe(g('posts').orderBy('createdAt','desc').limit(500)),votes:safe(g('votes')),
+  roster:safe(g('roster')),reacts:safe(g('reactions')),circles:safe(g('circles').orderBy('createdAt','desc').limit(100)),circMem:safe(g('circleMembers')),circPosts:safe(g('circlePosts').orderBy('createdAt','desc').limit(300)),msgTo:safe(g('messages').where('to','==',U.uid)),msgFrom:safe(g('messages').where('from','==',U.uid)),
+  events:safe(g('events').orderBy('start')),notes:safe(g('notices').where('uid','==',U.uid)),
+  transfers:safe(g('transfers')),acks:safe(own('acks')),reviews:safe(own('reviews')),
+  certs:safe((['cfo','admin'].includes(me.role)?g('certs'):g('certs').where('uid','==',U.uid))),
+  sugs:safe(own('suggestions')),svs:safe(g('surveys')),resp:safe(own('responses')),
+  sessions:safe(g('sessions')),motions:safe(g('motions')),checks:safe(own('checkins')),ballots:safe(own('ballots')),
+  profs:safe(g('profiles').where('listed','==',true)),myProf:g('profiles').doc(U.uid).get().catch(()=>null),
+  toIntros:safe(g('intros').where('to','==',U.uid)),fromIntros:safe(g('intros').where('from','==',U.uid)),
+  kin:g('nextOfKin').doc(U.uid).get().catch(()=>null),apos:safe(own('apologies')),
+  minutes:safe(g('minutes').orderBy('createdAt','desc').limit(200)),
+  investments:safe(g('investments').orderBy('updatedAt','desc').limit(200)),
+  bizProps:['cio','admin','auditor'].includes(me.role)?safe(g('businessProposals').orderBy('createdAt','desc').limit(300)):safe(g('businessProposals').where('uid','==',U.uid)),
+  cashPositions:me.role==='cfo'||me.role==='admin'?safe(g('cashPositions').orderBy('asOf','desc').limit(100)):Promise.resolve({docs:[]}),
+  budgets:me.role==='cfo'||me.role==='admin'?safe(g('budgets').orderBy('period','desc').limit(100)):Promise.resolve({docs:[]}),
+  dividendRuns:me.role==='cfo'||me.role==='admin'?safe(g('dividendRuns').orderBy('createdAt','desc').limit(100)):Promise.resolve({docs:[]}),
+  financialPeriods:me.role==='cfo'||me.role==='admin'?safe(g('financialPeriods').orderBy('period','desc').limit(100)):Promise.resolve({docs:[]}),
+  reconciliations:me.role==='cfo'||me.role==='admin'?safe(g('reconciliations').orderBy('createdAt','desc').limit(100)):Promise.resolve({docs:[]}),
+  auditQs:me.role==='admin'||me.role==='cfo'?safe(g('auditQuestions').orderBy('createdAt','desc').limit(200)):safe(g('auditQuestions').where('askedBy','==',U.uid).orderBy('createdAt','desc').limit(200))
+ };
+ jobs.agendas=safe(secQuery('agendas'));jobs.resolutions=safe(secQuery('resolutions'));jobs.actionLog=safe(secQuery('actionLog'));
+ if(OFF()){jobs.members=g('members').get().catch(e=>{membersLoadError=(e&&e.code)||'error';console.warn('Member list read denied:',e&&e.code||e);return {docs:[]}});jobs.queue=safe(g('entries').where('status','==','pending'));jobs.allA=safe(g('entries').where('status','==','approved'))}
+ const r=await Promise.all(Object.values(jobs)),v=Object.fromEntries(Object.keys(jobs).map((k,i)=>[k,r[i]]));
+ anns=m(v.anns);polls=m(v.polls);pollBallots=m(v.pbal);govDocs=Object.fromEntries(m(v.govDocs).map(x=>[x.id,x]));mine=m(v.mine);posts=m(v.posts);votes=m(v.votes);events=m(v.events);notes=m(v.notes);transfers=m(v.transfers);acks=m(v.acks);reviews=m(v.reviews);certs=m(v.certs);sugs=m(v.sugs);svs=m(v.svs);resp=m(v.resp);sessions=m(v.sessions);motions=m(v.motions);checks=m(v.checks);ballots=m(v.ballots);profs=m(v.profs);apos=m(v.apos);minutes=m(v.minutes);investments=m(v.investments);bizProps=m(v.bizProps).sort((a,b)=>((b.createdAt&&b.createdAt.toMillis?b.createdAt.toMillis():0)-(a.createdAt&&a.createdAt.toMillis?a.createdAt.toMillis():0)));auditQs=m(v.auditQs);cashPositions=m(v.cashPositions);budgets=m(v.budgets);dividendRuns=m(v.dividendRuns);financialPeriods=m(v.financialPeriods);reconciliations=m(v.reconciliations);
+ roster=m(v.roster);reacts=m(v.reacts);circles=m(v.circles);circMem=m(v.circMem);circPosts=m(v.circPosts);msgs=[...m(v.msgTo),...m(v.msgFrom)];
+ myProf=v.myProf&&v.myProf.exists?v.myProf.data():null;intros=[...m(v.toIntros),...m(v.fromIntros)];kin=v.kin&&v.kin.exists?v.kin.data():null;
+ agendas=m(v.agendas);resolutions=m(v.resolutions);actionLog=m(v.actionLog);
+ if(OFF()){members={};v.members.forEach(d=>members[d.id]={id:d.id,...d.data()});queue=m(v.queue);allA=m(v.allA)}
+ // Keep financial records live across member and officer sessions. A CFO approval
+ // must update every open member financial page without requiring a sign-out.
+ watchEntryUpdates();
+ if(typeof checkinWatch==='function')checkinWatch();
+ // List every active member in the roster so anyone can be found for private messages.
+ if(typeof cmRegister==='function'&&me&&me.status==='active')cmRegister();
+ if(typeof rosterBackfill==='function')rosterBackfill().then(()=>{if(typeof render==='function'&&tab==='com')render()});
+}
+
+let entryLiveUnsub=null,entryLiveKey='',transferLiveUnsub=null,transferLiveKey='',nowPayJourneyLiveUnsub=null,nowPayJourneyLiveKey='';
+function watchEntryUpdates(){
+ if(!U||!me)return;
+ const uid=U.uid,key=uid+':'+me.role,officer=OFF();
+ if(entryLiveKey===key&&entryLiveUnsub)return;
+ if(entryLiveUnsub){try{entryLiveUnsub()}catch(e){}entryLiveUnsub=null;}
+ entryLiveKey=key;
+ if(typeof watchNoticeUpdates==='function')watchNoticeUpdates();
+ if(typeof watchSecretariatUpdates==='function')watchSecretariatUpdates();
+ if(typeof cmWatchMessages==='function')cmWatchMessages();
+ if(typeof pushInit==='function')pushInit();
+ const query=officer?db.collection('entries'):db.collection('entries').where('uid','==',U.uid);
+ entryLiveUnsub=query.onSnapshot(snapshot=>{
+  if(!U||U.uid!==uid||!me)return;
+  const rows=snapshot.docs.map(d=>({id:d.id,...d.data()}));
+  if(officer){
+   mine=rows.filter(e=>e.uid===U.uid);
+   queue=rows.filter(e=>e.status==='pending');
+   allA=rows.filter(e=>e.status==='approved');
+  }else{
+   mine=rows;
+  }
+  if(typeof nowPayIndex==='function')nowPayIndex();
+  if(typeof render==='function')render();
+ },err=>console.warn('Live financial record updates unavailable:',err&&err.code||err));
+ if(transferLiveKey!==key||!transferLiveUnsub){
+  if(transferLiveUnsub){try{transferLiveUnsub()}catch(e){}transferLiveUnsub=null;}
+  transferLiveKey=key;
+  transferLiveUnsub=db.collection('transfers').onSnapshot(snapshot=>{
+   if(!U||U.uid!==uid||!me)return;
+   transfers=snapshot.docs.map(d=>({id:d.id,...d.data()}));
+   if(typeof render==='function')render();
+  },err=>console.warn('Live share-transfer updates unavailable:',err&&err.code||err));
+ }
+ if(isCfo()){
+  if(nowPayJourneyLiveKey!==key||!nowPayJourneyLiveUnsub){
+   if(nowPayJourneyLiveUnsub){try{nowPayJourneyLiveUnsub()}catch(e){}nowPayJourneyLiveUnsub=null;}
+   nowPayJourneyLiveKey=key;
+   nowPayJourneyLiveUnsub=db.collection('nowPayJourneys').onSnapshot(snapshot=>{
+    if(!U||U.uid!==uid||!isCfo())return;
+    if(typeof nowPayReconcile==='function')nowPayReconcile(snapshot.docs.map(d=>({id:d.id,...d.data()})));
+   },err=>console.warn('Live NowPay submissions unavailable:',err&&err.code||err));
+  }
+ }else if(nowPayJourneyLiveUnsub){
+  try{nowPayJourneyLiveUnsub()}catch(e){}
+  nowPayJourneyLiveUnsub=null;nowPayJourneyLiveKey='';
+ }
+}
+
+/* Live messages: an approval or rejection notice reaches the member's open portal at once (inbox, unread count, Overview tasks) and shows a pop-up.
+   Entries, transfers and NowPay status were already live (watchEntryUpdates); notices were only read at sign-in. */
+let noticeLiveUnsub=null,noticeLiveKey='',noticeSeeded=false;
+function watchNoticeUpdates(){
+ if(!U||!me)return;
+ const uid=U.uid;
+ if(noticeLiveKey===uid&&noticeLiveUnsub)return;
+ if(noticeLiveUnsub){try{noticeLiveUnsub()}catch(e){}noticeLiveUnsub=null}
+ noticeLiveKey=uid;noticeSeeded=false;
+ noticeLiveUnsub=db.collection('notices').where('uid','==',uid).onSnapshot(snap=>{
+  if(!U||U.uid!==uid)return;
+  const fresh=[];
+  if(noticeSeeded)snap.docChanges().forEach(c=>{if(c.type==='added'&&!c.doc.metadata.hasPendingWrites){const d=c.doc.data();if(d&&d.read===false)fresh.push(d)}});
+  noticeSeeded=true;
+  notes=snap.docs.map(d=>({id:d.id,...d.data()}));
+  if(fresh.length&&typeof popup==='function'){try{popup(fresh[0].title||'New message',fresh[0].body||'')}catch(e){}}
+  if(typeof render==='function')render();
+ },err=>console.warn('Live messages unavailable:',err&&err.code||err));
+}
+
+function toggleWorkspaceDrawer(force){
+ workspaceDrawerOpen=typeof force==='boolean'?force:!workspaceDrawerOpen;
+ const side=$('workspaceSidebar'),back=$('workspaceBackdrop'),trigger=$('workspaceMenuTrigger');
+ if(side){side.classList.toggle('is-open',workspaceDrawerOpen);side.setAttribute('aria-hidden',String(!workspaceDrawerOpen));}
+ if(back){back.classList.toggle('is-open',workspaceDrawerOpen);back.setAttribute('aria-hidden',String(!workspaceDrawerOpen));}
+ if(trigger)trigger.setAttribute('aria-expanded',String(workspaceDrawerOpen));
+ document.body.classList.toggle('workspace-drawer-open',workspaceDrawerOpen);
+ if(workspaceDrawerOpen){const close=$('workspaceMenuClose');if(close)setTimeout(()=>close.focus(),30);}
+}
+
+function canAccessTab(next){
+ if(next==='menu')return true;
+ if(next==='nowpay')return true;/* every member and every officer (including the Auditor) pays through NowPay */
+ if(next==='aud')return true;/* any active person may ask an audit question */
+ if(!OFF())return MEMBER_ONLY_TABS.has(next);
+ if(OVERVIEW_TABS.has(next))return true;
+ return roleWorkspaceGroups().some(g=>g.items.some(item=>item[0]===next));
+}
+
+/* NATIVE NAVIGATION helpers (see js/history.js).
+   ezPlain: true for an ordinary tap/click, false for Ctrl/Cmd/Shift/Alt/middle-click so the browser can open the link's address (#page) in a new tab.
+   ezStartTab: the page named in the address (#nowpay etc.) when the person opens a shared link, reloads, or opens an app shortcut. Unknown or not-permitted names fall back to Home. */
+function ezPlain(e){return !e||(e.button===0||e.button===undefined)&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!e.altKey}
+function ezHashTab(){const h=String(window.location.hash||'').replace(/^#/,'');return /^[A-Za-z0-9_-]{1,40}$/.test(h)?h:''}
+function ezStartTab(){
+ let t='home';
+ try{const h=ezHashTab();if(h&&canAccessTab(h))t=h;
+  const base=window.location.href.split('#')[0];
+  history.replaceState({ezervest:true,tab:t},'',t==='home'?base:base+'#'+t);
+  if(t==='menu')menuReturnTab='home';
+ }catch(e){}
+ return t;
+}
+
+function goTab(next){
+ if(!canAccessTab(next)){alert('This feature is not available to your account.');return;}
+ const base=window.location.href.split('#')[0];
+ /* If the menu drawer is open it owns one history entry; the new page takes that entry over, so Back returns to the page the person came from. */
+ const fromDrawer=!!(history.state&&history.state.dw);
+ const enter=(st,url)=>fromDrawer?history.replaceState(st,'',url):history.pushState(st,'',url);
+ if(next==='menu'&&tab!=='menu'){
+  menuReturnTab=tab;
+  enter({ezervest:true,tab:'menu',returnTab:menuReturnTab},base+'#menu');
+  tab='menu';toggleWorkspaceDrawer(false);render();jumpTop();return;
+ }
+ if(tab==='menu'&&next!=='menu'){
+  history.replaceState({ezervest:true,tab:next},'',base+'#'+next);
+  tab=next;toggleWorkspaceDrawer(false);render();jumpTop();return;
+ }
+ if(tab===next){toggleWorkspaceDrawer(false);return;}
+ enter({ezervest:true,tab:next},base+'#'+next);
+ tab=next;toggleWorkspaceDrawer(false);render();jumpTop();
+}
+
+function roleWorkspaceGroups(){
+ const base=[
+  {label:'MEMBER',items:[['home','Overview','⌂'],['twin','My Twin','❖'],['nowpay','NowPay','₦'],['stm','My money','▤'],['inv','Investments','◈'],['shr','Shares','◇'],['rec','Transactions','⇄']]},
+  {label:'INSTITUTION',items:[['dcs','Governance','▣'],['vote','Voting & motions','✓'],['resView','Resolutions & actions','§'],['com','Community','◎'],['lib','Knowledge library','▤'],['voice','Voice','◖'],['ppl','Member directory','♙']]},
+  {label:'SERVICES',items:[['inb','Notifications','✉'],['cal','Calendar & events','▦'],['minutes','Meeting minutes','PDF'],['yr','My journey','▧'],['myCerts','My certificates','▧'],['proDev','Professional development','↗'],['prof','My account','⚙']]}
+ ];
+ if(me.role==='admin')return base.concat([{label:'DASHBOARDS',items:[['adminActions','Action centre','!'],['adminMembers','Members','♙'],['adminGovern','Governance','▣'],['adminCerts','Certificates & exports','▧']]},{label:'OFFICER TOOLS · INSTITUTIONAL OPERATIONS',items:[['dash','Admin dashboard','⌂'],['adminNotices','Announcements','✦'],['bizAdmin','Member businesses','◆'],['nowpay','NowPay','₦'],['literacy','Financial Literacy','◆'],['mem','Member management','♙'],['membershipNumbers','Membership numbers','№'],['restoreMembers','Restore member access','↺'],['memberMonitor','Member monitoring','◷'],['reviews','Formal reviews','⚑'],['docTracking','Document acknowledgements','▣'],['cioInv','Investment register','◈'],['cioPortfolio','Investment portfolio','◔'],['cioReport','Investment reporting','▥'],['msg','Communications','✉'],['mail','Send email to all','✉'],['aud','Audit oversight','?'],['dcs','Governance documents','▤'],['govEdit','Edit governing documents','✎'],['certificates','Certificates','▧'],['off','Approvals & notices','✓'],['polls','Polls & elections','☑']]}]);
+ if(me.role==='cfo')return base.concat([
+  {label:'TODAY',items:[['dash','Finance home','⌂'],['nowpay','NowPay','₦'],['led','Record transactions','＋'],['off','Review approvals','✓'],['aud','Financial questions','?']]},
+  {label:'DASHBOARDS',items:[['cfoActions','Action centre','!'],['cfoOps','Transactions & payments','＋'],['cfoTreasury','Members & treasury','▣'],['cfoPlanning','Planning & reporting','◫'],['cfoPerf','Financial performance','↗'],['cfoActivity','Recent activity','▤']]},
+  {label:'MEMBERS & MONEY',items:[['cfoPreviousFunds','Previous members’ funds','◷'],['cfoAccounts','Member account records','✎'],['cfoStatements','Member statements','▤'],['cfoCash','Cash position','▣'],['cfoRecon','Reconciliation','⇄'],['shr','Share transfers','◇']]},
+  {label:'PLANNING & REPORTS',items:[['cfoBudget','Budget & expenses','◫'],['cfoDividends','Dividend workspace','◇'],['cfoClose','Period closing','✓'],['finReport','Reports & exports','▥']]},
+  {label:'OTHER',items:[['minutes','Meeting minutes','PDF'],['certificates','Certificates','▧'],['polls','Polls & elections','☑']]}
+ ]);
+ if(me.role==='secretary')return base.concat([{label:'OFFICER TOOLS · SECRETARIAT',items:[['dash','Secretary dashboard','⌂'],['secMeetings','Meetings overview','▦'],['cal','Meetings & calendar','▦'],['schedule','Schedule & send','⏱'],['agenda','Meeting agendas','☰'],['secretaryAttendance','Attendance register','☑'],['checkin','Start & end polls','◔'],['absences','Absence & compliance','◷'],['literacy','Financial Literacy','◆'],['resolutions','Resolutions & actions','§'],['resumes','Member resumes','▤'],['reviews','Formal reviews','⚑'],['msg','Member communications','✉'],['mail','Send email to all','✉'],['off','Administrative approvals','✓'],['dcs','Governance documents','▣'],['polls','Polls & elections','☑']]}]);
+ if(me.role==='auditor')return base.concat([{label:'OFFICER TOOLS · INDEPENDENT OVERSIGHT',items:[['dash','Audit dashboard','⌂'],['auditFinancial','Financial records','▤'],['auditMembers','Membership register','♙'],['auditInvestments','Investment register','◈'],['auditMeetings','Meetings & minutes','▦'],['auditGovernance','Governance & decisions','▣'],['aud','Audit questions','?'],['dcs','Governance documents','▤']]}]);
+ if(me.role==='cio')return base.concat([{label:'OFFICER TOOLS · INVESTMENT OFFICE',items:[['dash','Investment dashboard','⌂'],['cioInv','Investment pipeline','◈'],['cioPortfolio','Investment portfolio','◔'],['inv','Member proposals','◇'],['cioReport','Investment reporting','▥'],['polls','Investment polls','☑']]}]);
+ return base;
+}
+
+function pageMeta(groups){const all=groups.flatMap(g=>g.items);return all.find(x=>x[0]===tab)||all[0]||['home','Overview','⌂'];}
+
+function compactNavigationGroups(groups){
+ const idSets={
+  member:['twin','home','nowpay','stm','inv','shr','rec','dcs','vote','resView','inb','cal','minutes','prof','myCerts','proDev','aud'],
+  admin:['twin','dash','adminNotices','bizAdmin','literacy','resView','cal','adminActions','adminMembers','adminGovern','adminCerts','nowpay','prof','myCerts','proDev','mem','membershipNumbers','restoreMembers','memberMonitor','reviews','docTracking','cioInv','cioPortfolio','cioReport','minutes','msg','mail','aud','dcs','govEdit','certificates','off','polls'],
+  cfo:['twin','dash','resView','cal','minutes','cfoActions','cfoOps','cfoTreasury','cfoPlanning','cfoPerf','cfoActivity','nowpay','prof','myCerts','proDev','led','off','aud','cfoPreviousFunds','cfoRecon','cfoAccounts','cfoStatements','cfoCash','cfoBudget','cfoDividends','cfoClose','shr','finReport','certificates','polls'],
+  secretary:['twin','dash','secMeetings','prof','myCerts','proDev','cal','schedule','agenda','secretaryAttendance','checkin','absences','literacy','resumes','resolutions','reviews','minutes','msg','mail','off','dcs','polls'],
+  auditor:['twin','dash','prof','myCerts','proDev','resView','cal','minutes','auditFinancial','auditMembers','auditInvestments','auditMeetings','auditGovernance','aud','dcs'],
+  cio:['twin','dash','prof','myCerts','proDev','resView','cal','minutes','cioInv','cioPortfolio','inv','cioReport','polls']
+ };
+ const allowed=new Set(idSets[me.role]||idSets.member);
+ const labels={admin:{MEMBERSHIP:'MEMBERSHIP & OVERSIGHT', 'INSTITUTIONAL OPERATIONS':'INSTITUTIONAL OPERATIONS'},cfo:{'FINANCE & TREASURY':'FINANCE & TREASURY'},secretary:{SECRETARIAT:'SECRETARIAT'},auditor:{'INDEPENDENT OVERSIGHT':'INDEPENDENT OVERSIGHT'},cio:{'INVESTMENT OFFICE':'INVESTMENT OFFICE'}};
+ return groups.map(g=>({...g,label:(labels[me.role]||{})[g.label]||g.label,items:g.items.filter(x=>allowed.has(x[0]))})).filter(g=>g.items.length);
+}
+
+function sidebarMarkup(groups){return `<aside class="portal-sidebar workspace-drawer" id="workspaceSidebar" aria-label="Main menu" aria-hidden="true"><div class="drawer-heading"><div class="sidebar-brand"><img src="logo.jpg" alt="Ezervest"><div><b>EZERVEST</b><small>DIGITAL TWIN</small></div></div><button type="button" class="drawer-close" id="workspaceMenuClose" aria-label="Close menu" onclick="toggleWorkspaceDrawer(false)">×</button></div><div class="sidebar-user"><div class="avatar">${esc((me.name||'E').trim().charAt(0).toUpperCase())}</div><div><b>${esc(me.name||U.email||'Leader')}</b><small>${esc(me.role||'Member')} workspace</small></div></div><nav class="workspace-nav" aria-label="Administrative workspace navigation">${groups.map(g=>`<div class="workspace-nav-group"><div class="workspace-nav-label">${g.label}</div>${g.items.map(x=>`<a href="#${x[0]}" class="workspace-nav-item ${tab===x[0]?'active':''}" aria-current="${tab===x[0]?'page':'false'}" onclick="if(ezPlain(event)){goTab('${x[0]}');return false}"><span class="workspace-nav-icon">${x[2]}</span><span>${x[1]}</span></a>`).join('')}</div>`).join('')}</nav><div class="workspace-sidebar-foot">Authorised access · ${esc((me.role||'').toUpperCase())}<br>Ezervest Digital Twin</div></aside>`;}
+
+function decorateIcons(){
+ document.querySelectorAll('#app '+GI_SEL).forEach(el=>{
+  if(el.querySelector('svg'))return;
+  const t=el.textContent.trim(),p=el.classList.contains('hamb')?GI_P['☰ ']:GI_P[t];
+  if(!p)return;
+  const big=el.matches('.menu-page-icon,.workspace-shortcut-icon,.cfo-action-icon,.cfo-dash-icon,.ez-tile-icon,.ez-kpi-icon,.cfo-workarea-icon,.cfo-task-icon,.cfo-tool-grid>button>span:first-child'),n=big?20:18;
+  el.setAttribute('aria-hidden','true');
+  el.innerHTML=`<svg viewBox="0 0 24 24" width="${n}" height="${n}" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+  el.style.fontSize='0';
+ });
+}
+
+function render(){
+ const isLeader=OFF(),groups=isLeader?roleWorkspaceGroups():[
+  {label:'MEMBER',items:[['home','Overview','⌂'],['twin','My Twin','❖'],['nowpay','NowPay','₦'],['stm','My money','▤'],['inv','Investments','◈'],['shr','Shares','◇'],['rec','Transactions','⇄']]},
+  {label:'INSTITUTION',items:[['dcs','Governance','▣'],['vote','Voting & motions','✓'],['resView','Resolutions & actions','§'],['com','Community','◎'],['lib','Knowledge library','▤'],['voice','Voice','◖'],['ppl','Member directory','♙']]},
+  {label:'SERVICES',items:[['inb','Inbox','✉'],['cal','Calendar & events','▦'],['minutes','Meeting minutes','PDF'],['yr','My journey','▧'],['myCerts','My certificates','▧'],['proDev','Professional development','↗'],['prof','My account','⚙']]}
+ ];
+ const navGroups=compactNavigationGroups(groups);
+ const current=pageMeta(groups),rawTitle=current[1].replace(/ · \d+$/,''),title=rawTitle.replace(/\b(membership|overview)\b/ig,'').replace(/\s{2,}/g,' ').replace(/^\s+|\s+$/g,'').replace(/^[·|–—-]+|[·|–—-]+$/g,'').trim();
+ const routes={cioPortfolio:cioPortfolioPage,proDev,myCerts:myCertificatesPage,nowpay:nowPayPage,home,ovMoney,ovProgress,ovServices,inb,rec,shr,stm,cal,com,dcs:docs,prof,dash,workspace:()=>me.role==='admin'?adminWorkspaceOverview():me.role==='cfo'?cfoWorkspaceOverview():me.role==='secretary'?secretaryWorkspaceOverview():me.role==='auditor'?auditorWorkspaceOverview():cioWorkspaceOverview(),led:ledger,voice,vote:vting,twin:twinPage,ppl,inv:()=>me.role==='cio'?cioProposalsPage():inv(),lib,yr,off,mem,minutes:minutesPage,msg:messagesPage,mail:mailerPage,aud:auditQuestionsPage,cioInv:cioInvestmentsPage,finReport:financialReportingPage,cioReport:investmentReportingPage,certificates:certificatesPage,reviews:formalReviewsPage,memberMonitor:memberMonitoringPage,secretaryAttendance:secretaryAttendancePage,checkin:checkinPage,membershipNumbers:membershipNumbersPage,restoreMembers:restoreMembersPage,docTracking:documentTrackingPage,govEdit:governingEditorPage,cfoPreviousFunds:previousFundsPage,cfoAccounts:cfoAccountsPage,cfoStatements:cfoMemberStatementsPage,cfoCash:cfoCashPositionPage,cfoRecon:cfoReconPage,cfoBudget:cfoBudgetPage,cfoDividends:cfoDividendPage,cfoClose:cfoClosePage,cfoActions:cfoActionsPage,cfoOps:cfoOpsPage,cfoTreasury:cfoTreasuryPage,cfoPlanning:cfoPlanningPage,cfoPerf:cfoPerfPage,cfoActivity:cfoActivityPage,auditFinancial:auditFinancialPage,auditMembers:auditMembersPage,auditInvestments:auditInvestmentsPage,auditMeetings:auditMeetingsPage,auditGovernance:auditGovernancePage,agenda:agendaPage,schedule:schedulePage,absences:absenceReportPage,literacy:literacyPage,resumes:memberResumesPage,resolutions:resolutionsPage,resView:resolutionsViewPage,polls:pollsEntry,adminActions:adminActionsPage,adminNotices:adminNoticesPage,bizAdmin:()=>adminBizPage(),adminMembers:adminMembersPage,adminGovern:adminGovernPage,adminCerts:adminCertsPage,secMeetings:secMeetingsPage};
+
+ // CORRECTED PERMISSION: NowPay is available to ordinary members, CFOs and Admins.
+ const permitted=tab==='nowpay'?true:tab==='aud'?true:(isLeader?(OVERVIEW_TABS.has(tab)||groups.some(g=>g.items.some(x=>x[0]===tab))):MEMBER_ONLY_TABS.has(tab));
+
+ const content=tab==='menu'?menuPage(navGroups):(permitted?((routes[tab]||home)()):`<div class="workspace-page">${workspacePageIntro('ACCESS CONTROL','Page unavailable','This page is not included in the permissions assigned to your role. Use the navigation to open an authorised member feature.')}<div class="workspace-empty">Access to this destination is not available for your account.</div></div>`);
+ show(`<div class="portal-layout"><section class="portal-main"><div class="portal-topbar"><div class="portal-brand"><img src="logo.jpg" alt="Ezervest"><span class="portal-brand-copy"><b>Ezervest</b><small>Digital Twin</small></span></div><div class="top-user header-actions">${typeof topMsgBtn==='function'?topMsgBtn():''}<button class="signout" onclick="auth.signOut()">Sign Out</button><button type="button" class="menu-toggle" aria-label="Open menu" id="workspaceMenuTrigger" aria-expanded="false" aria-controls="workspaceSidebar" onclick="toggleWorkspaceDrawer(true)"><span class="hamb">☰</span></button></div></div><div class="portal-content">${content}</div></section><div class="workspace-drawer-backdrop" id="workspaceBackdrop" aria-hidden="true" onclick="toggleWorkspaceDrawer(false)"></div>${sidebarMarkup(navGroups)}${bottomNav()}</div>`);
+ if($('ft'))ftc();if($('rmt'))rm();
+ decorateIcons();
+ if(tab==='checkin'&&typeof ckRecalc==='function')ckRecalc();
+}
+
+function menuPage(groups){
+ const sections=groups.map(g=>`<section class="menu-page-section"><div class="menu-page-section-head"><span>${g.label}</span></div><div class="menu-page-grid">${g.items.map(t=>`<a href="#${t[0]}" class="menu-page-item" onclick="if(ezPlain(event)){goTab('${t[0]}');return false}"><span class="menu-page-icon">${t[2]}</span><span class="menu-page-copy"><b>${t[1]}</b></span></a>`).join('')}</div></section>`).join('');
+ return `<section class="menu-page">${sections}</section>`;
+}
+
+function bottomNav(){if(!me)return '';const items=OFF()?BOTTOM_NAV.concat([['dash','Office','<rect x="3.5" y="7" width="17" height="12.5" rx="2.2"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7"/><path d="M3.5 12.5h17"/>']]):BOTTOM_NAV;return `<nav class="bottom-nav" style="grid-template-columns:repeat(${items.length},minmax(0,1fr))" aria-label="${OFF()?'Member pages and office':'Member pages'}">${items.map(x=>`<a href="#${x[0]}" class="bottom-nav-item${tab===x[0]?' is-active':''}"${tab===x[0]?' aria-current="page"':''} onclick="if(ezPlain(event)){goTab('${x[0]}');return false}"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${x[2]}</svg><span>${x[1]}</span></a>`).join('')}</nav>`}
+
+/* Accessible right-side workspace menu controls */
+if(!window.__ezWorkspaceDrawerKeys){
+ window.__ezWorkspaceDrawerKeys=true;
+ document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&workspaceDrawerOpen)toggleWorkspaceDrawer(false);
+ });
+     }
+
+/* MEETING LINKS + WHATSAPP: a meeting's "Venue or meeting link" may hold a Google Meet (or Zoom/Teams) address; show it as a tappable Join button. WhatsApp buttons open the WhatsApp app (or WhatsApp Web on a computer). */
+function meetParse(loc){const s=String(loc||'');const m=s.match(/(https?:\/\/[^\s<>"']+)|((?:meet\.google\.com|[a-z0-9-]+\.zoom\.us|zoom\.us|teams\.microsoft\.com|teams\.live\.com)\/[^\s<>"']+)/i);if(!m)return{text:s.trim(),url:'',label:''};let url=m[0].replace(/[.,;)]+$/,'');if(!/^https?:\/\//i.test(url))url='https://'+url;const rest=s.replace(m[0],'').replace(/\s{2,}/g,' ').replace(/^[\s:·\-–—]+|[\s:·\-–—]+$/g,'');const label=/meet\.google\.com/i.test(url)?'Join Google Meet':/zoom\.us/i.test(url)?'Join Zoom meeting':/teams\.(microsoft|live)\.com/i.test(url)?'Join Teams meeting':'Open meeting link';return{text:rest.replace(/^(google\s*meet|meet|zoom|teams|link|online)$/i,'').trim(),url,label}}
+function meetWhere(loc,pin){const p=meetParse(loc);if(!p.url)return p.text?(pin?'📍 ':'')+esc(p.text):'';return(p.text?(pin?'📍 ':'')+esc(p.text)+' ':'')+`<a class="mv-join" href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">${esc(p.label)}</a>`}
+function waShare(text){const url='https://wa.me/?text='+encodeURIComponent(String(text||''));const standalone=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone;if(standalone){window.location.href=url;return}const w=window.open(url,'_blank','noopener');if(!w)window.location.href=url}
+
+/* EXPECTED CONTRIBUTIONS. Change the rules here only. */
+const EZ_SUB_FIRST_YEAR=2026;
+const ezSave=m=>Math.min(50000,10000*(Math.floor(m/6)+1));
+const ezSub=d=>Math.min(25000,5000*Math.max(1,d.getFullYear()-EZ_SUB_FIRST_YEAR+1));
+/* All months since joining against all savings paid, so instalments add up and extra carries forward. */
+function ezDue(A,j,n=new Date()){
+  const months=Math.max(0,(n.getFullYear()-j.getFullYear())*12+n.getMonth()-j.getMonth());
+  let expected=0;for(let k=0;k<=months;k++)expected+=ezSave(k);
+  const paid=A.filter(e=>e.type==='saving').reduce((v,e)=>v+(Number(e.amount)||0),0);
+  return {month:ezSave(months),expected,paid,left:Math.max(0,expected-paid),ahead:Math.max(0,paid-expected)};
+}
