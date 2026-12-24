@@ -1,5 +1,10 @@
 # Changelog
 
+## v29 (2026-12-24) - Investment Portfolio; digital twin content removed from the public website
+- "Products and services" is now "Investment Portfolio" (`portfolio.html`): allocation pie chart above Prospective Investments, which holds the Investment Portfolio Framework.
+- New CIO page "Investment portfolio" (`js/cio-portfolio.js`) publishes `portfolio/public`. **Publish `firestore.rules` first.**
+- Public website: removed the digital twin page and mentions; they stay in the SelaBI Ltd member business listing. The Ezervest Digital Twin portal keeps its name and features.
+
 ## v28 (2026-12-24) - Cleanup
 - Removed the unused audio meetings code (screen, styles, rules, tests, secretary tick box). Publish `firestore.rules`.
 - Removed the "Rules of Engagement" link on the Page not found page.

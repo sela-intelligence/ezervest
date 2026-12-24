@@ -1045,6 +1045,16 @@ service cloud.firestore {
     }
 
     // Investment register: CIO researches and recommends; this collection does not authorise spending.
+    // Public Investment Portfolio page: percentages only.
+    match /portfolio/public {
+      allow read: if true;
+      allow create, update: if (isAdmin() || (active() && role() == 'cio'))
+        && request.resource.data.keys().hasOnly(['holdings', 'updatedAt', 'updatedBy'])
+        && request.resource.data.holdings is list && request.resource.data.holdings.size() <= 30
+        && request.resource.data.updatedBy == request.auth.uid
+        && request.resource.data.updatedAt == request.time;
+    }
+
     match /investments/{id} {
       allow read: if isAdmin() || (active() && role() in ['cio', 'cfo', 'secretary', 'auditor']);
       allow create: if (isAdmin() || (active() && role() == 'cio'))
