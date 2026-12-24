@@ -86,10 +86,10 @@ function nbReminders(){
  const now=new Date(),A=mine.filter(e=>e.status==='approved'),out=[],mon=now.toLocaleDateString('en-GB',{month:'long',year:'numeric'}),day=now.toISOString().slice(0,10);
  const push=(o)=>out.push({tone:'reminder',dismissible:true,rank:2,t:0,when:'',action:null,...o});
  if(me.joinedAt&&me.joinedAt.toDate){
-  const months=Math.max(0,Math.floor((now-me.joinedAt.toDate())/2629800000)),req=10000*(Math.floor(months/6)+1),
-   paid=A.filter(e=>e.type==='saving'&&e.date&&e.date.startsWith(ym(now))).reduce((v,e)=>v+(Number(e.amount)||0),0),due=Math.max(0,req-paid);
-  if(due>0)push({id:'rem-saving-'+ym(now),kind:'saving',label:'REMINDER · SAVINGS',title:'Monthly saving due',body:'Your savings for '+mon+' are not complete yet.\n- Still to save: **'+NF(due)+'**\n- Approved this month: '+NF(paid),action:['Open NowPay','nowpay']});
-  const yrs=Math.floor(((now-me.joinedAt.toDate())/2629800000)/12),j=me.joinedAt.toDate(),st=new Date(j.getFullYear()+yrs,j.getMonth(),j.getDate()),en=new Date(j.getFullYear()+yrs+1,j.getMonth(),j.getDate()),need=5000*(yrs+1),
+  const months=Math.max(0,Math.floor((now-me.joinedAt.toDate())/2629800000)),req=ezSave(months),
+   paid=A.filter(e=>e.type==='saving'&&e.date&&e.date.startsWith(ym(now))).reduce((v,e)=>v+(Number(e.amount)||0),0),due=ezDue(A,me.joinedAt.toDate(),now).left;
+  if(due>0)push({id:'rem-saving-'+ym(now),kind:'saving',label:'REMINDER · SAVINGS',title:'Monthly saving due',body:'Your savings up to '+mon+' are not complete yet. You can pay in instalments.\n- Still to save: **'+NF(due)+'**\n- Approved this month: '+NF(paid),action:['Open NowPay','nowpay']});
+  const yrs=Math.floor(((now-me.joinedAt.toDate())/2629800000)/12),j=me.joinedAt.toDate(),st=new Date(j.getFullYear()+yrs,j.getMonth(),j.getDate()),en=new Date(j.getFullYear()+yrs+1,j.getMonth(),j.getDate()),need=ezSub(st),
    sp=A.filter(e=>e.type==='subscription'&&(yrs===0||e.date>=st.toISOString().slice(0,10))&&e.date<en.toISOString().slice(0,10)).reduce((v,e)=>v+(Number(e.amount)||0),0);
   if(sp<need)push({id:'rem-sub-'+yrs+'-'+day,kind:'subscription',label:'REMINDER · SUBSCRIPTION',title:'Annual subscription',body:'Your subscription for this membership year is not complete.\n- Still due: **'+NF(need-sp)+'**\nDeadline: '+nbFmt(en),action:['Open NowPay','nowpay']});
  }

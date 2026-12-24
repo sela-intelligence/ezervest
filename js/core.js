@@ -268,3 +268,15 @@ if(!window.__ezWorkspaceDrawerKeys){
 function meetParse(loc){const s=String(loc||'');const m=s.match(/(https?:\/\/[^\s<>"']+)|((?:meet\.google\.com|[a-z0-9-]+\.zoom\.us|zoom\.us|teams\.microsoft\.com|teams\.live\.com)\/[^\s<>"']+)/i);if(!m)return{text:s.trim(),url:'',label:''};let url=m[0].replace(/[.,;)]+$/,'');if(!/^https?:\/\//i.test(url))url='https://'+url;const rest=s.replace(m[0],'').replace(/\s{2,}/g,' ').replace(/^[\s:·\-–—]+|[\s:·\-–—]+$/g,'');const label=/meet\.google\.com/i.test(url)?'Join Google Meet':/zoom\.us/i.test(url)?'Join Zoom meeting':/teams\.(microsoft|live)\.com/i.test(url)?'Join Teams meeting':'Open meeting link';return{text:rest.replace(/^(google\s*meet|meet|zoom|teams|link|online)$/i,'').trim(),url,label}}
 function meetWhere(loc,pin){const p=meetParse(loc);if(!p.url)return p.text?(pin?'📍 ':'')+esc(p.text):'';return(p.text?(pin?'📍 ':'')+esc(p.text)+' ':'')+`<a class="mv-join" href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">${esc(p.label)}</a>`}
 function waShare(text){const url='https://wa.me/?text='+encodeURIComponent(String(text||''));const standalone=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone;if(standalone){window.location.href=url;return}const w=window.open(url,'_blank','noopener');if(!w)window.location.href=url}
+
+/* EXPECTED CONTRIBUTIONS. Change the rules here only. */
+const EZ_SUB_FIRST_YEAR=2026;
+const ezSave=m=>Math.min(50000,10000*(Math.floor(m/6)+1));
+const ezSub=d=>Math.min(25000,5000*Math.max(1,d.getFullYear()-EZ_SUB_FIRST_YEAR+1));
+/* All months since joining against all savings paid, so instalments add up and extra carries forward. */
+function ezDue(A,j,n=new Date()){
+  const months=Math.max(0,(n.getFullYear()-j.getFullYear())*12+n.getMonth()-j.getMonth());
+  let expected=0;for(let k=0;k<=months;k++)expected+=ezSave(k);
+  const paid=A.filter(e=>e.type==='saving').reduce((v,e)=>v+(Number(e.amount)||0),0);
+  return {month:ezSave(months),expected,paid,left:Math.max(0,expected-paid),ahead:Math.max(0,paid-expected)};
+}
