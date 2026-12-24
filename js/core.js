@@ -65,7 +65,6 @@ function watchEntryUpdates(){
  if(typeof watchNoticeUpdates==='function')watchNoticeUpdates();
  if(typeof watchSecretariatUpdates==='function')watchSecretariatUpdates();
  if(typeof cmWatchMessages==='function')cmWatchMessages();
- if(typeof meetingsWatch==='function')meetingsWatch();
  if(typeof pushInit==='function')pushInit();
  const query=officer?db.collection('entries'):db.collection('entries').where('uid','==',U.uid);
  entryLiveUnsub=query.onSnapshot(snapshot=>{

@@ -170,7 +170,6 @@ function schedulePage(){
 <label>Venue or meeting link<input id="scLoc" maxlength="300" value="${esc(ed?ed.location||'':'')}"></label><label>Note for members (optional)<input id="scNote" maxlength="300" value="${esc(ed?ed.note||'':'')}"></label>
 <p class="s" style="margin:8px 0 0">Alerts on members' devices:</p>${rv.map(x=>`<label class="s" style="display:block"><input type="checkbox" class="scr" value="${x[0]}" ${remind.includes(x[0])?'checked':''} style="width:auto"> ${x[1]}</label>`).join('')}
 <label class="s" style="display:block;margin-top:8px"><input type="checkbox" id="scNotify" checked style="width:auto"> Notify every member in their portal now (inbox notice and Overview announcement)</label>
-${!ed&&typeof mtCreateForEvent==='function'&&typeof mtMaker==='function'&&mtMaker()?`<label class="s" style="display:block;margin-top:8px"><input type="checkbox" id="scAudio" style="width:auto"> Also open an audio room for this meeting (members join by audio from the portal). Length <select id="scAudioLen" style="width:auto">${[[60,'1 hour'],[90,'1½ hours'],[120,'2 hours'],[180,'3 hours']].map(x=>`<option value="${x[0]}"${x[0]===90?' selected':''}>${x[1]}</option>`).join('')}</select></label>`:''}
 <div class="fin-actions" style="margin-top:8px"><button class="p" onclick="saveMeeting()">${ed?'Save changes':'Schedule meeting'}</button>${ed?'<button onclick="schedCancelEdit()">Cancel editing</button>':''}</div><div id="scMsg" class="msg"></div></section>
 ${last?`<section class="workspace-section"><h3>Share: ${esc(last.title)}</h3><p class="s">${esc(evLong(last))}</p><div class="fin-actions"><button class="p" onclick="waMeeting('${last.id}')">Send on WhatsApp</button><button onclick="sendMeetingPortal('${last.id}')">Send to all member portals</button><button onclick="copyText(meetingText(events.find(x=>x.id==='${last.id}')),'scMsg')">Copy text</button></div></section>`:''}
 <section class="workspace-section"><h3>Upcoming meetings (${up.length})</h3>${up.map(e=>`<div class="row"><div><b>${esc(e.title)}</b><div class="s">${esc(evShort(e))} EAT${e.location?' · '+esc(e.location):''}</div></div><div class="fin-actions"><button onclick="schedEdit('${e.id}')">Edit</button><button onclick="lastSharedId='${e.id}';render()">Share</button><button onclick="cancelMeeting('${e.id}')">Cancel</button></div></div>`).join('')||'<div class="workspace-empty">No upcoming meetings. Schedule one above.</div>'}</section>
@@ -190,25 +189,21 @@ async function saveMeeting(){
   if(t.length<3||!/^\d{4}-\d{2}-\d{2}$/.test(d)||!/^([01]\d|2[0-3]):[0-5]\d$/.test(h))throw new Error('Enter a title, a date and a time.');
   const when=new Date(d+'T'+h+':00+03:00');if(isNaN(when))throw new Error('That date or time is not valid.');
   if(when<new Date()&&!confirm('This date is in the past. Save it anyway?'))return;
-  const start=firebase.firestore.Timestamp.fromDate(when),editing=schedEditId?events.find(x=>x.id===schedEditId):null;let id,audio=false,audioErr='';
-  if(editing){await db.collection('events').doc(editing.id).update({title:t.slice(0,150),start,location:loc.slice(0,300),note:nt.slice(0,300),remind});id=editing.id;
-   try{if(typeof mtUpdateForEvent==='function'&&await mtUpdateForEvent(editing,t,when))audio=true}catch(e){audioErr='The audio room was not updated ('+((e&&e.code==='permission-denied')?'publish the updated Firestore rules first':(e.message||e))+'). Update it under Services > Audio meetings.'}}
+  const start=firebase.firestore.Timestamp.fromDate(when),editing=schedEditId?events.find(x=>x.id===schedEditId):null;let id;
+  if(editing){await db.collection('events').doc(editing.id).update({title:t.slice(0,150),start,location:loc.slice(0,300),note:nt.slice(0,300),remind});id=editing.id;}
   else{const o={title:t.slice(0,150),start,remind,createdBy:U.uid,createdAt:TS()};if(loc)o.location=loc.slice(0,300);if(nt)o.note=nt.slice(0,300);id=(await db.collection('events').add(o)).id}
-  if(!editing&&$('scAudio')&&$('scAudio').checked){try{await mtCreateForEvent({title:t,start:when,agenda:nt,durationMin:$('scAudioLen')?$('scAudioLen').value:90});audio=true}catch(e){audioErr=(e&&e.code==='permission-denied')?'The audio room could not be opened: publish the updated Firestore rules first.':'The audio room could not be opened ('+(e.message||e)+'). The meeting itself is saved.'}}
-  schedEditId='';lastSharedId=id;await refresh();const ev=events.find(x=>x.id===id);let n=0;const aud=audio?' Audio room: join from Services > Audio meetings.':'';
-  if(notify&&ev)n=await notifyAllMembers((editing?'Meeting updated: ':'Meeting scheduled: ')+ev.title,ev.title+' — '+evLong(ev)+(ev.location?' · '+ev.location:'')+'. Open Calendar for details.'+aud,(editing?'Meeting updated: ':'Meeting: ')+ev.title,meetingText(ev)+(audio?'\n\nAudio room: open the Ezervest portal, Services > Audio meetings, and join when the host starts.':''));
-  render();note('scMsg',(editing?'Meeting updated. ':'Meeting scheduled. ')+(audio?(editing?'Audio room updated. ':'Audio room opened. '):'')+(n?'Sent to '+n+' member portals. ':'')+'Use the buttons below to send it on WhatsApp.'+(audioErr?' '+audioErr:''),audioErr?0:1);
+  schedEditId='';lastSharedId=id;await refresh();const ev=events.find(x=>x.id===id);let n=0;if(notify&&ev)n=await notifyAllMembers((editing?'Meeting updated: ':'Meeting scheduled: ')+ev.title,ev.title+' — '+evLong(ev)+(ev.location?' · '+ev.location:'')+'. Open Calendar for details.',(editing?'Meeting updated: ':'Meeting: ')+ev.title,meetingText(ev));
+  render();note('scMsg',(editing?'Meeting updated. ':'Meeting scheduled. ')+(n?'Sent to '+n+' member portals. ':'')+'Use the buttons below to send it on WhatsApp.',1);
  }catch(e){note('scMsg',e.message||String(e))}
 }
 async function sendMeetingPortal(id){try{const ev=events.find(x=>x.id===id);if(!ev)throw new Error('Meeting not found.');if(!confirm('Send "'+ev.title+'" to every active member\'s portal?'))return;const n=await notifyAllMembers('Meeting: '+ev.title,ev.title+' — '+evLong(ev)+(ev.location?' · '+ev.location:'')+'. Open Calendar for details.','Meeting: '+ev.title,meetingText(ev));await refresh();render();note('scMsg','Sent to '+n+' member portals.',1)}catch(e){note('scMsg',e.message||String(e))}}
 function waMeeting(id){const ev=events.find(x=>x.id===id);if(ev)waOpen(meetingText(ev))}
 async function cancelMeeting(id){
- let text2=0;try{const ev=events.find(x=>x.id===id);if(!ev)return;if(!confirm('Cancel and delete "'+ev.title+'"? This removes it from every member\'s calendar.'))return;
+ try{const ev=events.find(x=>x.id===id);if(!ev)return;if(!confirm('Cancel and delete "'+ev.title+'"? This removes it from every member\'s calendar.'))return;
   const text='EZERVEST — MEETING CANCELLED\n\n'+ev.title+'\n'+evLong(ev)+'\n\nThis meeting will not take place as scheduled. Watch the portal for a new date.\n— Secretary, Ezervest';
   await db.collection('events').doc(id).delete();if(lastSharedId===id)lastSharedId='';
-  try{if(typeof mtCancelForEvent==='function'&&await mtCancelForEvent(ev))text2=1}catch(e){console.warn('Audio room not cancelled:',e&&e.code||e)}
   await refresh();render();
-  if(confirm('Meeting cancelled.'+(text2?' Its audio room is cancelled too.':'')+' Notify every member in their portal?'))await notifyAllMembers('Meeting cancelled: '+ev.title,ev.title+' ('+evShort(ev)+' EAT) has been cancelled.','Meeting cancelled: '+ev.title,text);
+  if(confirm('Meeting cancelled. Notify every member in their portal?'))await notifyAllMembers('Meeting cancelled: '+ev.title,ev.title+' ('+evShort(ev)+' EAT) has been cancelled.','Meeting cancelled: '+ev.title,text);
   if(confirm('Open WhatsApp with the cancellation message?'))waOpen(text);
  }catch(e){alert(e.message||e)}
 }
