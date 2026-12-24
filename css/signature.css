@@ -1,0 +1,29 @@
+/* DESIGN D: SIGNATURE (load after workspace.css). Navy #062B72, deep #041A4A, gold #E0A830 */
+body:has(.portal-content.office){background:#fff}
+#app#app#app .portal-content.office.office.office.office{background:#fff!important}
+#app#app#app .portal-content.office.office.office.office :is(.official-dashboard,.workspace-page){background:transparent!important}
+#app#app#app .portal-content.office.office.office.office :is(.admin-hero,.workspace-page-intro,.cfo-hero,.hb-hero,.institution-hero,.ac-hero,.cx-hero){background:#041A4A!important;border-radius:24px!important;padding:24px!important}
+#app#app#app .portal-content.office.office.office.office :is(.admin-hero,.workspace-page-intro,.cfo-hero,.hb-hero,.institution-hero,.ac-hero,.cx-hero) h1{font:700 28px/1.2 "Source Serif 4",Georgia,serif!important}
+#app#app#app .portal-content.office.office.office.office button.ot-entry{background:#E0A830!important;border-radius:24px!important;padding:18px 22px!important;text-align:left}
+#app#app#app .portal-content.office.office.office.office button.ot-entry :is(b,small,span){color:#041A4A!important;opacity:1}
+#app#app#app .portal-content.office.office.office.office :is(.ez-kpi,.cx-fig,.workspace-kpi,.cfo-metric,.cfa-stat,.stats>*,.hb-mini>*){background:#062B72!important;border:0!important;border-radius:24px!important;text-align:center;padding:20px 10px!important;box-shadow:0 14px 28px rgba(6,43,114,.18)!important}
+#app#app#app .portal-content.office.office.office.office :is(.ez-kpi,.cx-fig,.workspace-kpi,.cfo-metric,.cfa-stat,.stats>*,.hb-mini>*) *{color:#fff!important}
+#app#app#app .portal-content.office.office.office.office :is(.ez-kpi,.cx-fig,.workspace-kpi,.cfo-metric,.cfa-stat,.stats>*,.hb-mini>*) :is(b,strong){color:#E0A830!important;font-weight:700!important}
+#app#app#app .portal-content.office.office.office.office :is(.card,.hb-card,.ac-card,.cfo-panel){border-radius:24px!important;border:1px solid #E1E8F5!important}
+#app#app#app .portal-content.office.office.office.office :is(.hb-card,.cfo-panel-head,.card) h3{font:700 20px/1.3 "Source Serif 4",Georgia,serif!important}
+#app#app#app .portal-content.office.office.office.office .hb-row{border:0!important;border-bottom:1px solid #E1E8F5!important;padding:10px 0;margin:0}
+#app#app#app .portal-content.office.office.office.office .hb-links{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))!important}
+#app#app#app .portal-content.office.office.office.office .hb-link{flex-direction:column;justify-content:flex-start;text-align:center;background:#062B72!important;border:0!important;border-radius:24px!important;padding:22px 12px!important;box-shadow:0 14px 28px rgba(6,43,114,.18)!important}
+#app#app#app .portal-content.office.office.office.office .hb-link-tx :is(b,small){color:#fff!important}
+#app#app#app .portal-content.office.office.office.office .hb-link-tx small{color:#C9D5F0!important}
+#app#app#app .portal-content.office.office.office.office .hb-link-ic{flex:0 0 56px;width:56px;height:56px;border-radius:50%!important;background:#E0A830!important;color:#041A4A!important;box-shadow:0 0 0 6px rgba(224,168,48,.25)!important}
+#app#app#app .portal-content.office.office.office.office table th{background:#062B72!important;color:#fff!important}
+/* CFO workspace */
+#app#app#app .portal-content.office.office.office.office .cfo-link-list .cfo-nav-card{background:#062B72!important;border:0!important;border-radius:24px!important;box-shadow:0 14px 28px rgba(6,43,114,.18)!important}
+#app#app#app .portal-content.office.office.office.office .cfo-link-list .cfo-nav-copy :is(b,small){color:#fff!important}
+#app#app#app .portal-content.office.office.office.office .cfo-link-list .cfo-nav-copy small{color:#C9D5F0!important}
+#app#app#app .portal-content.office.office.office.office .cfo-link-list .cfo-nav-icon{background:#E0A830!important;color:#041A4A!important;border-radius:50%!important;box-shadow:0 0 0 5px rgba(224,168,48,.25)!important}
+#app#app#app .portal-content.office.office.office.office .cfo-link-list .cfo-nav-end em{background:#fff!important;color:#041A4A!important}
+#app#app#app .portal-content.office.office.office.office .cfo-metric>*,#app#app#app .portal-content.office.office.office.office .cfo-metric-top span{display:block!important;color:#fff!important}
+#app#app#app .portal-content.office.office.office.office .cfo-metric :is(strong,b){color:#E0A830!important;font-size:24px!important;overflow-wrap:anywhere}
+#app#app#app .portal-content.office.office.office.office .official-cfo>.ot-entry{margin-top:14px!important}
