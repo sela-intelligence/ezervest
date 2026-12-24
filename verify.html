@@ -1,1 +1,21 @@
-<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ezervest has moved</title><body style="font:18px Arial;padding:28px;color:#062B72"><h2>Ezervest has moved</h2><p><a id="a" href="https://sela-intelligence.github.io/ezervest/verify.html">Continue to the new site</a></p><script>var u="https://sela-intelligence.github.io/ezervest/verify.html"+location.search+location.hash;document.getElementById("a").href=u;location.replace(u)</script>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Verify an Ezervest certificate</title><link rel="icon" href="logo.jpg">
+<style>*{box-sizing:border-box}body{margin:0}</style><link rel="stylesheet" href="brand.css"></head><body class="pg-public"><header class="site-header"><div class="head"><img class="logo" src="logo.jpg" alt="Ezervest logo" width="48" height="48"><div><div class="brand">EZERVEST</div><div class="tag">CERTIFICATE VERIFICATION</div></div></div></header>
+<main class="pg-narrow"><section class="pg-hero"><p class="pg-kicker">PUBLIC REGISTRY CHECK</p><h1>Verify an Ezervest certificate</h1><p>Enter the 12-character code printed on a membership or shareholding certificate, or scan its QR code, to confirm it is genuine and still valid.</p></section>
+<section class="card verify-card"><form id="f"><label for="c">Certificate code</label><input id="c" maxlength="12" placeholder="e.g. 4F9A1C27B3D8" autocomplete="off" spellcheck="false"><button class="primary">Verify certificate</button></form><div id="r"></div></section>
+<nav class="nf-actions" aria-label="More pages"><a class="btn-ghost" href="portal.html">Member Portal</a><a class="btn-ghost" href="roe.html">Rules of Engagement</a></nav>
+<p class="pg-foot">Ezervest · Building Generational Wealth<br>READ. ATTEND. SAVE. INVEST. GROW.</p></main>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+firebase.initializeApp({apiKey:"AIzaSyBdLzN1n5iyP9AECpLOfydZxXW8g1cGZhc",projectId:"ezervest-digital-roe-be93f",appId:"1:804776204820:web:d785b7d7d4b8188161e501"});
+const db=firebase.firestore(),$=id=>document.getElementById(id);
+function show(cls,lines){const r=$('r');r.className='c '+cls;r.innerHTML='';lines.forEach((t,i)=>{const e=document.createElement(i?'div':'b');e.textContent=t;r.appendChild(e)})}
+async function check(code){code=code.trim().toUpperCase();if(!/^[0-9A-F]{12}$/.test(code))return show('bad',['Invalid code','Codes have 12 letters and numbers.']);
+ try{const d=await db.collection('certs').doc(code).get();if(!d.exists)return show('bad',['Not found','No certificate has this code.']);const c=d.data(),dt=c.issuedAt&&c.issuedAt.toDate?c.issuedAt.toDate().toLocaleDateString('en-GB'):'';
+ if(c.status!=='valid')return show('bad',['Revoked','This certificate is no longer valid.',c.name]);
+ if(c.kind==='membership'&&!c.membershipNumber)return show('bad',['Legacy certificate — reissue required','This certificate predates the current signed membership-certificate standard. Contact Ezervest administration for a replacement.',c.name]);
+ show('ok',['Valid certificate',c.name,c.kind==='shares'?'Shareholding: '+c.shares+' share(s)':'Membership number: '+(c.membershipNumber||'Not recorded')+(c.since?' · admitted '+c.since:''),'Membership is recorded as active in Ezervest.','Issued '+dt])}catch(e){show('bad',['Could not check','Please try again.'])}}
+$('f').onsubmit=e=>{e.preventDefault();const c=$('c').value.trim().toUpperCase();if(c&&new URLSearchParams(location.search).get('c')!==c){try{history.pushState({c:c},'','?c='+encodeURIComponent(c))}catch(_){}}check(c)};
+const q=new URLSearchParams(location.search).get('c');if(q){$('c').value=q;check(q)}
+/* native Back / Forward move between the certificates already checked */
+window.addEventListener('popstate',()=>{const c=new URLSearchParams(location.search).get('c')||'';$('c').value=c;if(c)check(c);else{$('r').className='';$('r').innerHTML=''}});
+</script></body></html>
