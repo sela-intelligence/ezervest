@@ -18,7 +18,8 @@ jobs:
             js/prodev.rules.test.js Ezervest_*.pdf portal.html.original portal.html.before-* \
             readme.txt UPLOAD-INSTRUCTIONS.txt editor-preview.png message-edit-rule.txt \
             Ezervest_Digital_Twin_Certificates.github-CODEOWNERS \
-            js/meeting.js css/meeting.css tools/meeting-check.js meetings.rules.test.js tools/cleanup.sh
+            js/meeting.js css/meeting.css tools/meeting-check.js tools/cleanup.sh \
+            meetings.rules.test.js js/meetings.rules.test.js
           mkdir -p docs/archive
           for f in *.md; do
             case "$f" in
