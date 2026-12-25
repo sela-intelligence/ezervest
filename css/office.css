@@ -1,0 +1,96 @@
+/* OFFICER WORKSPACE DESIGN (loaded last). One look for every officer page: plain page header, one accent colour,
+   compact figures, list-style modules, even forms. Scoped to .portal-content.office, which render() adds only on
+   officer workspace pages, so member pages are untouched. Remove the <link> in portal.html to undo. */
+#app#app .portal-content.office.office{--of-ink:#0B1B3F;--of-mute:#5B6B8A;--of-line:#E4E9F2;--of-blue:#0D3990;--of-gold:#E0A830;--of-soft:#F6F8FC;--of-shadow:0 1px 2px rgba(11,27,63,.05);max-width:1120px;margin-left:auto;margin-right:auto;box-sizing:border-box;padding-left:16px;padding-right:16px;color:var(--of-ink)}
+
+/* 1. Page header: type on the page, not a blue block */
+#app#app .portal-content.office.office :is(.admin-hero,.workspace-page-intro,.cfo-hero,.hb-hero,.institution-hero,.ac-hero,.cx-hero){display:block!important;position:relative;background:none!important;box-shadow:none!important;border:0!important;border-bottom:1px solid var(--of-line)!important;border-radius:0!important;padding:4px 0 16px!important;margin:0 0 18px!important;min-height:0!important;color:var(--of-ink)!important;overflow:visible}
+#app#app .portal-content.office.office :is(.admin-hero,.workspace-page-intro,.cfo-hero,.hb-hero,.institution-hero,.ac-hero,.cx-hero)::before{content:none!important}
+#app#app .portal-content.office.office :is(.admin-hero,.workspace-page-intro,.cfo-hero,.hb-hero,.institution-hero,.ac-hero,.cx-hero)::after{content:""!important;position:absolute;display:block;left:0;right:auto;top:auto;bottom:-1px;width:44px;height:2px;border-radius:0;background:var(--of-gold)!important}
+#app#app .portal-content.office.office :is(.admin-hero,.workspace-page-intro,.cfo-hero,.hb-hero,.institution-hero,.ac-hero,.cx-hero) :is(h1,h2){margin:0!important;color:var(--of-ink)!important;font:700 24px/1.25 Inter,-apple-system,"Segoe UI",Arial,sans-serif!important;letter-spacing:-.02em}
+#app#app .portal-content.office.office :is(.admin-hero,.workspace-page-intro,.cfo-hero,.hb-hero,.institution-hero,.ac-hero,.cx-hero) p{margin:6px 0 0!important;max-width:620px;color:var(--of-mute)!important;font-size:14px!important;line-height:1.55!important}
+#app#app .portal-content.office.office :is(.eyebrow,.workspace-page-eyebrow,.hb-eyebrow,.ac-eyebrow){display:block;margin:0 0 6px!important;color:#8A6410!important;font-size:11px!important;font-weight:700!important;letter-spacing:.1em!important;text-transform:uppercase}
+#app#app .portal-content.office.office :is(.cfo-hero,.hb-hero,.institution-hero) :is(span:not([class*=eyebrow]),b,small,em,strong){color:var(--of-ink)!important}
+#app#app .portal-content.office.office .cx-dot{display:inline-grid;place-items:center;min-width:20px;height:20px;margin-right:8px;border-radius:99px;background:#FFF1D6!important;color:#8A5A00!important;font-size:12px;font-weight:700}
+
+/* 2. Dashboards: header first, then the Organisation Twin, notices last */
+#app#app .portal-content.office.office .official-dashboard{display:flex;flex-direction:column}
+#app#app .portal-content.office.office .official-dashboard>.hb-hero{order:-3}
+#app#app .portal-content.office.office .official-dashboard>.ot-entry{order:-2}
+#app#app .portal-content.office.office .official-cfo>.ot-entry{order:2}
+#app#app .portal-content.office.office .dashboard-control-note{order:5;background:none!important;border:0!important;box-shadow:none!important;padding:8px 2px!important;margin:6px 0 0!important}
+#app#app .portal-content.office.office button.ot-entry{border:0!important;border-radius:14px!important;background:linear-gradient(120deg,#071F4D,#0D3990)!important;color:#fff!important}
+#app#app .portal-content.office.office button.ot-entry :is(b,small,span){color:#fff!important}
+#app#app .portal-content.office.office button.ot-entry small{opacity:.8}
+
+/* 3. Key figures */
+#app#app .portal-content.office.office :is(.ez-kpis,.cx-figs){display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:1px!important;padding:0!important;margin:0 0 20px!important;border:1px solid var(--of-line);border-radius:14px;overflow:hidden;background:var(--of-line)!important;box-shadow:var(--of-shadow)}
+#app#app .portal-content.office.office :is(.ez-kpi,.cx-fig){margin:0!important;padding:14px 16px!important;min-height:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:#fff!important}
+#app#app .portal-content.office.office :is(.ez-kpi,.cx-fig)::before,#app#app .portal-content.office.office :is(.ez-kpi,.cx-fig)::after{content:none!important}
+#app#app .portal-content.office.office .ez-kpi-icon{display:none!important}
+#app#app .portal-content.office.office :is(.ez-kpi-label,.cx-fig-l){color:var(--of-mute)!important;font-size:12px!important;font-weight:600!important;letter-spacing:0!important;text-transform:none!important}
+#app#app .portal-content.office.office .ez-kpi-value{display:flex;align-items:baseline;gap:5px;margin:4px 0 0!important}
+#app#app .portal-content.office.office :is(.ez-kpi-value span,.cx-fig-v){color:var(--of-ink)!important;font-size:22px!important;font-weight:700!important;letter-spacing:-.02em}
+#app#app .portal-content.office.office :is(.ez-kpi-cur,.cx-fig-v small){color:var(--of-mute)!important;font-size:11px!important;font-weight:700}
+#app#app .portal-content.office.office .cx-fig-v{display:flex;align-items:baseline;gap:5px;margin-top:4px}
+#app#app .portal-content.office.office :is(.ez-kpi-note,.cx-fig-n){margin:2px 0 0!important;padding:0!important;border:0!important;color:var(--of-mute)!important;font-size:12px!important}
+@media(min-width:900px){#app#app .portal-content.office.office :is(.ez-kpis,.cx-figs){grid-template-columns:repeat(4,minmax(0,1fr))!important}}
+#app#app .portal-content.office.office :is(.hb-label,.cx-grp){margin:0 2px 10px!important;color:var(--of-mute)!important;font-size:13px!important;font-weight:700!important;letter-spacing:0!important;text-transform:none!important}
+#app#app .portal-content.office.office .hb-label{font-size:0!important}
+#app#app .portal-content.office.office .hb-label::after{content:"Workspaces";font-size:13px}
+
+/* 4. Modules: icon, name, status, description in a tidy row */
+#app#app .portal-content.office.office .ez-dgrid{display:grid!important;grid-template-columns:1fr!important;gap:10px!important;margin:0 0 18px!important}
+@media(min-width:760px){#app#app .portal-content.office.office .ez-dgrid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+#app#app .portal-content.office.office .ez-tile{grid-column:auto!important;display:grid!important;grid-template-columns:40px minmax(0,1fr) auto;column-gap:14px;align-items:center;min-height:0!important;height:auto!important;padding:14px 16px!important;border:1px solid var(--of-line)!important;border-radius:12px!important;background:#fff!important;box-shadow:var(--of-shadow)!important}
+#app#app .portal-content.office.office .ez-tile::before,#app#app .portal-content.office.office .ez-tile::after{content:none!important}
+#app#app .portal-content.office.office .ez-tile:hover{border-color:#B9C8E6!important;box-shadow:0 4px 14px rgba(11,27,63,.08)!important}
+#app#app .portal-content.office.office .ez-tile-top{display:contents!important}
+#app#app .portal-content.office.office .ez-tile-icon{grid-column:1;grid-row:1;width:40px!important;height:40px!important;margin:0!important;border-radius:10px!important;background:#EEF3FC!important;color:var(--of-blue)!important}
+#app#app .portal-content.office.office .ez-tile-body{grid-column:2;grid-row:1;display:flex!important;flex-direction:column;gap:1px;min-width:0;margin:0!important}
+#app#app .portal-content.office.office .ez-tile-title{color:var(--of-ink)!important;font-size:14.5px!important;font-weight:700!important;letter-spacing:0!important;text-transform:none!important;margin:0!important}
+#app#app .portal-content.office.office .ez-tile-stat{color:var(--of-blue)!important;font-size:13px!important;font-weight:600!important;line-height:1.4!important;margin:0!important}
+#app#app .portal-content.office.office .ez-tile-cap{color:var(--of-mute)!important;font-size:12px!important;line-height:1.4!important;margin:0!important}
+#app#app .portal-content.office.office .ez-tile-flag{grid-column:3;grid-row:1;margin:0!important;padding:4px 9px!important;border-radius:99px;background:#FFF1D6!important;color:#8A5A00!important;font-size:11px!important;font-weight:700;font-style:normal;white-space:nowrap}
+#app#app .portal-content.office.office .ez-tile-foot{display:none!important}
+
+/* 5. Cards and small statistics */
+#app#app .portal-content.office.office :is(.card,.workspace-section,.hb-card,.cfo-panel,.ot-card){background:#fff!important;border:1px solid var(--of-line)!important;border-radius:14px!important;box-shadow:var(--of-shadow)!important;padding:18px!important;margin:0 0 14px!important}
+#app#app .portal-content.office.office :is(.card,.workspace-section) :is(.card,.workspace-section){box-shadow:none!important;border-radius:10px!important;padding:14px!important;background:var(--of-soft)!important}
+#app#app .portal-content.office.office :is(.card,.workspace-section,.hb-card,.cfo-panel) h3{margin-top:0;color:var(--of-ink);font:700 16px/1.35 Inter,-apple-system,"Segoe UI",Arial,sans-serif!important;letter-spacing:-.01em}
+#app#app .portal-content.office.office :is(.stats,.workspace-kpi-grid,.hb-mini){gap:10px!important}
+#app#app .portal-content.office.office :is(.st,.workspace-kpi,.cfo-metric,.hb-mini>div){background:#fff!important;border:1px solid var(--of-line)!important;border-radius:12px!important;box-shadow:var(--of-shadow)!important;padding:13px 15px!important}
+#app#app .portal-content.office.office :is(.st,.workspace-kpi,.cfo-metric)::before{content:none!important}
+#app#app .portal-content.office.office :is(.st,.workspace-kpi) span{letter-spacing:0!important;text-transform:none!important;font-size:12px!important;line-height:1.4!important;color:var(--of-mute)!important}
+#app#app .portal-content.office.office :is(.st,.workspace-kpi) b{font-size:21px!important;color:var(--of-ink)!important}
+
+/* 6. Forms */
+#app#app .portal-content.office.office :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea){min-height:44px;border:1px solid #D3DBE9!important;border-radius:10px!important;background-color:#fff;box-shadow:none!important;font-size:14px;color:var(--of-ink)}
+#app#app .portal-content.office.office :is(input,select,textarea):focus{border-color:var(--of-blue)!important;box-shadow:0 0 0 3px rgba(13,57,144,.12)!important}
+#app#app .portal-content.office.office label{color:var(--of-ink);font-size:13px;font-weight:600}
+#app#app .portal-content.office.office label:has(>input[type=checkbox]){display:flex!important;align-items:center;gap:10px;min-height:36px;margin:0!important;font-weight:500}
+#app#app .portal-content.office.office input[type=checkbox]{flex:none;width:18px!important;height:18px;margin:0;accent-color:var(--of-blue)}
+
+/* 7. Buttons: one solid primary, everything else quiet */
+#app#app .portal-content.office.office button:not([class*=ot-]):not(.ez-tile):not(.cm-tile):not(.hb-link):not(.l):not([role=tab]):not([class*=vt-]):not([class*=cx-]):not([class*=cfo-work]):not([class*=cfo-primary]):not(.workspace-shortcut):not(.cfo-tool-grid>button){box-shadow:none!important;border-radius:10px!important;min-height:40px;font-weight:600}
+#app#app .portal-content.office.office button.p:not([class*=vt-]){background:var(--of-blue)!important;border:1px solid var(--of-blue)!important;color:#fff!important}
+#app#app .portal-content.office.office .hb-back{border-radius:99px!important}
+
+/* 8. Tables and record lists */
+#app#app .portal-content.office.office table{font-variant-numeric:tabular-nums}
+#app#app .portal-content.office.office th{background:var(--of-soft)!important;color:var(--of-mute)!important;font-size:12px!important;font-weight:600!important;letter-spacing:0!important;text-transform:none!important;white-space:nowrap}
+#app#app .portal-content.office.office td{border-bottom:1px solid var(--of-line)}
+#app#app .portal-content.office.office .row{border-color:var(--of-line)}
+
+/* 9. Wide screens: give the content the width */
+@media(min-width:1100px){#app#app .portal-content.office.office .official-dashboard,#app#app .portal-content.office.office .official-dashboard>*{width:100%;max-width:none}}
+/* 10. Headings: brand.css sets a serif with two IDs, so match that here. */
+#app#app .portal-content.office.office h1,#app#app .portal-content.office.office h2,#app#app .portal-content.office.office h3{font-family:var(--ez-sans,Inter,-apple-system,"Segoe UI",Arial,sans-serif)!important}
+/* 11. Finance home: spacing and quieter module cards */
+#app#app .portal-content.office.office .cx-cfo>.cm-tile{margin-bottom:18px!important}
+#app#app .portal-content.office.office .cx-grp{margin:18px 2px 10px!important}
+#app#app .portal-content.office.office .cx-cfo .cm-tile{border:1px solid var(--of-line)!important;border-radius:12px!important;box-shadow:var(--of-shadow)!important}
+#app#app .portal-content.office.office .cx-cfo .cx-grid{gap:10px!important}
+/* 12. Two-line buttons need natural height and line spacing (ordinary buttons have a fixed tight one). */
+#app#app .portal-content.office.office :is(button.ot-entry,.pt-types>button){height:auto!important;line-height:1.45!important;padding:14px 16px!important}
+#app#app .portal-content.office.office .pt-types>button>*{display:block;line-height:1.45}

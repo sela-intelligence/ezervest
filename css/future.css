@@ -1,0 +1,15 @@
+/* 2100 TWIN LAYER for officer pages (load after workspace.css). Remove its <link> to undo. */
+body:has(.portal-content.office){background:radial-gradient(900px 420px at 80% 0,#D9E6FF,transparent),#F1F5FD}
+/* Twin core: orbit rings around a gold sun */
+#app#app .portal-content.office.office.office button.ot-entry{position:relative;overflow:hidden;min-height:190px;text-align:left;padding:24px 140px 24px 24px!important;border-radius:28px 8px 28px 8px!important;background:radial-gradient(circle at 84% 50%,#1C55C4,transparent 45%),linear-gradient(120deg,#030D26,#062B72)!important;box-shadow:0 18px 40px rgba(6,43,114,.28)!important}
+#app#app .portal-content.office.office.office button.ot-entry b{display:block;font-size:22px;margin-bottom:6px}
+#app#app .portal-content.office.office.office button.ot-entry::before{content:"";position:absolute;right:18px;top:50%;width:104px;height:104px;margin-top:-52px;border-radius:50%;background:radial-gradient(circle,#FFE3A0 0 9px,#E0A830 10px 15px,transparent 16px),repeating-radial-gradient(circle,transparent 0 24px,rgba(150,190,255,.5) 25px 26px)}
+#app#app .portal-content.office.office.office button.ot-entry::after{content:"";position:absolute;right:66px;top:50%;width:8px;height:8px;margin-top:-4px;border-radius:50%;background:#fff;box-shadow:0 0 12px 3px #8FC0FF;transform-origin:4px 4px;transform:translateX(0) rotate(0) translateX(50px);animation:ezorbit 14s linear infinite}
+@keyframes ezorbit{to{transform:rotate(360deg) translateX(50px)}}
+@media(prefers-reduced-motion:reduce){#app#app .portal-content.office.office.office button.ot-entry::after{animation:none}}
+/* Crystal panels with cut corners */
+#app#app .portal-content.office.office.office :is(.card,.hb-card,.ac-card,.cfo-panel,.hb-link,.ez-kpi,.cx-fig,.workspace-kpi,.cfo-metric,.cfa-stat,.stats>*,.hb-mini>*){border-radius:22px 6px 22px 6px!important;border-color:#CFDCF7!important;box-shadow:0 10px 30px rgba(6,43,114,.09),inset 0 1px 0 #fff!important}
+#app#app .portal-content.office.office.office :is(.ez-kpi,.cx-fig,.workspace-kpi,.cfo-metric,.stats>*,.hb-mini>*):first-child{background:linear-gradient(140deg,#062B72,#1248B0)!important}
+#app#app .portal-content.office.office.office :is(.ez-kpi,.cx-fig,.workspace-kpi,.cfo-metric,.cfa-stat,.stats>*,.hb-mini>*) :is(b,strong){font-size:30px!important;font-weight:300!important;letter-spacing:-.02em}
+#app#app .portal-content.office.office.office .hb-row{border-left:2px solid #E0A830;padding:4px 0 4px 12px;margin:10px 0}
+#app#app .portal-content.office.office.office .hb-link-ic{border-radius:50%!important;box-shadow:0 0 0 4px #E4EDFF}

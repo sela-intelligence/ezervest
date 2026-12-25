@@ -1,0 +1,23 @@
+/* DESIGN C: NEBULA (load after workspace.css, in place of future.css) */
+body:has(.portal-content.office){background:#040B1F}
+#app#app .portal-content.office.office.office{color:#DCE8FF;background:radial-gradient(600px 400px at 90% 0,rgba(40,104,230,.35),transparent),radial-gradient(500px 500px at 0 70%,rgba(224,168,48,.12),transparent),#040B1F;border-radius:0}
+#app#app .portal-content.office.office.office :is(h1,h2,h3,h4,p,span,b,strong,small,em,label,td,li,div){color:#DCE8FF!important}
+#app#app .portal-content.office.office.office :is(.admin-hero,.workspace-page-intro,.cfo-hero,.hb-hero,.institution-hero,.ac-hero,.cx-hero){background:none!important;text-align:center;padding:10px 0 18px!important}
+#app#app .portal-content.office.office.office :is(.admin-hero,.workspace-page-intro,.cfo-hero,.hb-hero,.institution-hero,.ac-hero,.cx-hero) :is(h1,h2){font-size:30px!important;font-weight:200!important;letter-spacing:.02em}
+#app#app .portal-content.office.office.office :is(.admin-hero,.workspace-page-intro,.cfo-hero,.hb-hero,.institution-hero,.ac-hero,.cx-hero)::after{left:calc(50% - 60px);width:120px;height:2px;box-shadow:0 0 14px #E0A830}
+#app#app .portal-content.office.office.office :is(.card,.hb-card,.ac-card,.cfo-panel,.hb-link,button.ot-entry){background:rgba(120,165,255,.09)!important;border:1px solid rgba(143,192,255,.3)!important;border-radius:20px!important;box-shadow:inset 0 0 30px rgba(80,140,255,.12)!important;backdrop-filter:blur(12px)}
+#app#app .portal-content.office.office.office button.ot-entry{min-height:96px;text-align:left;padding:20px!important;border-color:#E0A830!important}
+/* Figures as glowing dials */
+#app#app .portal-content.office.office.office :is(.ez-kpis,.cx-figs,.workspace-kpi-grid,.cfo-metrics,.cfa-stat-grid,.stats,.hb-mini){gap:16px!important;justify-items:center}
+#app#app .portal-content.office.office.office :is(.ez-kpi,.cx-fig,.workspace-kpi,.cfo-metric,.cfa-stat,.stats>*,.hb-mini>*){width:100%;max-width:160px;aspect-ratio:1;display:flex!important;flex-direction:column;justify-content:center;align-items:center;text-align:center;border-radius:50%!important;background:radial-gradient(circle,#0A1D4A 60%,#123A8C)!important;border:2px solid #5E9BFF!important;box-shadow:0 0 24px rgba(94,155,255,.45),inset 0 0 20px rgba(94,155,255,.3)!important}
+#app#app .portal-content.office.office.office :is(.ez-kpi,.cx-fig,.workspace-kpi,.cfo-metric,.cfa-stat,.stats>*,.hb-mini>*):first-child{border-color:#E0A830!important;box-shadow:0 0 28px rgba(224,168,48,.55),inset 0 0 20px rgba(224,168,48,.25)!important}
+#app#app .portal-content.office.office.office :is(.ez-kpi,.cx-fig,.workspace-kpi,.cfo-metric,.cfa-stat,.stats>*,.hb-mini>*) :is(b,strong){color:#fff!important;font-size:28px!important;font-weight:200!important}
+#app#app .portal-content.office.office.office .hb-row{border-left:2px solid #E0A830;padding-left:12px;margin:12px 0}
+#app#app .portal-content.office.office.office .hb-link-ic{background:linear-gradient(140deg,#1D56C9,#0A1D4A)!important;clip-path:polygon(25% 5%,75% 5%,100% 50%,75% 95%,25% 95%,0 50%);border-radius:0!important}
+#app#app .portal-content.office.office.office table th{background:#102A66!important;color:#fff!important}
+#app#app .portal-content.office.office.office table td{background:#08153A!important}
+#app#app .portal-content.office.office.office :is(input:not([type=checkbox],[type=radio]),select,textarea){background:#08153A!important;color:#fff!important;border-color:#3D66B8!important}
+#app#app#app .portal-content.office.office.office.office{background:radial-gradient(600px 400px at 90% 0,rgba(40,104,230,.35),transparent),radial-gradient(500px 500px at 0 70%,rgba(224,168,48,.12),transparent),#040B1F!important}
+#app#app#app .portal-content.office.office.office.office :is(.card,.hb-card,.ac-card,.cfo-panel,.hb-link,button.ot-entry){background:#0D1C46!important}
+#app#app#app .portal-content.office.office.office.office :is(.hb-card,.cfo-panel-head,.card) h3{color:#fff!important}
+#app#app#app .portal-content.office.office.office.office :is(.official-dashboard,.workspace-page){background:transparent!important;border:0!important;box-shadow:none!important}

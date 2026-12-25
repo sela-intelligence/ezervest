@@ -1,0 +1,77 @@
+/* SYSTEM LAYER (loaded last). Shared tokens, targeted fixes, desktop navigation and the Organisation Twin.
+   Uses the existing brand colours. To undo any of it, remove the one <link> in portal.html. */
+:root{--sy-navy:#062B72;--sy-blue:#0D3990;--sy-gold:#E0A830;--sy-ink:#0B1B3F;--sy-mute:#56688A;--sy-line:#E1E9F7;--sy-soft:#F3F6FD;--sy-card:#fff;--sy-radius:16px;--sy-shadow:0 1px 2px rgba(6,43,114,.05),0 8px 22px rgba(6,43,114,.06)}
+
+/* FIXES */
+/* 1. The page container receives focus after navigation; do not draw a gold frame around the whole page. */
+#app .portal-content:focus,#app .portal-content:focus-visible{outline:none!important}
+/* 2. Money headline figure was shrunk to small text on phones. */
+#app .portal-content .mv-hero .mv-big .mv-amt .f,#app .portal-content .mv-hero .mv-big .mv-amt .s{font-size:inherit!important;font-weight:inherit!important;line-height:1.2;margin:0!important}
+@media(max-width:520px){#app .portal-content .mv-hero .mv-big .mv-amt:not(.full) .f{display:none}}
+/* 3. Voting tabs were squashed to text height: give them a proper touch target. */
+#app .portal-content .vt-tabs button{min-height:40px!important;padding:10px 16px!important;height:auto!important}
+#app .portal-content .vt-tabs{flex-shrink:0}
+/* Keyboard users can always see where they are. */
+#app :is(button,a,select,input,textarea,summary,[role=button]):focus-visible{outline:3px solid var(--sy-gold);outline-offset:2px}
+
+/* DESKTOP: the bottom bar becomes a left rail (same links, same behaviour). */
+@media(min-width:1100px){
+ #app .portal-main{padding-left:112px!important;padding-right:0!important}
+ #app .portal-content{padding-bottom:32px!important}
+ #app nav.bottom-nav{left:18px!important;right:auto!important;top:50%!important;bottom:auto!important;transform:translateY(-50%)!important;width:88px!important;display:flex!important;flex-direction:column;gap:6px;padding:10px 8px!important;border:1px solid var(--sy-line)!important;border-radius:22px!important;height:auto!important}
+ #app nav.bottom-nav .bottom-nav-item{width:100%;min-height:62px}
+}
+
+/* OFFICER DASHBOARD: entry point to the Organisation Twin */
+#app .portal-content .ot-entry{display:flex!important;align-items:center;justify-content:space-between;gap:12px;width:100%;box-sizing:border-box;margin:0 0 14px!important;padding:14px 18px!important;border:1px solid var(--sy-line)!important;border-left:5px solid var(--sy-gold)!important;border-radius:var(--sy-radius)!important;background:var(--sy-card)!important;color:var(--sy-ink)!important;text-align:left;box-shadow:var(--sy-shadow)!important;cursor:pointer;font:inherit}
+#app .portal-content .ot-entry b{display:block;font-size:15px}
+#app .portal-content .ot-entry small{display:block;margin-top:2px;color:var(--sy-mute);font-size:12.5px;font-weight:400}
+
+/* ORGANISATION TWIN */
+#app .ot{max-width:1040px;margin:0 auto;color:var(--sy-ink)}
+#app .portal-content .ot-hero{position:relative;padding:22px;border-radius:18px;background:linear-gradient(135deg,var(--sy-navy),var(--sy-blue));box-shadow:var(--sy-shadow);color:#fff}
+#app .portal-content .ot-hero p{margin:0 0 6px;font-size:11px;font-weight:800;letter-spacing:.12em;color:var(--sy-gold)!important}
+#app .portal-content .ot-hero h2{margin:0;font-size:clamp(22px,3vw,28px);color:#fff!important}
+#app .portal-content .ot-hero span{display:block;margin:6px 0 14px;font-size:14px;line-height:1.5;color:rgba(255,255,255,.86)!important}
+#app .portal-content .ot-hero button{min-height:40px;padding:8px 18px!important;border:1px solid rgba(255,255,255,.35)!important;border-radius:99px!important;background:rgba(255,255,255,.1)!important;color:#fff!important;font-weight:700;cursor:pointer}
+#app .portal-content .ot-tabs,#app .portal-content .ot-chips{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0;padding:4px;border-radius:14px;background:var(--sy-soft);scrollbar-width:none}
+#app .portal-content .ot-tabs button,#app .portal-content .ot-chips button{flex:1 0 auto;min-height:40px;padding:8px 10px!important;border:0!important;border-radius:10px!important;background:transparent!important;box-shadow:none!important;color:var(--sy-mute)!important;font-size:14px!important;font-weight:700!important;cursor:pointer}
+#app .portal-content .ot-tabs button[aria-current=true],#app .portal-content .ot-chips button[aria-pressed=true]{background:var(--sy-card)!important;color:var(--sy-blue)!important;box-shadow:0 1px 4px rgba(12,43,92,.14)!important}
+#app .ot-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 14px}
+@media(min-width:760px){#app .ot-stats{grid-template-columns:repeat(4,minmax(0,1fr))}}
+#app .ot-stat,#app .ot-card{background:var(--sy-card);border:1px solid var(--sy-line);border-radius:var(--sy-radius);box-shadow:var(--sy-shadow)}
+#app .ot-stat{padding:14px}
+#app .ot-stat span{display:block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--sy-mute)}
+#app .ot-stat b{display:block;margin-top:6px;font-size:19px;overflow-wrap:anywhere;color:var(--sy-navy)}
+#app .ot-stat small{display:block;margin-top:4px;font-size:12px;color:var(--sy-mute)}
+#app .ot-card{padding:18px;margin:0 0 14px}
+#app .ot-card h3{margin:0 0 4px;font-size:16px}
+#app .ot-sub,#app .ot-note,#app .ot-empty{margin:4px 0 10px;font-size:13px;line-height:1.5;color:var(--sy-mute)}
+#app .ot-row,#app .ot-check{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--sy-line)}
+#app .ot-row>div:first-child,#app .ot-check>div{min-width:0;flex:1}
+#app .ot-row b,#app .ot-check b{display:block;font-size:14px;line-height:1.4;overflow-wrap:anywhere}
+#app .ot-row small,#app .ot-check small{display:block;margin-top:2px;font-size:12.5px;line-height:1.45;color:var(--sy-mute);overflow-wrap:anywhere}
+#app .ot-end{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;max-width:45%}
+#app .ot-pill,#app .ot-check em{padding:4px 10px;border-radius:99px;background:var(--sy-soft);color:var(--sy-blue);font-size:12px;font-weight:700;font-style:normal}
+#app .ot-pill.warn,#app .ot-check.medium em{background:#FFF1D6;color:#8A5A00}
+#app .ot-check.high em{background:#FDE7E7;color:#A12622}
+#app .ot-check em{flex:none;min-width:58px;text-align:center}
+#app .portal-content .ot-check .ot-link{flex:none;min-height:38px;padding:8px 14px!important;border:1px solid var(--sy-line)!important;border-radius:10px!important;background:var(--sy-card)!important;color:var(--sy-blue)!important;font-size:13px!important;font-weight:700;cursor:pointer}
+@media(max-width:560px){#app .ot-check{flex-wrap:wrap}#app .ot-check>div{flex-basis:calc(100% - 90px)}#app .ot-check .ot-link{margin-left:70px}}
+#app .ot-meter{display:block;height:7px;margin-top:6px;border-radius:99px;background:var(--sy-soft);overflow:hidden}
+#app .ot-meter i{display:block;height:100%;background:var(--sy-blue)}
+#app .ot-chart{display:flex;align-items:flex-end;gap:4px;margin:12px 0 6px}
+#app .ot-col{flex:1;min-width:0;text-align:center}
+#app .ot-bars{display:flex;flex-direction:column;justify-content:flex-end;gap:2px;height:140px;border-bottom:1px solid var(--sy-line)}
+#app .ot-bars i{display:block;width:100%;max-width:28px;margin:0 auto;border-radius:3px 3px 0 0}
+#app .ot-col span{display:block;margin-top:4px;font-size:10px;color:var(--sy-mute)}
+#app .ot .s1{background:var(--sy-blue)}#app .ot .s2{background:var(--sy-gold)}
+#app .ot-key{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--sy-mute)}
+#app .ot-key i{width:10px;height:10px;border-radius:2px;margin-left:8px}
+#app .ot-details summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--sy-blue);padding:8px 0}
+#app .ot-details table{width:100%;border-collapse:collapse;font-size:12.5px}
+#app .ot-details th,#app .ot-details td{text-align:right;padding:6px 4px;border-bottom:1px solid var(--sy-line)}
+#app .ot-details th:first-child,#app .ot-details td:first-child{text-align:left}
+@media print{#app .ot-tabs,#app .ot-hero button{display:none!important}}
+/* The dashboard entry is a two-line button: override the fixed height and tight line spacing given to ordinary buttons. */
+#app .portal-content button.ot-entry{height:auto!important;min-height:68px!important;line-height:1.45!important;padding:14px 18px!important}
