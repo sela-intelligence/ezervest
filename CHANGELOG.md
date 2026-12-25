@@ -1,5 +1,10 @@
 # Changelog
 
+## v29.2 (2026-12-25) - CFO workspace matches the other workspaces
+- The CFO home now uses the same Office home as the other officers (navy header, search, Today / Workspaces, Needs attention, At a glance, Organisation Twin), with the same finance figures and six pages.
+- CFO inner pages use the same navy header, tiles and Action centre layout. Forms, tables and calculations are unchanged.
+- Fixed: number cards on officer pages (approvals, cash position, statements, reports) showed figures with no visible labels. No rules or data changes.
+
 ## v29.1 (2026-12-24) - Calendar dates and subscription prompt
 - Dates were built with `toISOString()`, which gives the UTC date. In Uganda this moved the subscription year boundaries back one day, and showed yesterday as "today" between midnight and 3 a.m. Now uses `ymd()` (`js/state.js`).
 - Overview no longer suggests an annual subscription when nothing is owed.
