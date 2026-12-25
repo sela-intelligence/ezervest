@@ -67,6 +67,7 @@ const RC_PRICE=30000,rcDays=(a,b)=>Math.abs((new Date(a+'T00:00:00Z')-new Date(b
 const signedAmt=e=>(e.type==='dividend'?-1:1)*(e.type==='share'?(Number(e.shares)||0)*RC_PRICE:(Number(e.amount)||0));
 const rcHit=(a,b)=>{a=String(a||'').toLowerCase().trim();b=String(b||'').toLowerCase().trim();return a.length>=4&&b.length>=4&&(a.includes(b)||b.includes(a))};
 const GI_P={
+ '↺':'<path d="M5 12a7 7 0 1 0 2-4.9"/><path d="M6.5 3.5v4h4"/>',
  '⬡':'<path d="M12 3.5 19.5 8v8L12 20.5 4.5 16V8z"/><circle cx="12" cy="12" r="2.5"/>',
  '❖':'<path d="M12 20v-8M12 12C12 8 9 6 5 6c0 4 3 6 7 6zM12 14c0-4 3-6 7-6 0 4-3 6-7 6z"/><path d="M7 20h10"/>',
  '₦':'<rect x="3.5" y="6" width="17" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.8"/>',
@@ -105,7 +106,7 @@ const GI_P={
  '→':'<path d="M5 12h14M13 6l6 6-6 6"/>',
  '☰ ':'<path d="M4 7h16M4 12h16M4 17h16"/>'
 };
-const GI_SEL='.menu-page-icon,.menu-page-arrow,.workspace-shortcut-icon,.workspace-shortcut-arrow,.cfo-action-icon,.cfo-dash-icon,.ez-tile-icon,.ez-kpi-icon,.ez-tile-go,.cfo-dash-open>i,.cfo-workarea-icon,.cfo-task-icon,.cfo-tool-grid>button>span:first-child,.cfo-tool-grid>button>i,.cfo-workarea>i,.cfo-primary-action>i,.cfo-metric-top i,.menu-toggle .hamb';
+const GI_SEL='.workspace-nav-icon,.menu-page-icon,.menu-page-arrow,.workspace-shortcut-icon,.workspace-shortcut-arrow,.cfo-action-icon,.cfo-dash-icon,.ez-tile-icon,.ez-kpi-icon,.ez-tile-go,.cfo-dash-open>i,.cfo-workarea-icon,.cfo-task-icon,.cfo-tool-grid>button>span:first-child,.cfo-tool-grid>button>i,.cfo-workarea>i,.cfo-primary-action>i,.cfo-metric-top i,.menu-toggle .hamb';
 const BOTTOM_NAV=[['home','Home','<path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v10h13V10"/><path d="M10 20v-6h4v6"/>'],['ovMoney','Money','<path d="M4 8V6.5A2.5 2.5 0 0 1 6.5 4H18"/><rect x="3" y="7.5" width="18" height="12.5" rx="2.5"/><circle cx="16.5" cy="13.7" r="1.4" fill="currentColor"/>'],['ovProgress','Progress','<path d="M5 20v-6M12 20V5M19 20v-10"/><path d="M2.5 20.5h19"/>'],['ovServices','Services','<rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"/>']];
 
 const ym=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'),IC={news:'📢',book:'📚',meeting:'📅'};
