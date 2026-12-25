@@ -1,5 +1,20 @@
 # Changelog
 
+## v29.17 (2026-12-26) - Office hours notice
+- A member who messages an office outside Monday to Friday, 9:00 am to 5:00 pm (Uganda time) is told it will be answered when the Offices open. No data or rules changes.
+
+## v29.16 (2026-12-26) - Notification types
+- Notices grouped by source (Finance, Meetings, Governance, General) with filters, and tagged Action needed, Decision or Information. Read from the title. No data or rules changes.
+
+## v29.15 (2026-12-26) - Notification centre
+- New card below My Twin on Home; the unread-message task it repeats is removed. Page restyled to match Money and Progress. No data or rules changes.
+
+## v29.14 (2026-12-26) - Membership card merged into the next step card
+- Name, member number, join date and Subscription moved; the separate card is removed. Styling and layout only.
+
+## v29.13 (2026-12-26) - Membership card no longer repeats the first card
+- Removed the status badge, Meetings, Reading and Dues rings, and Monthly savings. Kept name, number, join date and Subscription. No data or rules changes.
+
 ## v29.12 (2026-12-25) - Office chat redesign
 - Chat list with search, Unread filter, times and counts. Full-screen conversation with date labels, bubbles, sent/read ticks and a growing message box. **Publish `firestore.rules`** (adds read receipts).
 
