@@ -68,7 +68,6 @@ function orbit(){
 
 function enhance(){
   if(!me||!OFF())return;
-  const pc=document.querySelector('.portal-content.office');if(pc)pc.classList.toggle('cfo-space',me.role==='cfo');
   if(tab==='orgtwin')orbit();
   const root=document.querySelector('.portal-content.office .official-dashboard');if(!root)return;
   changed(root);briefing(root);search(root);trends(root);

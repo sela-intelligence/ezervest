@@ -85,7 +85,9 @@ function hbHub(o){
  const find=o.tiles.length>4?`<input type="search" class="wk-find" placeholder="Find a workspace" aria-label="Find a workspace" oninput="const q=this.value.trim().toLowerCase();this.parentNode.querySelectorAll('.wk-row').forEach(function(r){r.hidden=!r.textContent.toLowerCase().includes(q)});this.parentNode.querySelectorAll('.wk-group').forEach(function(x){x.hidden=!x.querySelector('.wk-row:not([hidden])')})">`:'';
  /* Two views (Today, Workspaces); workspaces are grouped by what they are for. */
  const groups=[['Communication',/announc|meeting|messag|communi/i],['People',/member|people|director/i],['Money and investment',/invest|financ|payment|portfolio|proposal|treasur|saving/i],['Governance and records',/./]];
- const seen=new Set(),parts=groups.map(x=>{const l=o.tiles.filter(t=>!seen.has(t)&&x[1].test(t[2]));l.forEach(t=>seen.add(t));return l.length?`<div class="wk-group"><h3 class="ac2-h">${x[0]}</h3><div class="wk-list">${l.map(row).join('')}</div></div>`:''}),sections=[1,2,3,0].map(i=>parts[i]).join('');
+ const seen=new Set();
+ if(o.groups){groups.length=0;o.groups.forEach(g=>groups.push([g[0],{test:x=>o.tiles.some(t=>t[2]===x&&g[1].includes(t[0]))}]))}
+ const parts=groups.map(x=>{const l=o.tiles.filter(t=>!seen.has(t)&&x[1].test(t[2]));l.forEach(t=>seen.add(t));return l.length?`<div class="wk-group"><h3 class="ac2-h">${x[0]}</h3><div class="wk-list">${l.map(row).join('')}</div></div>`:''}),sections=(o.groups?parts:[1,2,3,0].map(i=>parts[i])).join('');
  const tab=window.hbView==='all'?'all':'today';
  const seg=(k,label)=>`<button type="button" data-k="${k}" aria-pressed="${tab===k}" onclick="hbShow(this)">${label}</button>`;
  return `<section class="hb-hero"><span class="hb-eyebrow">${o.eyebrow}</span><h2>Good ${g}${nm?', '+nm:''}</h2><p>${urgent.length?urgent.length+(urgent.length===1?' workspace needs':' workspaces need')+' your attention.':'Nothing is flagged for you right now.'}</p></section>
