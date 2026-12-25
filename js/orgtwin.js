@@ -64,7 +64,7 @@ function otPeople(d){
 ${otCard('Offices and responsibilities','Who holds each role now, from the member register.',d.offices.map(o=>otRow(o.label,OT_DUTY[o.r],o.holders.length?o.holders.map(m=>`<span class="ot-pill">${esc(m.name)}</span>`).join(''):o.r==='admin'?'<span class="ot-pill">System account</span>':'<span class="ot-pill warn">Vacant</span>')).join(''))}
 ${otCard('Open actions by owner','Accountability for decisions not yet completed.',d.open.length?Object.entries(d.open.reduce((a,x)=>{const k=x.ownerName||otName(x.ownerUid);(a[k]=a[k]||[]).push(x);return a},{})).map(([n,l])=>otRow(esc(n),l.map(x=>esc(x.task)+' (due '+esc(x.due||'not set')+')').join('<br>'),`<span class="ot-pill">${l.length}</span>`)).join(''):otEmpty('No open actions.'))}`;
 }
-const OT_DUTY={admin:'Membership, roles and certificates',secretary:'Meetings, minutes, resolutions and communication',cfo:'The only role that records and approves money',auditor:'Independent read-only review',cio:'Investment research and recommendations'};
+const OT_DUTY={admin:'Membership, roles and certificates',secretary:'Meetings, minutes, resolutions and communication',cfo:'The only role that records and approves money',auditor:'Independent review',cio:'Investment research and recommendations'};
 function otMoney(d){
  const max=Math.max(1,...d.months.map(m=>m.saving+m.subscription));
  const cur=d.months[11],prev=d.months.slice(8,11),avg=Math.round(prev.reduce((a,m)=>a+m.saving,0)/3);
@@ -103,7 +103,7 @@ function orgTwinPage(){
  if(!OFF())return '';
  if(!otLoadedAt)otLoadedAt=new Date();
  const d=otData(),body=otSec==='people'?otPeople(d):otSec==='money'?otMoney(d):otSec==='governance'?otGovernance(d):otSec==='activity'?otActivity():otOverview(d);
- return `<div class="ot"><section class="ot-hero"><p>EZERVEST · DIGITAL TWIN</p><h2>Organisation Twin</h2><span>A read-only picture of Ezervest built from its own records.</span><button type="button" onclick="otRefresh(this)">Refresh</button></section>
+ return `<div class="ot"><section class="ot-hero"><p>EZERVEST · DIGITAL TWIN</p><h2>Organisation Twin</h2><span>A picture of Ezervest built from its own records.</span><button type="button" onclick="otRefresh(this)">Refresh</button></section>
 <nav class="ot-tabs" aria-label="Organisation Twin sections">${OT_SECS.map(s=>`<button type="button" aria-current="${otSec===s[0]?'true':'false'}" onclick="otSet('${s[0]}')">${s[1]}</button>`).join('')}</nav>${body}</div>`;
 }
 function otSet(s){otSec=s;render()}

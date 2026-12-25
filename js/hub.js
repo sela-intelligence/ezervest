@@ -183,10 +183,10 @@ ${hbCard('Next scheduled meetings','',upcoming.length?upcoming.slice(0,8).map(e=
 /* ---------- Auditor ---------- */
 function auditHub(){
  const act=Object.values(members).filter(m=>m.status==='active'),open=auditQs.filter(q=>q.status!=='answered').length;
- return hbHub({eyebrow:'INDEPENDENT INTERNAL AUDIT',sub:'Read-only access. Review records and submit audit questions.',
+ return hbHub({eyebrow:'INDEPENDENT INTERNAL AUDIT',sub:'Review records and submit audit questions.',
   kpis:[['♙','Active members',act.length.toLocaleString('en-US'),'Membership register'],['▤','Approved entries',allA.length.toLocaleString('en-US'),'Financial records'],['◷','Pending entries',queue.length.toLocaleString('en-US'),'Not yet approved'],['?','Audit questions',open,'Open questions']],
   tiles:[['auditFinancial','▤','Financial records',allA.length+' approved','Latest approved and pending',queue.length?queue.length+' pending':''],
-   ['auditMembers','♙','Membership register',act.length+' active','Read-only register',''],
+   ['auditMembers','♙','Membership register',act.length+' active','Membership records',''],
    ['auditInvestments','◈','Investment register',investments.length+' records','Pipeline and holdings',''],
    ['auditMeetings','▦','Meetings & minutes',minutes.length+' minutes','Meetings and archive',''],
    ['auditGovernance','▣','Governance & decisions',motions.length+' motions','Votes, sessions and reviews',''],
@@ -201,8 +201,7 @@ function cioHub(){
   tiles:[['cioInv','◈','Investment pipeline',live.length+' active','Register and assess opportunities',needs?needs+' in review':''],
    ['inv','◇','Member proposals',bizProps.filter(x=>(x.status||'submitted')==='submitted').length+' new','Business ideas from members',bizProps.filter(x=>(x.status||'submitted')==='submitted').length?bizProps.filter(x=>(x.status||'submitted')==='submitted').length+' to review':''],
    ['cioReport','▥','Investment reporting','Reports','Performance and exports',''],
-   ['polls','☑','Investment polls','Manage','Set up and close investment polls','']],
-  note:'<b>Governance guardrails.</b> The CIO researches opportunities, prepares risk and return assessments and recommends action. Approval remains with the authority prescribed by the Constitution; no individual may commit funds or dispose of assets without documented approval.'});
+   ['polls','☑','Investment polls','Manage','Set up and close investment polls','']],});
 }
 
 /* Office home: switch between Today and Workspaces without redrawing the page. */
