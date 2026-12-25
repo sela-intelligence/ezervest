@@ -1,5 +1,23 @@
 # Changelog
 
+## v29.12 (2026-12-25) - Office chat redesign
+- Chat list with search, Unread filter, times and counts. Full-screen conversation with date labels, bubbles, sent/read ticks and a growing message box. **Publish `firestore.rules`** (adds read receipts).
+
+## v29.11 (2026-12-25) - Ask an office
+- Home "Ask" opens a choice of five offices, each with a private chat. Officers reply from "Member messages" in their menu. New `js/office-chat.js`, `css/office-chat.css`, collection `officeMessages`. **Publish `firestore.rules` first.**
+
+## v29.10 (2026-12-25) - Savings card in brand navy, gold sphere, four actions around it
+
+## v29.9 (2026-12-25) - Narrower Member Home cards with open spacing
+- Wider side margins; quick actions in a row under the sphere; Membership labels above values. Styling only.
+
+## v29.8 (2026-12-25) - Member status aligned to the far right
+
+## v29.7 (2026-12-25) - Member status sits beside the date
+
+## v29.6 (2026-12-25) - Shorter Member Home
+- Smaller greeting and sphere; more compact cards. No data or rules changes.
+
 ## v29.5 (2026-12-25) - Member Home usability
 - Sphere shows this month's savings status and opens the statement. Membership rows open their pages. Meeting countdown. "Needs your attention" hides when empty. More compact greeting. No data or rules changes.
 

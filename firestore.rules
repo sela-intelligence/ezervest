@@ -1620,6 +1620,29 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+    // Ask an office (js/office-chat.js): a private thread between one member and one office.
+    match /officeMessages/{id} {
+      function holds(o) { return (o == 'admin' && isAdmin()) || (o != 'admin' && active() && role() == o); }
+      allow read: if signedIn() && (resource.data.memberUid == request.auth.uid || holds(resource.data.office));
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['office', 'memberUid', 'memberName', 'from', 'fromName', 'body', 'createdAt'])
+        && request.resource.data.keys().hasAll(['office', 'memberUid', 'memberName', 'from', 'fromName', 'body', 'createdAt'])
+        && request.resource.data.office in ['cfo', 'secretary', 'cio', 'auditor', 'admin']
+        && request.resource.data.from == request.auth.uid && request.resource.data.fromName == mname()
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.body is string && request.resource.data.body.size() > 0 && request.resource.data.body.size() <= 500
+        && ((request.resource.data.memberUid == request.auth.uid && active() && request.resource.data.memberName == mname())
+          || (holds(request.resource.data.office)
+            && exists(/databases/$(database)/documents/members/$(request.resource.data.memberUid))
+            && request.resource.data.memberName is string && request.resource.data.memberName.size() <= 120));
+      // Read receipt: only the receiving side, only once, and only the readAt field.
+      allow update: if signedIn() && !('readAt' in resource.data)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['readAt'])
+        && request.resource.data.readAt == request.time
+        && ((resource.data.from != resource.data.memberUid && resource.data.memberUid == request.auth.uid)
+          || (resource.data.from == resource.data.memberUid && holds(resource.data.office)));
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }
