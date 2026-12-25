@@ -33,3 +33,109 @@ body:has(.portal-content.office){background:#fff}
 #app#app#app .portal-content.office.office.office.office .ez-tile *{color:#fff!important;text-align:center}
 #app#app#app .portal-content.office.office.office.office .ez-tile-icon{display:grid!important;place-items:center;width:56px!important;height:56px!important;margin:0 auto 10px;border-radius:50%!important;background:#E0A830!important;box-shadow:0 0 0 6px rgba(224,168,48,.25)}
 #app#app#app .portal-content.office.office.office.office .ez-tile-icon,#app#app#app .portal-content.office.office.office.office .ez-tile-icon *{color:#041A4A!important}
+/* Lists: text on the left, count and button on the right */
+#app#app#app .portal-content.office.office.office.office .hb-row{display:flex!important;align-items:center;justify-content:space-between;gap:12px}
+#app#app#app .portal-content.office.office.office.office .hb-row-main{flex:1;min-width:0}
+#app#app#app .portal-content.office.office.office.office .hb-row-end{display:flex!important;align-items:center;gap:12px;flex:0 0 auto}
+#app#app#app .portal-content.office.office.office.office .hb-row-end .hb-btn{min-width:88px}
+/* Action centre */
+#app#app#app .portal-content.office.office.office.office .ac2-h{font:700 12px/1 Inter,"Segoe UI",sans-serif!important;letter-spacing:.14em;text-transform:uppercase;color:#56688A!important;margin:22px 4px 10px}
+#app#app#app .portal-content.office.office.office.office .ac2-task{display:flex;align-items:center;gap:14px;width:100%;margin:0 0 10px;padding:16px;text-align:left;background:#fff!important;border:1px solid #DCE5F6!important;border-left:5px solid #E0A830!important;border-radius:18px!important;box-shadow:0 8px 22px rgba(6,43,114,.08);color:#041A4A!important}
+#app#app#app .portal-content.office.office.office.office .ac2-task i{display:grid;place-items:center;flex:0 0 46px;height:46px;border-radius:14px;background:#062B72;color:#F5CD73;font-style:normal;font-size:20px}
+#app#app#app .portal-content.office.office.office.office .ac2-task span{flex:1;min-width:0}
+#app#app#app .portal-content.office.office.office.office .ac2-task b,#app#app#app .portal-content.office.office.office.office .ac2-task small{display:block;color:#041A4A}
+#app#app#app .portal-content.office.office.office.office .ac2-task small{color:#56688A;font-size:12px;margin-top:3px}
+#app#app#app .portal-content.office.office.office.office .ac2-task em{font:700 26px/1 "Source Serif 4",Georgia,serif;color:#062B72}
+#app#app#app .portal-content.office.office.office.office .ac2-task u{text-decoration:none;font-size:22px;color:#9AABCB}
+#app#app#app .portal-content.office.office.office.office .ac2-ok{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#app#app#app .portal-content.office.office.office.office .ac2-ok div{background:#F4F7FD;border-radius:16px;padding:14px;font-weight:600;font-size:13px;color:#041A4A}
+#app#app#app .portal-content.office.office.office.office .ac2-ok i{display:grid;place-items:center;width:28px;height:28px;margin-bottom:8px;border-radius:50%;background:#062B72;color:#fff;font-style:normal}
+#app#app#app .portal-content.office.office.office.office button.ac2-task.ac2-task{padding:16px!important;height:auto!important;min-height:80px!important}#app#app#app .portal-content.office.office.office.office .ac2-task small{line-height:1.45!important}
+/* Even edges: no accent on a single side or corner */
+#app#app#app .portal-content.office.office.office.office button.ac2-task.ac2-task{border:1.5px solid #E0A830!important}
+#app#app#app .portal-content.office.office.office.office :is(.admin-hero,.workspace-page-intro,.cfo-hero,.hb-hero,.institution-hero,.ac-hero,.cx-hero,.ez-hero,.ot-hero){border:1.5px solid #E0A830!important}
+#app#app#app .portal-content.office.office.office.office :is(.admin-hero,.workspace-page-intro,.cfo-hero,.hb-hero,.institution-hero,.ac-hero,.cx-hero,.ez-hero,.ot-hero)::after,#app#app#app .portal-content.office.office.office.office :is(.admin-hero,.workspace-page-intro,.cfo-hero,.hb-hero,.institution-hero,.ac-hero,.cx-hero,.ez-hero,.ot-hero)::before{display:none!important}
+#app#app#app .portal-content.office.office.office.office .hb-row{border-left:0!important}
+/* Office home */
+#app#app#app .portal-content.office.office.office.office .wk-block{margin:0 0 6px;width:100%}
+#app#app#app .portal-content.office.office.office.office .wk-find{display:block;width:100%;box-sizing:border-box;padding:13px 16px!important;margin:0 0 10px;border-radius:14px!important;font-size:15px}
+#app#app#app .portal-content.office.office.office.office .wk-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px}
+#app#app#app .portal-content.office.office.office.office button.wk-row.wk-row{display:flex;align-items:center;gap:14px;width:100%;height:auto!important;margin:0;padding:14px!important;text-align:left;background:#fff!important;border:1px solid #DCE5F6!important;border-radius:18px!important;box-shadow:0 6px 18px rgba(6,43,114,.07)}
+#app#app#app .portal-content.office.office.office.office .wk-row[hidden]{display:none!important}
+#app#app#app .portal-content.office.office.office.office .wk-row i{display:grid;place-items:center;flex:0 0 44px;height:44px;border-radius:50%;background:#062B72;color:#F5CD73}
+#app#app#app .portal-content.office.office.office.office .wk-row span{flex:1;min-width:0}
+#app#app#app .portal-content.office.office.office.office .wk-row :is(b,small,em){display:block;line-height:1.45;font-style:normal;color:#041A4A}
+#app#app#app .portal-content.office.office.office.office .wk-row small{font-size:12px;color:#56688A}
+#app#app#app .portal-content.office.office.office.office .wk-row em{font-size:12px;font-weight:700;color:#0D3990;margin-top:2px}
+#app#app#app .portal-content.office.office.office.office .wk-row u{text-decoration:none;font-size:22px;color:#9AABCB}
+/* At a glance: one headline figure, then compact icon rows */
+#app#app#app .portal-content.office.office.office.office .wk-block section.ez-kpis{display:grid!important;grid-template-columns:1fr!important;gap:8px!important}
+#app#app#app .portal-content.office.office.office.office .wk-block section.ez-kpis article.ez-kpi.ez-kpi{display:grid!important;grid-template-columns:44px minmax(0,1fr) auto;grid-template-areas:"icon label value" "icon note value";column-gap:14px;align-items:center;text-align:left;width:100%;height:auto!important;min-height:0!important;padding:14px 16px!important;background:#fff!important;border:1px solid #DCE5F6!important;border-radius:18px!important;box-shadow:0 6px 18px rgba(6,43,114,.07)!important}
+#app#app#app .portal-content.office.office.office.office .wk-block section.ez-kpis .ez-kpi-head{display:contents!important}
+#app#app#app .portal-content.office.office.office.office .wk-block section.ez-kpis .ez-kpi-icon{grid-area:icon;display:grid!important;place-items:center;width:44px!important;height:44px!important;margin:0!important;border-radius:50%!important;background:#FBF0D4!important}
+#app#app#app .portal-content.office.office.office.office .wk-block section.ez-kpis .ez-kpi-icon,#app#app#app .portal-content.office.office.office.office .wk-block section.ez-kpis .ez-kpi-icon *{color:#062B72!important}
+#app#app#app .portal-content.office.office.office.office .wk-block section.ez-kpis .ez-kpi-label{grid-area:label;align-self:end;font-weight:700!important;font-size:14px!important;text-transform:none!important;letter-spacing:0!important;color:#041A4A!important;text-align:left}
+#app#app#app .portal-content.office.office.office.office .wk-block section.ez-kpis .ez-kpi-note{grid-area:note;align-self:start;margin:0!important;border:0!important;padding:0!important;font-size:12px!important;color:#56688A!important;text-align:left}
+#app#app#app .portal-content.office.office.office.office .wk-block section.ez-kpis .ez-kpi-value{grid-area:value;display:flex;align-items:baseline;justify-content:flex-end;gap:5px;margin:0!important}
+#app#app#app .portal-content.office.office.office.office .wk-block section.ez-kpis .ez-kpi-value *{color:#062B72!important;font:700 26px/1.1 "Source Serif 4",Georgia,serif!important}
+#app#app#app .portal-content.office.office.office.office .wk-block section.ez-kpis .ez-kpi-value small{font-size:12px!important}
+#app#app#app .portal-content.office.office.office.office .wk-block section.ez-kpis article.ez-kpi.ez-kpi:first-child{grid-template-columns:minmax(0,1fr) 52px;grid-template-areas:"label icon" "value icon" "note note";padding:22px!important;background:linear-gradient(135deg,#041A4A,#0D3990)!important;border:1.5px solid #E0A830!important;border-radius:24px!important}
+#app#app#app .portal-content.office.office.office.office .wk-block section.ez-kpis article.ez-kpi:first-child :is(.ez-kpi-label,.ez-kpi-note){color:#C9D5F0!important}
+#app#app#app .portal-content.office.office.office.office .wk-block section.ez-kpis article.ez-kpi:first-child .ez-kpi-value{justify-content:flex-start;margin:8px 0!important}
+#app#app#app .portal-content.office.office.office.office .wk-block section.ez-kpis article.ez-kpi:first-child .ez-kpi-value *{color:#F5CD73!important;font-size:40px!important;overflow-wrap:anywhere}
+#app#app#app .portal-content.office.office.office.office .wk-block section.ez-kpis article.ez-kpi:first-child .ez-kpi-value small{font-size:14px!important}
+#app#app#app .portal-content.office.office.office.office .wk-block section.ez-kpis article.ez-kpi:first-child .ez-kpi-icon{width:52px!important;height:52px!important;background:#E0A830!important}
+/* Views and groups */
+#app#app#app .portal-content.office.office.office.office .wk-seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;width:100%;box-sizing:border-box;padding:5px;margin:4px 0;background:#EAF0FB;border-radius:999px}
+#app#app#app .portal-content.office.office.office.office .wk-seg button{border:0!important;border-radius:999px!important;padding:11px!important;margin:0;min-height:0!important;background:transparent!important;color:#062B72!important;font-weight:700}
+#app#app#app .portal-content.office.office.office.office .wk-seg button[aria-pressed=true]{background:#062B72!important;color:#fff!important;box-shadow:0 0 0 1.5px #E0A830}
+#app#app#app .portal-content.office.office.office.office .wk-block[hidden],#app#app#app .portal-content.office.office.office.office .wk-group[hidden]{display:none!important}
+/* Organisation Twin core */
+#app#app#app .portal-content.office.office.office.office button.ot-entry.ot-entry{position:relative;overflow:hidden;min-height:112px;padding:20px 112px 20px 20px!important;background:#fff!important;border:1.5px solid #E0A830!important;box-shadow:0 10px 28px rgba(6,43,114,.12)!important}
+#app#app#app .portal-content.office.office.office.office button.ot-entry>span:last-child:not(:first-child){display:none}
+#app#app#app .portal-content.office.office.office.office button.ot-entry::after{content:"";position:absolute;right:14px;top:50%;width:84px;height:84px;margin-top:-42px;border-radius:50%;background:radial-gradient(circle,#E0A830 0 11px,#fff 12px 15px,transparent 16px),repeating-radial-gradient(circle,transparent 0 19px,rgba(6,43,114,.35) 20px 21px)}
+/* 2100 refinement: design only */
+body:has(.portal-content.office){background:#F3F6FD}
+#app#app#app .portal-content.office.office.office.office{background:linear-gradient(180deg,#E9F0FD,#F6F8FD 420px)!important}
+#app#app#app .portal-content.office.office.office.office .hb-hero.hb-hero{position:relative;overflow:hidden;padding:28px 24px!important;border-radius:28px!important;border:1px solid rgba(224,168,48,.75)!important;background:radial-gradient(420px 220px at 100% 0,rgba(62,128,255,.55),transparent 70%),repeating-linear-gradient(90deg,rgba(255,255,255,.05) 0 1px,transparent 1px 28px),repeating-linear-gradient(0deg,rgba(255,255,255,.05) 0 1px,transparent 1px 28px),linear-gradient(135deg,#030E2B,#0A2F7D)!important;box-shadow:0 20px 44px rgba(6,43,114,.28)!important}
+#app#app#app .portal-content.office.office.office.office .hb-hero h2{font:300 30px/1.15 Inter,"Segoe UI",sans-serif!important;letter-spacing:-.02em;margin:10px 0 8px!important}
+/* One soft glass surface for every card, even edges */
+#app#app#app .portal-content.office.office.office.office :is(button.wk-row.wk-row,button.ac2-task.ac2-task,article.ez-kpi.ez-kpi:not(:first-child),button.ot-entry.ot-entry){background:linear-gradient(180deg,#fff,#FBFCFF)!important;border:1px solid #D5E1F8!important;border-radius:22px!important;box-shadow:0 1px 0 #fff inset,0 12px 28px -14px rgba(6,43,114,.28)!important}
+#app#app#app .portal-content.office.office.office.office button.ac2-task.ac2-task{border-color:#E9C46E!important;background:linear-gradient(180deg,#fff,#FFFBF0)!important}
+#app#app#app .portal-content.office.office.office.office :is(.wk-row i,.ac2-task i,.ez-kpi:not(:first-child) .ez-kpi-icon){border-radius:15px!important;background:linear-gradient(145deg,#1450B8,#041A4A)!important;box-shadow:0 8px 16px -8px rgba(6,43,114,.7)}
+#app#app#app .portal-content.office.office.office.office :is(.wk-row i,.ac2-task i,.ez-kpi:not(:first-child) .ez-kpi-icon),#app#app#app .portal-content.office.office.office.office .ez-kpi:not(:first-child) .ez-kpi-icon *{color:#F8D27A!important}
+/* Calm, consistent type */
+#app#app#app .portal-content.office.office.office.office .ac2-h{display:flex;align-items:center;gap:12px;color:#0A2F7D!important}
+#app#app#app .portal-content.office.office.office.office .ac2-h::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,#C3D3F5,transparent)}
+#app#app#app .portal-content.office.office.office.office .ez-kpi-value.ez-kpi-value *{font-family:Inter,"Segoe UI",sans-serif!important;font-weight:300!important;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+#app#app#app .portal-content.office.office.office.office article.ez-kpi.ez-kpi:first-child{border-radius:28px!important;background:radial-gradient(300px 180px at 100% 100%,rgba(62,128,255,.5),transparent 70%),linear-gradient(135deg,#030E2B,#0A2F7D)!important;box-shadow:0 20px 40px -12px rgba(6,43,114,.45)!important}
+#app#app#app .portal-content.office.office.office.office .wk-seg{background:#fff!important;border:1px solid #D5E1F8;box-shadow:0 8px 20px -12px rgba(6,43,114,.35)}
+#app#app#app .portal-content.office.office.office.office .wk-seg button[aria-pressed=true]{background:linear-gradient(135deg,#062B72,#1450B8)!important;box-shadow:0 6px 14px -6px rgba(6,43,114,.7)}
+#app#app#app .portal-content.office.office.office.office .wk-find{background:#fff!important;border:1px solid #D5E1F8!important}
+/* Make the refinement reach the figures and fill the screen */
+html body:has(.portal-content.office),html body:has(.portal-content.office) #app#app .portal-main{background:#F6F8FD!important}
+#app#app#app .portal-content.office.office.office.office{min-height:100vh}
+#app#app#app .portal-content.office.office.office.office .wk-block section.ez-kpis .ez-kpi-value.ez-kpi-value *{font-family:Inter,"Segoe UI",sans-serif!important;font-weight:300!important;font-variant-numeric:tabular-nums}
+#app#app#app .portal-content.office.office.office.office .wk-block section.ez-kpis article.ez-kpi.ez-kpi:not(:first-child){border-radius:22px!important}
+#app#app#app .portal-content.office.office.office.office .wk-block section.ez-kpis article.ez-kpi.ez-kpi:not(:first-child) .ez-kpi-icon{border-radius:15px!important;background:linear-gradient(145deg,#1450B8,#041A4A)!important}
+#app#app#app .portal-content.office.office.office.office .wk-block section.ez-kpis article.ez-kpi.ez-kpi:not(:first-child) .ez-kpi-icon,#app#app#app .portal-content.office.office.office.office .wk-block section.ez-kpis article.ez-kpi:not(:first-child) .ez-kpi-icon *{color:#F8D27A!important}
+#app#app#app .portal-content.office.office.office.office .wk-block section.ez-kpis article.ez-kpi.ez-kpi:first-child{background:radial-gradient(300px 180px at 100% 100%,rgba(62,128,255,.5),transparent 70%),linear-gradient(135deg,#030E2B,#0A2F7D)!important}
+#app#app#app .portal-content.office.office.office.office .wk-block button.ac2-task.ac2-task{border:1.5px solid #E0A830!important}
+/* Command deck: joined panels, design only */
+#app#app#app .portal-content.office.office.office.office .dashboard-control-note{display:none!important}
+#app#app#app .portal-content.office.office.office.office .official-dashboard{row-gap:0!important;gap:0 18px!important}
+/* Banner and Twin form one deck */
+#app#app#app .portal-content.office.office.office.office .hb-hero.hb-hero{margin:0!important;border-radius:30px 30px 0 0!important;border-bottom:0!important;padding:28px 24px 22px!important}
+#app#app#app .portal-content.office.office.office.office button.ot-entry.ot-entry{margin:0 0 18px!important;border-radius:0 0 30px 30px!important;border:1px solid rgba(224,168,48,.75)!important;border-top:1px solid rgba(255,255,255,.16)!important;background:linear-gradient(135deg,#0A2F7D,#061B4D)!important;min-height:100px}
+#app#app#app .portal-content.office.office.office.office button.ot-entry.ot-entry :is(b,small,span){color:#fff!important}
+#app#app#app .portal-content.office.office.office.office button.ot-entry.ot-entry::after{background:radial-gradient(circle,#F8D27A 0 10px,transparent 11px),repeating-radial-gradient(circle,transparent 0 18px,rgba(160,200,255,.55) 19px 20px)!important}
+/* Lists read as one panel each */
+#app#app#app .portal-content.office.office.office.office .wk-block button.ac2-task.ac2-task,#app#app#app .portal-content.office.office.office.office .wk-block button.wk-row.wk-row,#app#app#app .portal-content.office.office.office.office .wk-block section.ez-kpis article.ez-kpi.ez-kpi:not(:first-child){margin:0!important;border-radius:0!important;border:0!important;border-bottom:1px solid #E6EDFA!important;box-shadow:none!important;background:#fff!important}
+#app#app#app .portal-content.office.office.office.office .wk-block .ac2-h+button.ac2-task.ac2-task,#app#app#app .portal-content.office.office.office.office .wk-block .wk-list>button.wk-row.wk-row:first-child,#app#app#app .portal-content.office.office.office.office .wk-block section.ez-kpis article.ez-kpi.ez-kpi:nth-child(2){border-radius:24px 24px 0 0!important}
+#app#app#app .portal-content.office.office.office.office .wk-block button.ac2-task.ac2-task:has(+.ac2-h),#app#app#app .portal-content.office.office.office.office .wk-block .wk-list>button.wk-row.wk-row:last-child,#app#app#app .portal-content.office.office.office.office .wk-block section.ez-kpis article.ez-kpi.ez-kpi:last-child:not(:first-child){border-radius:0 0 24px 24px!important;border-bottom:0!important}
+#app#app#app .portal-content.office.office.office.office .wk-block .ac2-h+button.ac2-task.ac2-task:has(+.ac2-h),#app#app#app .portal-content.office.office.office.office .wk-block .wk-list>button.wk-row.wk-row:only-child{border-radius:24px!important}
+#app#app#app .portal-content.office.office.office.office .wk-block .wk-list{grid-template-columns:1fr!important;gap:0!important;border-radius:24px;box-shadow:0 14px 32px -18px rgba(6,43,114,.35)}
+#app#app#app .portal-content.office.office.office.office .wk-block section.ez-kpis{gap:0!important}
+#app#app#app .portal-content.office.office.office.office .wk-block section.ez-kpis article.ez-kpi.ez-kpi:first-child{margin-bottom:10px!important}
+#app#app#app .portal-content.office.office.office.office .wk-block .ac2-h{margin:22px 6px 10px!important}
+#app#app#app .portal-content.office.office.office.office button.ot-entry.ot-entry.ot-entry.ot-entry.ot-entry{background:linear-gradient(135deg,#0A2F7D,#061B4D)!important;border:1px solid rgba(224,168,48,.75)!important;border-top-color:rgba(255,255,255,.16)!important;border-radius:0 0 30px 30px!important}
