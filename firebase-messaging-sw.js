@@ -1,6 +1,6 @@
 /* Ezervest service worker: (1) message alerts + "delivered" receipt, (2) offline copy of the portal.
    To force every device to rebuild its stored copy, change EZ_CACHE. */
-const EZ_CACHE = 'ez-offline-v4';
+const EZ_CACHE = 'ez-offline-v7';
 
 /* ---- 1) Push alerts. Wrapped so a failure here cannot stop offline mode. ---- */
 try {
@@ -73,7 +73,7 @@ self.addEventListener('fetch', e => {
   if (req.mode === 'navigate') { /* page: network first, saved copy if down or slow */
     e.respondWith((async () => {
       const cache = await caches.open(EZ_CACHE);
-      const net = fetch(req).then(async r => { await keep(cache, req, r); return clean(r); });
+      const net = fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' }).then(async r => { await keep(cache, req, r); return clean(r); });
       net.catch(() => {});
       const saved = async () => (await cache.match(req, { ignoreSearch: true })) ||
         (/\/(portal(\.html)?)?([?#]|$)/.test(req.url) ? cache.match('portal.html') : undefined);
@@ -84,11 +84,14 @@ self.addEventListener('fetch', e => {
     return;
   }
 
-  e.respondWith((async () => { /* versioned files and libraries: saved copy first */
+  e.respondWith((async () => { /* our files: newest first, saved copy if down or slow. Libraries: saved copy first. */
     const cache = await caches.open(EZ_CACHE);
     const hit = await cache.match(req);
-    if (hit && (/[?&]v=/.test(req.url) || LIB.test(req.url))) return hit;
-    try { const r = await fetch(req); await keep(cache, req, r); return r; }
-    catch (x) { if (hit) return hit; throw x; }
+    if (hit && LIB.test(req.url)) return hit;
+    const net = fetch(req, own ? { cache: 'no-cache' } : undefined).then(async r => { await keep(cache, req, r); return r; });
+    net.catch(() => {});
+    if (!hit) return net;
+    const slow = new Promise(r => setTimeout(r, 4000)).then(() => hit);
+    try { return await Promise.race([net, slow]); } catch (x) { return hit; }
   })());
 });

@@ -1,14 +1,18 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ezervest | Member Portal</title><link rel="icon" href="logo.jpg"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#062B72"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Ezervest"><meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="stylesheet" href="css/portal.css?v=34">
+<link rel="stylesheet" href="css/portal.css?v=34d">
 
 </head><body>
 <header><img src="logo.jpg" alt="Ezervest"><div><b>EZERVEST</b><small>DIGITAL TWIN</small></div><div id="who"></div></header>
 <div id="toast" style="display:none;position:fixed;top:8px;left:8px;right:8px;z-index:9;background:#0D3990;color:#fff;border-radius:12px;padding:14px;box-shadow:0 6px 20px #0005"></div><div id="ezIntro" role="status" aria-label="Ezervest. Loading"><img class="ezi-logo" src="logo.jpg" alt="" width="150" height="150"></div><script>(function(){var o=document.getElementById("ezIntro");if(!o)return;setTimeout(function(){if(o.parentNode)o.parentNode.removeChild(o)},5000)})();</script><main id="app"><div class="ezf" aria-hidden="true"><img class="ezi-logo" src="logo.jpg" alt="" width="150" height="150"></div></main><style>#ezIntro{position:fixed;inset:0;z-index:2147483000;background:#fff;display:flex;align-items:center;justify-content:center}.ezf{min-height:100vh;display:flex;align-items:center;justify-content:center;background:#fff}.ezi-logo{display:block;width:150px;max-width:44vw;height:auto}</style><script>
 window.__ezervestStartupError = function (message) {
+  /* A brief loading failure: reload quietly (at most twice a minute) before showing anything. */
+  try{var k='ezRetry',t=JSON.parse(sessionStorage.getItem(k)||'[]').filter(function(n){return Date.now()-n<60000});
+    if(t.length<2&&navigator.onLine!==false){t.push(Date.now());sessionStorage.setItem(k,JSON.stringify(t));window.__ezervestBootReady=true;setTimeout(function(){location.reload()},1500);return}}catch(_){}
+
   var app = document.getElementById('app'); if (!app) return; var io = document.getElementById('ezIntro'); if (io && io.parentNode) io.parentNode.removeChild(io);
   var safe = String(message || 'Startup did not complete').replace(/[&<>"']/g, function (c) { return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]); });
-  app.innerHTML = '<section style="max-width:620px;margin:28px auto;padding:22px;border:1px solid #e6c66f;border-radius:14px;background:#fff;color:#102a55;font:15px/1.55 Arial,sans-serif"><h2 style="margin:0 0 8px;color:#062b72">Ezervest is having trouble starting</h2><p style="margin:0 0 12px">The portal could not finish loading. Please check your internet connection, refresh the page, or try again shortly.</p><p style="margin:0;color:#65728a;font-size:12px;overflow-wrap:anywhere">Technical detail: '+safe+'</p><button type="button" onclick="location.reload()" style="margin-top:16px;padding:11px 16px;border:0;border-radius:9px;background:#0d3990;color:#fff;font-weight:700">Reload portal</button></section>';
+  app.innerHTML = '<section style="max-width:620px;margin:28px auto;padding:22px;border:1px solid #e6c66f;border-radius:14px;background:#fff;color:#102a55;font:15px/1.55 Arial,sans-serif"><h2 style="margin:0 0 8px;color:#062b72">Still loading Ezervest</h2><p style="margin:0 0 12px">Please check your internet connection, then tap Reload.</p><button type="button" onclick="location.reload()" style="margin-top:16px;padding:11px 16px;border:0;border-radius:9px;background:#0d3990;color:#fff;font-weight:700">Reload portal</button></section>';
 };
 window.addEventListener('error', function(e) { if(window.__ezervestBootReady)return; if(e&&e.target&&/exceljs|fonts\.googleapis|\.css(\?|$)/.test(e.target.src||e.target.href||''))return; if(e&&e.target&&(e.target.src||e.target.href)) window.__ezervestStartupError('A required file could not be loaded: '+(e.target.src||e.target.href)); else if(e&&e.message) window.__ezervestStartupError(e.message); }, true);
 window.addEventListener('unhandledrejection', function(e) { var r=e&&e.reason; window.__ezervestStartupError(r&&r.message?r.message:'A startup request failed'); });
@@ -18,42 +22,42 @@ window.addEventListener('unhandledrejection', function(e) { var r=e&&e.reason; w
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
 <script async src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
-<script src="js/portfolio-chart.js?v=2"></script><script src="js/cio-portfolio.js?v=2"></script>
-<script src="js/core.js?v=49"></script>
-<script src="js/shared.js?v=28"></script>
-<script src="js/resumeimport.js?v=9"></script>
-<script src="js/resumeread.js?v=4"></script>
-<script src="js/resumepdf.js?v=9"></script>
-<script src="js/member.js?v=53"></script><script src="js/resume-order.js?v=1"></script>
-<script src="js/admin.js?v=19"></script>
-<script src="js/secretary.js?v=21"></script>
-<script src="js/auditor.js?v=11"></script>
-<script src="js/cio.js?v=14"></script>
-<script src="governance-content.js?v=11"></script>
-<script src="js/governance.js?v=13"></script>
-<script src="js/voting.js?v=14"></script>
-<script src="js/polls.js?v=14"></script>
-<script src="js/voice.js?v=12"></script>
-<script src="js/community.js?v=39"></script><script src="js/message-edit.js?v=1"></script>
-<script src="js/proposals.js?v=8"></script>
-<script src="js/secview.js?v=6"></script>
-<script src="js/push.js?v=6"></script>
-<script src="js/cfo.js?v=29"></script>
-<script src="js/directory.js?v=11"></script>
-<script src="js/mailer.js?v=6"></script>
-<script src="js/hub.js?v=13"></script>
-<script src="js/checkin.js?v=7"></script>
-<script src="js/restore.js?v=6"></script>
-<script src="js/orgtwin.js?v=1"></script>
-<script src="js/state.js?v=37"></script>
-<script src="js/noticeboard.js?v=18"></script><script src="js/business.js?v=2"></script><script src="js/noticeboard-polish.js?v=2"></script>
+<script src="js/portfolio-chart.js?v=2d"></script><script src="js/cio-portfolio.js?v=2d"></script>
+<script src="js/core.js?v=49d"></script>
+<script src="js/shared.js?v=28d"></script>
+<script src="js/resumeimport.js?v=9d"></script>
+<script src="js/resumeread.js?v=4d"></script>
+<script src="js/resumepdf.js?v=9d"></script>
+<script src="js/member.js?v=53d"></script><script src="js/resume-order.js?v=1d"></script>
+<script src="js/admin.js?v=19d"></script>
+<script src="js/secretary.js?v=21d"></script>
+<script src="js/auditor.js?v=11d"></script>
+<script src="js/cio.js?v=14d"></script>
+<script src="governance-content.js?v=11d"></script>
+<script src="js/governance.js?v=13d"></script>
+<script src="js/voting.js?v=14d"></script>
+<script src="js/polls.js?v=14d"></script>
+<script src="js/voice.js?v=12d"></script>
+<script src="js/community.js?v=39d"></script><script src="js/message-edit.js?v=1d"></script>
+<script src="js/proposals.js?v=8d"></script>
+<script src="js/secview.js?v=6d"></script>
+<script src="js/push.js?v=6d"></script>
+<script src="js/cfo.js?v=29d"></script>
+<script src="js/directory.js?v=11d"></script>
+<script src="js/mailer.js?v=6d"></script>
+<script src="js/hub.js?v=13d"></script>
+<script src="js/checkin.js?v=7d"></script>
+<script src="js/restore.js?v=6d"></script>
+<script src="js/orgtwin.js?v=1d"></script>
+<script src="js/state.js?v=37d"></script>
+<script src="js/noticeboard.js?v=18d"></script><script src="js/business.js?v=2d"></script><script src="js/noticeboard-polish.js?v=2d"></script>
 
-<script src="js/history.js?v=16"></script>
-<script src="js/nowpay.js?v=32"></script>
-<script src="js/offline.js?v=6"></script>
+<script src="js/history.js?v=16d"></script>
+<script src="js/nowpay.js?v=32d"></script>
+<script src="js/offline.js?v=6d"></script>
 
-<link rel="stylesheet" href="brand.css?v=33">
-<link rel="stylesheet" href="css/community.css?v=30">
-<link rel="stylesheet" href="css/noticeboard.css?v=20"><link rel="stylesheet" href="css/noticeboard-polish.css?v=1"><link rel="stylesheet" href="css/system.css?v=2"><link rel="stylesheet" href="css/office.css?v=3"><link rel="stylesheet" href="css/workspace.css?v=2"><link rel="stylesheet" href="css/signature.css?v=4">
+<link rel="stylesheet" href="brand.css?v=33d">
+<link rel="stylesheet" href="css/community.css?v=30d">
+<link rel="stylesheet" href="css/noticeboard.css?v=20d"><link rel="stylesheet" href="css/noticeboard-polish.css?v=1d"><link rel="stylesheet" href="css/system.css?v=2d"><link rel="stylesheet" href="css/office.css?v=3d"><link rel="stylesheet" href="css/workspace.css?v=2d"><link rel="stylesheet" href="css/signature.css?v=4d">
 <script>window.setTimeout(function(){if(window.__ezervestBootReady)return;var d=!window.firebase?'The Firebase service (gstatic.com) did not load. Check your data or Wi-Fi, then reload.':'The sign-in screen did not initialise. A required startup script may be unavailable.';if(window.__ezervestStartupError)window.__ezervestStartupError(d);},40000);</script>
 </body></html>
