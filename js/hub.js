@@ -78,11 +78,20 @@ function hbHub(o){
  const h=new Date().getHours(),g=h<12?'morning':h<17?'afternoon':'evening',nm=esc((me.name||'').trim().split(/\s+/)[0]||'');
  const kpi=(k,i)=>`<article class="ez-kpi kpi-${i+1}"><div class="ez-kpi-head"><span class="ez-kpi-icon" aria-hidden="true">${hbIc(k[0])}</span><span class="ez-kpi-label">${k[1]}</span></div><div class="ez-kpi-value">${k[4]?'<small class="ez-kpi-cur">UGX</small>':''}<span>${k[2]}</span></div><div class="ez-kpi-note">${k[3]}</div></article>`;
  const tile=(t,i)=>`<div class="ez-tile tone-${(i%6)+1}" role="button" tabindex="0" aria-label="Open ${t[2]}" onclick="goTab('${t[0]}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();goTab('${t[0]}')}"><div class="ez-tile-top"><span class="ez-tile-icon" aria-hidden="true">${hbIc(t[1],22)}</span>${t[5]?`<em class="ez-tile-flag">${t[5]}</em>`:''}</div><div class="ez-tile-body"><span class="ez-tile-title">${t[2]}</span><strong class="ez-tile-stat">${t[3]}</strong><small class="ez-tile-cap">${t[4]}</small></div><div class="ez-tile-foot"></div></div>`;
- const n=o.tiles.length,cols=n%3===0?3:n%2===0?2:3;
- return `<section class="hb-hero"><span class="hb-eyebrow">${o.eyebrow}</span><h2>Good ${g}${nm?', '+nm:''}</h2><p>${o.sub}</p></section>
-<section class="ez-kpis" aria-label="Key figures">${o.kpis.map(kpi).join('')}</section>
-<div class="hb-label">YOUR DASHBOARDS</div>
-<section class="ez-dgrid hb-grid" style="--hb-cols:${cols}">${o.tiles.map(tile).join('')}</section>${o.note?`<p class="hb-note">${o.note}</p>`:''}`;
+ /* Office home: what is urgent, then key figures, then every workspace in one searchable list. */
+ const urgent=o.tiles.filter(t=>t[5]);
+ const row=t=>`<button type="button" class="wk-row" onclick="goTab('${t[0]}')"><i aria-hidden="true">${hbIc(t[1],20)}</i><span><b>${t[2]}</b><small>${t[4]}</small><em>${t[3]}</em></span><u aria-hidden="true">›</u></button>`;
+ const alert=t=>`<button type="button" class="ac2-task" onclick="goTab('${t[0]}')"><i aria-hidden="true">${hbIc(t[1],22)}</i><span><b>${t[2]}</b><small>${t[5]}</small></span><u aria-hidden="true">›</u></button>`;
+ const find=o.tiles.length>4?`<input type="search" class="wk-find" placeholder="Find a workspace" aria-label="Find a workspace" oninput="const q=this.value.trim().toLowerCase();this.parentNode.querySelectorAll('.wk-row').forEach(function(r){r.hidden=!r.textContent.toLowerCase().includes(q)});this.parentNode.querySelectorAll('.wk-group').forEach(function(x){x.hidden=!x.querySelector('.wk-row:not([hidden])')})">`:'';
+ /* Two views (Today, Workspaces); workspaces are grouped by what they are for. */
+ const groups=[['Communication',/announc|meeting|messag|communi/i],['People',/member|people|director/i],['Money and investment',/invest|financ|payment|portfolio|proposal|treasur|saving/i],['Governance and records',/./]];
+ const seen=new Set(),parts=groups.map(x=>{const l=o.tiles.filter(t=>!seen.has(t)&&x[1].test(t[2]));l.forEach(t=>seen.add(t));return l.length?`<div class="wk-group"><h3 class="ac2-h">${x[0]}</h3><div class="wk-list">${l.map(row).join('')}</div></div>`:''}),sections=[1,2,3,0].map(i=>parts[i]).join('');
+ const tab=window.hbView==='all'?'all':'today';
+ const seg=(k,label)=>`<button type="button" data-k="${k}" aria-pressed="${tab===k}" onclick="hbShow(this)">${label}</button>`;
+ return `<section class="hb-hero"><span class="hb-eyebrow">${o.eyebrow}</span><h2>Good ${g}${nm?', '+nm:''}</h2><p>${urgent.length?urgent.length+(urgent.length===1?' workspace needs':' workspaces need')+' your attention.':'Nothing is flagged for you right now.'}</p></section>
+<div class="wk-seg" role="group" aria-label="Office view">${seg('today','Today')}${seg('all','Workspaces')}</div>
+<div class="wk-block" data-view="today"${tab==='today'?'':' hidden'}>${urgent.length?`<h3 class="ac2-h">Needs attention</h3>${urgent.map(alert).join('')}`:''}<h3 class="ac2-h">At a glance</h3><section class="ez-kpis" aria-label="Key figures">${o.kpis.map(kpi).join('')}</section></div>
+<div class="wk-block" data-view="all"${tab==='all'?'':' hidden'}>${find}${sections}</div>${o.note?`<p class="hb-note">${o.note}</p>`:''}`;
 }
 function hbBack(eyebrow,title,sub){hbStyles();return `<section class="hb-hero hb-hero-sub"><span class="hb-eyebrow">${eyebrow}</span><h2>${title}</h2><p>${sub}</p></section>`}
 const hbCard=(title,sub,inner,badge,tone)=>`<section class="hb-card"><div class="hb-card-h"><div><h3>${title}</h3>${sub?`<p>${sub}</p>`:''}</div>${badge!==undefined&&badge!==''?`<span class="hb-count ${tone||''}">${badge}</span>`:''}</div>${inner}</section>`;
@@ -115,12 +124,19 @@ function adminHub(){
    ['cioInv','◈','Investments',investments.length+' records','Register and reporting','']]});
 }
 function adminActionsPage(){
- const d=adminData(),canRev=['secretary','admin'].includes(me.role);
- return `<div class="hb-page">${hbBack('EZERVEST · OFFICER WORKSPACE','Action centre','Everything that needs an officer’s attention right now.')}
-${hbMini([['Awaiting approval',queue.length],['Apologies waiting',d.apo],['Possible reviews',d.fl.length],['Open reviews',d.openRev]])}
-${hbCard('Approvals','Submitted records and member apologies.',hbRow('Records awaiting approval','Financial and participation records in the queue',`<b>${queue.length}</b><button type="button" class="hb-btn p" onclick="goTab('off')">Open</button>`)+hbRow('Apologies waiting','Meeting apologies pending a decision',`<b>${d.apo}</b><button type="button" class="hb-btn" onclick="goTab('off')">Open</button>`),queue.length+d.apo,(queue.length+d.apo)?'warn':'ok')}
-${hbCard('Possible formal review','No approved saving in the last two months. Check for accepted explanations first.',d.fl.length?d.fl.map(m=>hbRow(esc(m.name),'',canRev?`<button type="button" class="hb-btn p" onclick="openRev('${m.id}')">Open review</button>`:'')).join(''):hbEmpty('No members need a formal review.'),d.fl.length,d.fl.length?'warn':'ok')}
-${hbCard('Members without a saving this month','See the full list under Members.',hbRow('No approved saving yet this month','',`<b>${d.un.length}</b><button type="button" class="hb-btn" onclick="goTab('adminMembers')">View</button>`),d.un.length,d.un.length?'warn':'ok')}</div>`;
+ const d=adminData(),canRev=['secretary','admin'].includes(me.role),todo=[],clear=[];
+ const item=(n,icon,title,why,tab)=>n?todo.push(`<button type="button" class="ac2-task" onclick="goTab('${tab}')"><i aria-hidden="true">${icon}</i><span><b>${title}</b><small>${why}</small></span><em>${n}</em><u aria-hidden="true">›</u></button>`):clear.push(title);
+ item(queue.length,'✓','Approve records','Submitted records awaiting a decision','off');
+ item(d.apo,'✉','Decide apologies','Meeting apologies pending','off');
+ item(d.openRev,'▣','Open reviews','Formal reviews in progress','adminGovern');
+ item(d.un.length,'◷','Savings follow-up','No approved saving this month','adminMembers');
+ if(!d.fl.length)clear.push('Formal reviews');
+ const n=todo.length+(d.fl.length?1:0);
+ const review=d.fl.length?`<h3 class="ac2-h">Possible formal review</h3>`+hbCard('No saving for two months','Check for accepted explanations first.',d.fl.map(m=>hbRow(esc(m.name),'',canRev?`<button type="button" class="hb-btn p" onclick="openRev('${m.id}')">Open review</button>`:'')).join(''),d.fl.length,'warn'):'';
+ return `<div class="hb-page ac2">${hbBack('OFFICER WORKSPACE','Action centre',n?n+(n===1?' item needs':' items need')+' your attention.':'You are all caught up.')}
+${todo.length?`<h3 class="ac2-h">Priority</h3>${todo.join('')}`:''}
+${review}
+${clear.length?`<h3 class="ac2-h">All clear</h3><div class="ac2-ok">${clear.map(t=>`<div><i aria-hidden="true">✓</i>${t}</div>`).join('')}</div>`:''}</div>`;
 }
 function adminMembersPage(){
  const d=adminData();
@@ -188,3 +204,8 @@ function cioHub(){
    ['polls','☑','Investment polls','Manage','Set up and close investment polls','']],
   note:'<b>Governance guardrails.</b> The CIO researches opportunities, prepares risk and return assessments and recommends action. Approval remains with the authority prescribed by the Constitution; no individual may commit funds or dispose of assets without documented approval.'});
 }
+
+/* Office home: switch between Today and Workspaces without redrawing the page. */
+function hbShow(b){const k=b.getAttribute('data-k'),root=b.closest('.official-dashboard')||document;window.hbView=k;
+ root.querySelectorAll('[data-view]').forEach(v=>v.hidden=v.getAttribute('data-view')!==k);
+ root.querySelectorAll('.wk-seg button').forEach(x=>x.setAttribute('aria-pressed',x.getAttribute('data-k')===k))}
