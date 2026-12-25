@@ -4,9 +4,5 @@ html body #app#app#app#app .pdh .pdh-chip.is-done{background:#E7F4EC!important;c
 /* NowPay: Subscribe, Save and Pay Fine icons in navy blue. */
 html body #app#app#app#app .mv.mv.mv.mv.mv .np-hub-btn>:first-child{background:#062B72!important}
 /* Home membership: the four dashboard tiles are white with navy text. */
-html body #app#app#app#app#app#app .mv-home .tz .tp-grid>button.tp-row,html body #app#app#app#app#app#app .mv-home .tz .tp-grid>button.tp-row.warn{background:#fff!important;border:1.5px solid #C5D3EE!important;box-shadow:0 4px 14px rgba(6,43,114,.10)!important;color:#44557F!important}
-html body #app#app#app#app#app#app .mv-home .tz .tp-grid>button.tp-row>b{color:#062B72!important;-webkit-text-fill-color:#062B72!important}
-html body #app#app#app#app#app#app .mv-home .tz .tp-grid>button.tp-row>span{color:#44557F!important;-webkit-text-fill-color:#44557F!important}
-html body #app#app#app#app#app#app .mv-home .tz .tp-grid>button.tp-row>i{background:conic-gradient(#E0A830 calc(var(--p)*1%),#D5DDEF 0)!important}
 /* Home: My Twin card in brand navy. */
 html body #app#app#app#app#app#app .mv-home>.twm{background:#062B72!important;border-color:#062B72!important}

@@ -1,0 +1,15 @@
+/* Office: At a glance */
+html body #app#app#app#app#app#app#app .portal-content.office .gl{display:block;overflow:hidden;border-radius:22px;background:#fff;border:1px solid #E1E9F7;box-shadow:0 10px 28px rgba(3,20,64,.16)}
+html body #app#app#app#app#app#app#app .portal-content.office .gl .gl-item{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:14px;margin:0;padding:16px 18px;border:0;border-top:1px solid #E1E9F7;background:#fff}
+html body #app#app#app#app#app#app#app .portal-content.office .gl .gl-item>i{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:#F3F6FD;color:#062B72!important;font-style:normal}
+html body #app#app#app#app#app#app#app .portal-content.office .gl .gl-item span{display:block;margin:0;text-align:left;font-family:Inter,system-ui,sans-serif!important;letter-spacing:0;text-transform:none}
+html body #app#app#app#app#app#app#app .portal-content.office .gl .gl-item .gl-label{font-size:14px!important;font-weight:600!important;color:#0B1B3F!important;-webkit-text-fill-color:#0B1B3F!important}
+html body #app#app#app#app#app#app#app .portal-content.office .gl .gl-item .gl-note{font-size:12px!important;font-weight:400!important;color:#56688A!important;-webkit-text-fill-color:#56688A!important}
+html body #app#app#app#app#app#app#app .portal-content.office .gl .gl-item .gl-value{font-size:22px!important;font-weight:700!important;font-variant-numeric:tabular-nums;color:#062B72!important;-webkit-text-fill-color:#062B72!important;text-align:right;white-space:nowrap}
+html body #app#app#app#app#app#app#app .portal-content.office .gl .gl-value small{font-size:12px!important;font-weight:600!important;color:inherit!important;-webkit-text-fill-color:inherit!important}
+html body #app#app#app#app#app#app#app .portal-content.office .gl .gl-item.gl-lead{grid-template-columns:auto minmax(0,1fr);padding:20px 18px;border-top:0;background:var(--ez-grad-blue)}
+html body #app#app#app#app#app#app#app .portal-content.office .gl .gl-lead>i{background:rgba(255,255,255,.14);color:#F3CB6A!important}
+html body #app#app#app#app#app#app#app .portal-content.office .gl .gl-item.gl-lead .gl-label,html body #app#app#app#app#app#app#app .portal-content.office .gl .gl-item.gl-lead .gl-value{color:#fff!important;-webkit-text-fill-color:#fff!important}
+html body #app#app#app#app#app#app#app .portal-content.office .gl .gl-item.gl-lead .gl-note{color:#C9D6F2!important;-webkit-text-fill-color:#C9D6F2!important}
+html body #app#app#app#app#app#app#app .portal-content.office .gl .gl-item.gl-lead .gl-value{grid-column:1/-1;text-align:left;font-size:clamp(28px,9vw,36px)!important;white-space:normal;overflow-wrap:anywhere}
+html body #app#app#app#app#app#app#app .portal-content.office .gl .gl-item.gl-lead+.gl-item{border-top:0}

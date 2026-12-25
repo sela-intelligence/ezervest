@@ -1,6 +1,6 @@
 /* DESIGN B: LEDGER (load after workspace.css, in place of future.css) */
 body:has(.portal-content.office){background:#fff}
-#app#app .portal-content.office.office.office :is(.admin-hero,.workspace-page-intro,.cfo-hero,.hb-hero,.institution-hero,.ac-hero,.cx-hero){background:none!important;border-radius:0!important;padding:6px 0 16px!important;border-bottom:3px solid #062B72!important}
+#app#app .portal-content.office.office.office :is(.admin-hero,.workspace-page-intro,.cfo-hero,.hb-hero,.institution-hero,.ac-hero,.cx-hero){background:none!important;border-radius:0!important;padding:6px 0 16px!important;}
 #app#app .portal-content.office.office.office :is(.admin-hero,.workspace-page-intro,.cfo-hero,.hb-hero,.institution-hero,.ac-hero,.cx-hero) :is(h1,h2){color:#062B72!important;font:600 30px/1.2 Georgia,"Times New Roman",serif!important}
 #app#app .portal-content.office.office.office :is(.admin-hero,.workspace-page-intro,.cfo-hero,.hb-hero,.institution-hero,.ac-hero,.cx-hero) :is(p,span,b,small,em,strong){color:#56688A!important}
 #app#app .portal-content.office.office.office button.ot-entry{background:#FFF8E8!important;border-radius:4px!important;border-left:5px solid #E0A830!important}

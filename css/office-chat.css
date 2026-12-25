@@ -58,3 +58,6 @@ html body #app#app#app .oc-send button{flex:none;display:grid;place-items:center
 html body #app#app#app .oc-send button:disabled{opacity:.55}
 html body #app#app button.oc-alert{display:block;width:100%;margin:0 0 14px;padding:14px;border:0;border-radius:16px;background:#E0A830;color:#062B72;font-weight:700}
 html body #app#app#app .oc-search input{border:0!important;background:transparent!important;box-shadow:none!important;border-radius:0!important}
+
+html body #app#app#app#app#app#app#app .mx-actions button[data-ask]{position:relative}
+html body #app#app#app#app#app#app#app .mx-actions button[data-ask]>.oc-dot{position:absolute;top:-6px;right:-6px}

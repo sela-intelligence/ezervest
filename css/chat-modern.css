@@ -1,0 +1,35 @@
+/* Community messaging */
+html body #app#app#app#app#app#app#app .wa-top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin:0 0 12px;padding:20px;border-radius:22px;background:var(--ez-grad-blue)}
+html body #app#app#app#app#app#app#app .wa-top b{display:block;font-size:24px;color:#fff!important;-webkit-text-fill-color:#fff!important}
+html body #app#app#app#app#app#app#app .wa-top small{display:block;font-size:13px;color:#C9D6F2!important;-webkit-text-fill-color:#C9D6F2!important}
+html body #app#app#app#app#app#app#app .wa-top .wa-new{display:flex;align-items:center;gap:8px;min-height:44px;margin:0;padding:0 16px;border:0!important;border-radius:99px!important;background:var(--ez-grad-gold)!important;color:#041A4B!important;-webkit-text-fill-color:#041A4B!important;font-weight:600}
+html body #app#app#app#app#app#app#app .wa-new svg{width:18px;height:18px}
+html body #app#app#app#app#app#app#app input.wa-search{width:100%;min-height:46px;margin:0;padding:0 18px;border:1px solid #E1E9F7;border-radius:99px;background:#fff;font-size:16px}
+html body #app#app#app#app#app#app#app .wa-chips{display:flex;gap:8px;margin:10px 0}
+html body #app#app#app#app#app#app#app .wa-chips .wa-chip{min-height:36px;margin:0;padding:0 16px;border:1px solid #E1E9F7!important;border-radius:99px!important;background:#fff!important;color:#56688A!important;-webkit-text-fill-color:#56688A!important;font-size:13px;font-weight:600}
+html body #app#app#app#app#app#app#app .wa-chips .wa-chip[aria-pressed=true]{border-color:#062B72!important;background:#062B72!important;color:#fff!important;-webkit-text-fill-color:#fff!important}
+html body #app#app#app#app#app#app#app .wa-list{display:block;overflow:hidden;padding:0;border:1px solid #E1E9F7;border-radius:20px;background:#fff}
+html body #app#app#app#app#app#app#app .wa-list:empty{display:none}
+html body #app#app#app#app#app#app#app .wa-list .wa-grp{margin:0;padding:14px 16px 6px;font-size:12.5px;font-weight:600;color:#56688A}
+html body #app#app#app#app#app#app#app .wa-list .wa-row{display:flex;align-items:center;gap:12px;width:100%;min-height:72px;margin:0;padding:12px 16px;border:0!important;border-top:1px solid #EEF2FA!important;border-radius:0!important;background:#fff!important;box-shadow:none!important;text-align:left}
+html body #app#app#app#app#app#app#app .wa-list>:first-child{border-top:0!important}
+html body #app#app#app#app#app#app#app .wa-list .wa-row.un{background:#F3F6FD!important}
+html body #app#app#app#app#app#app#app .wa-row .wa-av,html body #app#app#app#app#app#app#app .cc-th .wa-av{flex:none;display:grid;place-items:center;width:46px;height:46px;border-radius:50%;color:#fff!important;-webkit-text-fill-color:#fff!important;font-weight:600}
+html body #app#app#app#app#app#app#app .wa-mid{flex:1;min-width:0}
+html body #app#app#app#app#app#app#app .wa-l1,html body #app#app#app#app#app#app#app .wa-l2{display:flex;align-items:center;justify-content:space-between;gap:8px}
+html body #app#app#app#app#app#app#app .wa-l1 b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px;font-weight:600;color:#0B1B3F}
+html body #app#app#app#app#app#app#app .wa-tm{flex:none;font-size:12px;color:#56688A}
+html body #app#app#app#app#app#app#app .wa-pv{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13.5px;font-weight:400;color:#56688A}
+html body #app#app#app#app#app#app#app .wa-row.un .wa-pv{font-weight:600;color:#0B1B3F}
+html body #app#app#app#app#app#app#app .wa-bd{display:grid;place-items:center;min-width:20px;height:20px;padding:0 5px;border-radius:99px;background:#E0A830;color:#041A4B;font:700 11px Inter,sans-serif}
+html body #app#app#app#app#app#app#app .cc-th{margin-bottom:8px}
+html body #app#app#app#app#app#app#app .cc-th .wa-av{width:40px;height:40px;box-shadow:0 0 0 2px #F3CB6A}
+html body #app#app#app#app#app#app#app .cc-bubbles{padding:16px 12px;border:1px solid #E1E9F7;border-radius:20px;background:#F3F6FD}
+html body #app#app#app#app#app#app#app .cc-b{padding:10px 14px;border:0;border-radius:18px 18px 18px 6px;background:#fff;box-shadow:0 1px 2px rgba(6,43,114,.08)}
+html body #app#app#app#app#app#app#app .cc-b.me{border-radius:18px 18px 6px 18px;background:#062B72}
+html body #app#app#app#app#app#app#app .cc-day span{display:inline-block;padding:4px 12px;border-radius:99px;background:#fff;font-size:12px;color:#56688A}
+html body #app#app#app#app#app#app#app .cc-comp{margin-top:8px;padding:8px;border:1px solid #E1E9F7;border-radius:28px;background:#fff}
+html body #app#app#app#app#app#app#app .cc-field textarea{border:0!important;background:transparent!important;box-shadow:none!important}
+html body #app#app#app#app#app#app#app .cc-field textarea:focus-visible{outline:2px solid #0D3990;outline-offset:0}
+html body #app#app#app#app#app#app#app .cc-b::before,html body #app#app#app#app#app#app#app .cc-b::after{content:none!important}
+html body #app#app#app#app#app#app#app .wa-top .wa-new,html body #app#app#app#app#app#app#app .wa-new span{letter-spacing:0!important;font:600 14px Inter,system-ui,sans-serif}

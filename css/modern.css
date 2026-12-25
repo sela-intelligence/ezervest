@@ -129,7 +129,7 @@ html body #app#app .mv.mv.mv.mv .np-hub-btn{background:transparent!important;bor
 html body #app#app .mv.mv.mv.mv .np-hub-btn>:first-child{width:64px!important;height:64px!important;margin:0 auto 8px!important;border-radius:50%!important;display:grid!important;place-items:center;background:radial-gradient(circle at 34% 28%,#1456C8,#062B72)!important}
 html body #app#app .mv.mv.mv.mv .np-hub-btn>:first-child *{color:#E0A830!important;-webkit-text-fill-color:#E0A830!important}
 html body #app#app .mv.mv.mv.mv .nb-next{text-align:left}
-html body #app#app .mv.mv.mv.mv .mz-panel::before{content:""!important;display:block!important;width:34px;height:34px;margin:0 auto 10px;border-radius:50%;background:radial-gradient(circle at 34% 28%,#1456C8,#0D3990 45%,#062B72);box-shadow:0 0 0 4px #fff,0 0 0 5px #E0A830}
+html body #app#app .mv.mv.mv.mv .mz-panel::before{content:""!important;display:block!important;width:34px;height:34px;margin:0 auto 10px;border-radius:50%;background:var(--ez-navy-800,#062B72);box-shadow:0 0 0 4px #fff,0 0 0 5px #E0A830}
 
 /* Refinement: one card style, left aligned */
 html body #app#app .mv.mv.mv.mv.mv :is(.mz-panel,.np-hub,.twm,.nb-next){border-radius:22px!important}

@@ -118,7 +118,7 @@ html body #app#app#app .mh-orbit>button.mh-q:nth-of-type(4){left:0;bottom:0}
 html body #app#app#app .mh-orbit>button.mh-q:nth-of-type(5){right:0;bottom:0}
 
 /* v31 twin orb home */
-html body #app#app#app#app .mv-home>.mh-hero{padding:22px 20px 20px;border:0;border-radius:32px;background:radial-gradient(90% 55% at 50% 38%,#0D3990,transparent 75%),#041A4A;box-shadow:0 24px 40px -22px #041A4A;color:#fff}
+html body #app#app#app#app .mv-home>.mh-hero{padding:22px 20px 20px;border:0;border-radius:32px;background:#041A4A;box-shadow:0 24px 40px -22px #041A4A;color:#fff}
 html body #app#app#app#app .mh-hero::before{display:none}
 html body #app#app#app#app .tx-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
 html body #app#app#app#app .mh-hero .tx-head h1{font-size:18px!important;line-height:1.3!important;margin:0!important;color:#fff!important;-webkit-text-fill-color:#fff!important}
@@ -169,27 +169,8 @@ html body #app#app#app#app#app .mv-home>.np-hub::after{display:none!important}
 
 /* v34 membership pass */
 html body #app#app#app#app#app .mv-home .tz>h2{margin:0 0 14px!important}
-html body #app#app#app#app#app .mv-home .tz button.tp-pass{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px 12px;align-items:start;width:100%;padding:18px!important;border:0!important;border-radius:18px!important;background:linear-gradient(135deg,#041A4A 55%,#0D3990)!important;box-shadow:none!important;text-align:left;color:#C9D6F5!important}
-html body #app#app#app#app#app .mv-home .tp-pass>span:first-child{display:flex;flex-direction:column;gap:2px}
-html body #app#app#app#app#app .mv-home .tp-pass small{font-size:12px;font-weight:500}
-html body #app#app#app#app#app .mv-home .tp-pass b{font-size:17px;color:#fff;overflow-wrap:anywhere}
-html body #app#app#app#app#app .mv-home .tp-no{font-size:14px;font-weight:700;color:#F4CB62;letter-spacing:.04em}
-html body #app#app#app#app#app .mv-home .tp-pass>small{grid-column:1/-1;border-top:1px solid rgba(224,168,48,.5);padding-top:10px}
-html body #app#app#app#app#app .mv-home .tz button.tp-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;width:100%;padding:16px 0 0!important;border:0!important;background:none!important;box-shadow:none!important;text-align:left;color:#44557F!important;font-size:13.5px}
-html body #app#app#app#app#app .mv-home .tp-row>b{color:#041A4A;font-weight:700;text-align:right}
-html body #app#app#app#app#app .mv-home .tp-row.warn>b{color:#8A5E00}
-html body #app#app#app#app#app .mv-home .tp-row>i{grid-column:1/-1;display:block;height:6px;border-radius:99px;background:#E8EDF7;overflow:hidden}
-html body #app#app#app#app#app .mv-home .tp-row em{display:block;height:100%;border-radius:99px;background:#062B72}
-html body #app#app#app#app#app .mv-home .tp-row.warn em{background:#E0A830}
 html body #app#app#app#app#app .mv-home .tz button:focus-visible{outline:2px solid #E0A830;outline-offset:2px}
 /* v35 membership tiles */
-html body #app#app#app#app#app .mv-home  .tp-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
-html body #app#app#app#app#app .mv-home  .tz .tp-grid>button.tp-row{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:14px!important;border:0!important;border-radius:18px!important;background:#062B72!important;color:#C9D6F5!important}
-html body #app#app#app#app#app .mv-home  .tp-row>i{order:-1;width:34px;height:34px;margin-bottom:8px;border-radius:50%;background:conic-gradient(#E0A830 calc(var(--p)*1%),rgba(255,255,255,.22) 0);-webkit-mask:radial-gradient(closest-side,transparent 66%,#000 69%);mask:radial-gradient(closest-side,transparent 66%,#000 69%)}
-html body #app#app#app#app#app .mv-home  .tp-row>b{order:0;font-size:17px;text-align:left;line-height:1.25}
-html body #app#app#app#app#app .mv-home  .tp-row>span{order:1;font-size:12px;line-height:1.3}
-html body #app#app#app#app#app .mv-home  .tz .tp-grid>button.tp-row.warn{background:#062B72!important}
-html body #app#app#app#app#app .mv-home  .tz .tp-grid>button.tp-row>b{color:#fff!important;-webkit-text-fill-color:#fff!important}
 
 /* v36 bottom navigation in brand blue */
 html body #app#app#app nav.bottom-nav{background:#062B72!important;border:1px solid #062B72!important;box-shadow:0 10px 24px -12px rgba(4,26,74,.55)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
@@ -214,3 +195,31 @@ html body #app#app#app .workspace-drawer .workspace-nav-item:is(.active,:active)
 html body #app#app#app .workspace-drawer .workspace-nav-item:is(.active,:active) .workspace-nav-icon{background:#E0A830!important;color:#041A4A!important}
 html body #app#app#app .workspace-drawer .workspace-nav-item:focus-visible{outline:2px solid #E0A830!important;outline-offset:1px}
 html body.workspace-drawer-open #app nav.bottom-nav{display:none!important}
+
+/* Membership card */
+html body #app#app#app#app#app#app .mv-home .tz{padding:0!important;border:0!important;box-shadow:none!important}
+html body #app#app#app#app#app#app .mv-home .tz .mc-panel{max-width:440px;margin:0 auto;padding:22px;border-radius:28px;background:var(--ez-grad-blue);box-shadow:0 18px 36px -16px rgba(6,43,114,.55)}
+html body #app#app#app#app#app#app .mv-home .tz .mc-panel button{margin:0;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;min-height:0!important;height:auto!important;cursor:pointer}
+html body #app#app#app#app#app#app .mv-home .tz .mc-panel button,P .mc-panel span,P .mc-panel b,P .mc-panel em{color:#fff!important;-webkit-text-fill-color:#fff!important;font-family:Inter,system-ui,sans-serif}
+html body #app#app#app#app#app#app .mv-home .tz .mc-panel button.mc-id{display:flex;flex-direction:column;width:100%;text-align:left}
+html body #app#app#app#app#app#app .mv-home .tz .mc-top{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:600}
+html body #app#app#app#app#app#app .mv-home .tz .mc-top img{width:30px;height:30px;border-radius:8px}
+html body #app#app#app#app#app#app .mv-home .tz .mc-panel .mc-top em{margin-left:auto;padding:5px 11px;border-radius:99px;font-size:12px;font-style:normal;font-weight:500;background:#E0A830;color:#041A4B!important;-webkit-text-fill-color:#041A4B!important}
+html body #app#app#app#app#app#app .mv-home .tz .mc-panel .mc-top em.wait{background:transparent;box-shadow:inset 0 0 0 1px #F3CB6A;color:#F3CB6A!important;-webkit-text-fill-color:#F3CB6A!important}
+html body #app#app#app#app#app#app .mv-home .tz .mc-name{margin:30px 0 4px;font-size:28px;line-height:1.2;font-weight:700;letter-spacing:-.03em;overflow-wrap:anywhere}
+html body #app#app#app#app#app#app .mv-home .tz .mc-panel .mc-sub{font-size:12.5px;font-weight:400;color:#C9D6F2!important;-webkit-text-fill-color:#C9D6F2!important}
+html body #app#app#app#app#app#app .mv-home .tz .mc-rings{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:24px 0 20px;padding-top:22px;border-top:1px solid rgba(255,255,255,.1)}
+html body #app#app#app#app#app#app .mv-home .tz .mc-panel button.mc-ring{display:flex;flex-direction:column;align-items:center;gap:9px}
+html body #app#app#app#app#app#app .mv-home .tz .mc-ring>i{display:grid;place-items:center;width:82px;height:82px;border-radius:50%;background:conic-gradient(var(--c) calc(var(--p)*1%),rgba(255,255,255,.1) 0)}
+html body #app#app#app#app#app#app .mv-home .tz .mc-ring>i>b{display:grid;place-items:center;width:68px;height:68px;border-radius:50%;background:#0B1020;font-style:normal;font-size:18px;font-weight:600}
+html body #app#app#app#app#app#app .mv-home .tz .mc-panel .mc-ring>span{font-size:12px;font-weight:400;color:#C9D6F2!important;-webkit-text-fill-color:#C9D6F2!important}
+html body #app#app#app#app#app#app .mv-home .tz .mc-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+html body #app#app#app#app#app#app .mv-home .tz .mc-panel .mc-tiles>button{display:flex;flex-direction:column;align-items:flex-start;gap:5px;padding:14px!important;border-radius:16px!important;background:rgba(255,255,255,.07)!important;text-align:left}
+html body #app#app#app#app#app#app .mv-home .tz .mc-panel .mc-tiles span{font-size:12px;font-weight:400;color:#C9D6F2!important;-webkit-text-fill-color:#C9D6F2!important}
+html body #app#app#app#app#app#app .mv-home .tz .mc-tiles b{font-size:15.5px;line-height:1.3;font-weight:600}
+html body #app#app#app#app#app#app .mv-home .tz .mc-panel .mc-tiles .warn b{color:#F3CB6A!important;-webkit-text-fill-color:#F3CB6A!important}
+html body #app#app#app#app#app#app .mv-home .tz .mc-panel button:focus-visible{outline:2px solid #E0A830!important;outline-offset:3px}
+html body #app#app#app#app#app#app .mv-home .tz .mc-panel{}
+html body #app#app#app#app#app#app .mv-home .tz .mc-ring>i{position:relative;background:none}
+html body #app#app#app#app#app#app .mv-home .tz .mc-ring>i::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(var(--c) calc(var(--p)*1%),rgba(255,255,255,.16) 0);-webkit-mask:radial-gradient(closest-side,transparent 82%,#000 84%);mask:radial-gradient(closest-side,transparent 82%,#000 84%)}
+html body #app#app#app#app#app#app .mv-home .tz .mc-ring>i>b{background:none}
