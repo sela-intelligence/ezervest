@@ -15,6 +15,12 @@ const ocTime=m=>m.createdAt&&m.createdAt.toMillis?m.createdAt.toMillis():Date.no
  /* clock = still sending, one tick = sent, two blue ticks = read */
  ocTick=m=>!m.createdAt?'<span class="oc-tk" role="img" aria-label="Sending">◷</span>':`<span class="oc-tk ${m.readAt?'read':''}" role="img" aria-label="${m.readAt?'Read':'Sent'}">${m.readAt?'✓✓':'✓'}</span>`;
 
+/* Office hours: Monday to Friday, 9:00 am to 5:00 pm Uganda time (UTC+3), wherever the member's phone is set. */
+function ocOpenAt(ms){const d=new Date(ms+3*36e5),day=d.getUTCDay(),h=d.getUTCHours();return day>0&&day<6&&h>=9&&h<17}
+const OC_CLOSED='Our Offices are open Monday to Friday, 9:00 am to 5:00 pm. Your message will be answered when the Offices open.';
+/* Shown to the member while their latest message, sent out of hours, is waiting and the Offices are still closed. */
+function ocAway(list){const m=list[list.length-1];return m&&m.from===U.uid&&!ocOpenAt(ocTime(m))&&!ocOpenAt(Date.now())?`<p class="oc-away" role="status">${OC_CLOSED}</p>`:''}
+
 function ocWatch(){
  if(!U||!me)return;const key=U.uid+':'+me.role;if(key===ocKey)return;
  ocUn.forEach(u=>{try{u()}catch(e){}});ocUn=[];ocKey=key;ocMine=[];ocDesk=[];ocError='';
@@ -69,7 +75,7 @@ function ocBubbles(desk){
  const list=ocSort(desk?ocDesk.filter(m=>m.memberUid===ocMember):ocMine.filter(m=>m.office===ocOffice));
  let day='',side=null;
  return list.map(m=>{const own=desk?m.from!==m.memberUid:m.from===U.uid,d=ocDay(m),head=d!==day||side!==m.from,chip=d!==day?`<div class="oc-day"><span>${d}</span></div>`:'';day=d;side=m.from;
-  return `${chip}<div class="oc-msg ${own?'own':''} ${head?'first':''}">${!own&&head?`<b>${esc(m.fromName)}</b>`:''}<p>${esc(m.body)}</p><small>${ocClock(m)}${own?' '+ocTick(m):''}</small></div>`}).join('')||'<div class="oc-day"><span>Messages here are private between you and this office</span></div>';
+  return `${chip}<div class="oc-msg ${own?'own':''} ${head?'first':''}">${!own&&head?`<b>${esc(m.fromName)}</b>`:''}<p>${esc(m.body)}</p><small>${ocClock(m)}${own?' '+ocTick(m):''}</small></div>`}).join('')+(desk?'':ocAway(list))||'<div class="oc-day"><span>Messages here are private between you and this office</span></div>';
 }
 /* Mark the other side's messages as read, only while the conversation is actually on screen. */
 const ocSeenNow=new Set();
