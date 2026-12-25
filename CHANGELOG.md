@@ -1,5 +1,11 @@
 # Changelog
 
+## v29.5 (2026-12-25) - Member Home usability
+- Sphere shows this month's savings status and opens the statement. Membership rows open their pages. Meeting countdown. "Needs your attention" hides when empty. More compact greeting. No data or rules changes.
+
+## v29.4 (2026-12-25) - Member Home cards
+- Member Home now uses a navy greeting card holding the floating savings sphere, a navy "Your next step" card and white cards. Membership moved up and shows the member number. New `css/member-home.css`. No data or rules changes.
+
 ## v29.3 (2026-12-25) - Member pages use the Office design
 - New `css/member-office.css`: member pages now have the same navy header, white cards, navy tiles and number cards as the officer workspaces. Styling only; no screen, data or rules changes.
 
