@@ -67,6 +67,13 @@ const RC_PRICE=30000,rcDays=(a,b)=>Math.abs((new Date(a+'T00:00:00Z')-new Date(b
 const signedAmt=e=>(e.type==='dividend'?-1:1)*(e.type==='share'?(Number(e.shares)||0)*RC_PRICE:(Number(e.amount)||0));
 const rcHit=(a,b)=>{a=String(a||'').toLowerCase().trim();b=String(b||'').toLowerCase().trim();return a.length>=4&&b.length>=4&&(a.includes(b)||b.includes(a))};
 const GI_P={
+ '⬡':'<path d="M12 3.5 19.5 8v8L12 20.5 4.5 16V8z"/><circle cx="12" cy="12" r="2.5"/>',
+ '❖':'<path d="M12 20v-8M12 12C12 8 9 6 5 6c0 4 3 6 7 6zM12 14c0-4 3-6 7-6 0 4-3 6-7 6z"/><path d="M7 20h10"/>',
+ '₦':'<rect x="3.5" y="6" width="17" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.8"/>',
+ '◆':'<path d="M12 3.5 20.5 12 12 20.5 3.5 12z"/>',
+ '✦':'<path d="M4 10v4h3l8 4V6l-8 4z"/><path d="M18 9.5a3.5 3.5 0 0 1 0 5"/>',
+ '✎':'<path d="M4.5 19.5l1-4L16 5l3 3L8.5 18.5z"/><path d="m14 7 3 3"/>',
+ '◔':'<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5V12h8.5"/>',
  '⌂':'<path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v10h13V10"/><path d="M10 20v-6h4v6"/>',
  '▤':'<path d="M7 3.5h7l4 4V20a.5.5 0 0 1-.5.5h-10.5a.5.5 0 0 1-.5-.5V4a.5.5 0 0 1 .5-.5z"/><path d="M14 3.5V8h4M9 12.5h6M9 16h6"/>',
  'PDF':'<path d="M7 3.5h7l4 4V20a.5.5 0 0 1-.5.5h-10.5a.5.5 0 0 1-.5-.5V4a.5.5 0 0 1 .5-.5z"/><path d="M14 3.5V8h4"/><path d="M9 15.5h6M9 12.5h3"/>',

@@ -717,7 +717,7 @@ function cmReceipts(){
   }
  }catch(e){console.warn('Message receipts skipped:',e&&e.message||e)}
 }
-function cmMsgRedraw(){
+function cmMsgRedraw(){if(typeof ezScrub==='function')ezScrub();
  try{
   if(typeof tab==='undefined'||tab!=='com'){cmBadgeSync();return}
   if(cmTab==='msg'){
