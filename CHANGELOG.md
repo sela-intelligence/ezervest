@@ -1,5 +1,8 @@
 # Changelog
 
+## v29.3 (2026-12-25) - Member pages use the Office design
+- New `css/member-office.css`: member pages now have the same navy header, white cards, navy tiles and number cards as the officer workspaces. Styling only; no screen, data or rules changes.
+
 ## v29.2 (2026-12-25) - CFO workspace matches the other workspaces
 - The CFO home now uses the same Office home as the other officers (navy header, search, Today / Workspaces, Needs attention, At a glance, Organisation Twin), with the same finance figures and six pages.
 - CFO inner pages use the same navy header, tiles and Action centre layout. Forms, tables and calculations are unchanged.
