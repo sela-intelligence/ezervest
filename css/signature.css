@@ -26,7 +26,6 @@ body:has(.portal-content.office){background:#fff}
 #app#app#app .portal-content.office.office.office.office .cfo-link-list .cfo-nav-end em{background:#fff!important;color:#041A4A!important}
 #app#app#app .portal-content.office.office.office.office .cfo-metric>*,#app#app#app .portal-content.office.office.office.office .cfo-metric-top span{display:block!important;color:#fff!important}
 #app#app#app .portal-content.office.office.office.office .cfo-metric :is(strong,b){color:#E0A830!important;font-size:24px!important;overflow-wrap:anywhere}
-#app#app#app .portal-content.office.office.office.office .official-cfo>.ot-entry{margin-top:14px!important}
 /* Dashboard tiles (hub pages) */
 #app#app#app .portal-content.office.office.office.office .ez-dgrid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important}
 #app#app#app .portal-content.office.office.office.office .ez-tile{display:flex!important;flex-direction:column;align-items:center;text-align:center;background:#062B72!important;border:0!important;border-radius:24px!important;padding:20px 10px!important;box-shadow:0 14px 28px rgba(6,43,114,.18)!important}
@@ -139,3 +138,14 @@ html body:has(.portal-content.office),html body:has(.portal-content.office) #app
 #app#app#app .portal-content.office.office.office.office .wk-block section.ez-kpis article.ez-kpi.ez-kpi:first-child{margin-bottom:10px!important}
 #app#app#app .portal-content.office.office.office.office .wk-block .ac2-h{margin:22px 6px 10px!important}
 #app#app#app .portal-content.office.office.office.office button.ot-entry.ot-entry.ot-entry.ot-entry.ot-entry{background:linear-gradient(135deg,#0A2F7D,#061B4D)!important;border:1px solid rgba(224,168,48,.75)!important;border-top-color:rgba(255,255,255,.16)!important;border-radius:0 0 30px 30px!important}
+
+/* Number cards on officer pages: same navy card, white label and gold figure in every workspace. */
+html body #app#app#app#app#app#app .portal-content.office :is(.workspace-kpi,.cfo-metric,.st){background:#062B72!important;border:0!important;border-radius:24px!important;box-shadow:0 14px 28px rgba(6,43,114,.18)!important;text-align:center;padding:20px 10px!important}
+html body #app#app#app#app#app#app .portal-content.office :is(.workspace-kpi,.cfo-metric,.st)::before{content:none!important}
+html body #app#app#app#app#app#app .portal-content.office :is(.workspace-kpi,.cfo-metric,.st) *{color:#fff!important;text-align:center!important;justify-content:center}
+html body #app#app#app#app#app#app .portal-content.office :is(.workspace-kpi,.cfo-metric,.st) :is(b,strong){color:#E0A830!important;font-weight:700!important}
+html body #app#app#app#app#app#app .portal-content.office .cfo-metric-top i{display:none!important}
+html body #app#app#app#app#app#app .portal-content.office .ez-kpi-value,html body #app#app#app#app#app#app .portal-content.office .ez-kpi-value *{text-align:left!important;align-self:flex-start}
+html body #app#app#app#app#app#app .portal-content.office .cfa-stat-icon{display:none!important}
+html body #app#app#app#app#app#app .portal-content.office .ez-kpi-value{align-items:flex-start!important;justify-content:flex-start!important}
+html body #app#app#app#app#app#app .portal-content.office .ez-kpi-cur{align-self:flex-start!important;width:auto!important;text-align:left!important;margin:0!important}
