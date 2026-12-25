@@ -1,0 +1,154 @@
+/* OFFICE 2100: one design for officer pages. Delete its <link> in portal.html to undo. */
+html body #app#app#app#app#app .portal-content.office{position:relative;isolation:isolate;max-width:1080px;margin:0 auto;padding-left:16px;padding-right:16px;color:#0A1440}
+html body #app#app#app#app#app .portal-content.office::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(80% 45% at 90% 8%,#DDE9FF,transparent),radial-gradient(70% 40% at 0 60%,#E9E6FF,transparent),#F7F9FE}
+html body #app#app#app#app#app .portal-content.office .official-dashboard{display:flex!important;flex-direction:column}
+html body #app#app#app#app#app .portal-content.office .official-dashboard>.ot-entry{order:8!important}
+html body #app#app#app#app#app .portal-content.office .official-dashboard>.dashboard-control-note{order:9!important}
+html body #app#app#app#app#app .portal-content.office :is(*)::selection{background:#BFD4FF}
+/* hero: one aurora surface with an orbit */
+html body #app#app#app#app#app .portal-content.office :is(.cx-hero,.hb-hero,.admin-hero,.workspace-page-intro,.cfo-hero,.institution-hero,.ac-hero){display:block!important;position:relative;overflow:hidden;margin:4px 0 18px!important;padding:30px 24px 32px!important;border:0!important;border-radius:32px!important;background:radial-gradient(75% 90% at 100% 0,rgba(70,214,255,.55),transparent),radial-gradient(70% 90% at 70% 120%,rgba(132,104,255,.65),transparent),#0B1F66!important;box-shadow:0 20px 44px rgba(38,62,160,.28)!important}
+html body #app#app#app#app#app .portal-content.office :is(.cx-hero,.hb-hero,.admin-hero,.workspace-page-intro,.cfo-hero,.institution-hero,.ac-hero)::before{content:""!important;position:absolute;display:block;right:-55px;top:-55px;left:auto;bottom:auto;width:170px;height:170px;border-radius:50%;border:1px solid rgba(255,255,255,.45);background:none!important;box-shadow:0 0 0 24px rgba(255,255,255,.07),0 0 0 52px rgba(255,255,255,.04);pointer-events:none}
+html body #app#app#app#app#app .portal-content.office :is(.cx-hero,.hb-hero,.admin-hero,.workspace-page-intro,.cfo-hero,.institution-hero,.ac-hero)::after{content:none!important}
+html body #app#app#app#app#app .portal-content.office :is(.cx-hero,.hb-hero,.admin-hero,.workspace-page-intro,.cfo-hero,.institution-hero,.ac-hero) :is(h1,h2){position:relative;margin:0!important;color:#fff!important;font:600 clamp(27px,7.4vw,38px)/1.15 Inter,system-ui,sans-serif!important;letter-spacing:-.03em;max-width:12em}
+html body #app#app#app#app#app .portal-content.office :is(.cx-hero,.hb-hero,.admin-hero,.workspace-page-intro,.cfo-hero,.institution-hero,.ac-hero) p{position:relative;margin:12px 0 0!important;color:#E4ECFF!important;font-size:14.5px!important;line-height:1.5!important}
+html body #app#app#app#app#app .portal-content.office :is(.cx-hero,.hb-hero,.admin-hero,.workspace-page-intro,.cfo-hero,.institution-hero,.ac-hero) :is(.hb-eyebrow,.eyebrow,.workspace-page-eyebrow,.ac-eyebrow){position:relative;display:block;margin:0 0 10px!important;color:#BFE9FF!important;font-size:13px!important;font-weight:600!important;letter-spacing:0!important;text-transform:none!important}
+html body #app#app#app#app#app .portal-content.office .cx-dot{display:inline-grid;place-items:center;min-width:22px;height:22px;margin-right:9px;border-radius:99px;background:#FFD66B!important;color:#0A1440!important}
+/* section titles */
+html body #app#app#app#app#app .portal-content.office :is(.cx-grp,.ac2-h){display:block!important;margin:24px 4px 12px!important;color:#0A1440!important;font-size:17px!important;font-weight:700!important;letter-spacing:-.01em!important;text-transform:none!important}
+html body #app#app#app#app#app .portal-content.office :is(.cx-grp,.ac2-h)::before,html body #app#app#app#app#app .portal-content.office :is(.cx-grp,.ac2-h)::after{content:none!important}
+/* every surface */
+html body #app#app#app#app#app .portal-content.office :is(.cx-fig,.ez-kpi,.cx-tile,.ac2-task,.wk-row,button.ot-entry,.card,.workspace-section,.hb-card,.cfo-panel,.st,.workspace-kpi,.cfo-metric){background:#fff!important;border:1px solid #E3E9FA!important;border-radius:24px!important;box-shadow:0 8px 24px rgba(46,72,160,.07)!important;color:#0A1440!important}
+html body #app#app#app#app#app .portal-content.office :is(.cx-fig,.ez-kpi,.cx-tile,.ac2-task,.wk-row,button.ot-entry,.card,.workspace-section,.hb-card,.cfo-panel,.st,.workspace-kpi,.cfo-metric)::before,html body #app#app#app#app#app .portal-content.office :is(.cx-fig,.ez-kpi,.cx-tile,.ac2-task,.wk-row,button.ot-entry,.card,.workspace-section,.hb-card,.cfo-panel,.st,.workspace-kpi,.cfo-metric)::after{content:none!important}
+html body #app#app#app#app#app .portal-content.office :is(.cx-fig,.ez-kpi,.cx-tile,.ac2-task,.wk-row,button.ot-entry,.card,.workspace-section,.hb-card,.cfo-panel,.st,.workspace-kpi,.cfo-metric) :is(b,strong,h3,.cx-fig-v,.cx-fig-v *,.ez-kpi-value *){color:#0A1440!important}
+html body #app#app#app#app#app .portal-content.office :is(.cx-fig,.ez-kpi,.cx-tile,.ac2-task,.wk-row,button.ot-entry,.card,.workspace-section,.hb-card,.cfo-panel,.st,.workspace-kpi,.cfo-metric) :is(small,.cx-fig-l,.cx-fig-n,.ez-kpi-label,.ez-kpi-note){color:#56628A!important}
+/* key figures */
+html body #app#app#app#app#app .portal-content.office :is(.cx-figs,.ez-kpis){display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important;margin:0!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;overflow:visible!important}
+html body #app#app#app#app#app .portal-content.office :is(.cx-fig,.ez-kpi){display:flex!important;flex-direction:column;align-items:flex-start;min-width:0;min-height:0!important;margin:0!important;padding:18px 16px!important;text-align:left!important}
+html body #app#app#app#app#app .portal-content.office .cx-cfo .cx-fig:nth-child(-n+2){grid-column:1/-1}
+html body #app#app#app#app#app .portal-content.office .cx-fig>*,html body #app#app#app#app#app .portal-content.office .ez-kpi>*{margin:0!important;text-align:left!important}
+html body #app#app#app#app#app .portal-content.office .ez-kpi-head{display:block!important}
+html body #app#app#app#app#app .portal-content.office .ez-kpi-icon{display:none!important}
+html body #app#app#app#app#app .portal-content.office :is(.cx-fig-l,.ez-kpi-label){font-size:13px!important;font-weight:600!important;letter-spacing:0!important;text-transform:none!important}
+html body #app#app#app#app#app .portal-content.office :is(.cx-fig-v,.ez-kpi-value){display:flex!important;align-items:baseline;gap:6px;white-space:nowrap;margin:8px 0 6px!important;font-size:clamp(24px,7.4vw,34px)!important;font-weight:700!important;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+html body #app#app#app#app#app .portal-content.office .ez-kpi-value *{font-size:inherit!important;font-weight:inherit!important}
+html body #app#app#app#app#app .portal-content.office :is(.cx-fig-v small,.ez-kpi-cur){font-size:12px!important;font-weight:700!important;letter-spacing:0}
+html body #app#app#app#app#app .portal-content.office :is(.cx-fig-n,.ez-kpi-note){font-size:12px!important;line-height:1.45!important}
+/* launch tiles and rows */
+html body #app#app#app#app#app .portal-content.office .cx-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important;margin:0!important}
+html body #app#app#app#app#app .portal-content.office .cx-tile{position:relative;display:flex!important;flex-direction:column;align-items:flex-start;gap:14px;margin:0!important;padding:18px 16px!important;min-height:0!important;text-align:left!important}
+html body #app#app#app#app#app .portal-content.office .cx-tile.wide{grid-column:1/-1;flex-direction:row;align-items:center}
+html body #app#app#app#app#app .portal-content.office .official-dashboard .cx>.cx-tile.wide{margin-bottom:0!important}
+html body #app#app#app#app#app .portal-content.office .cx-tt{display:flex;flex-direction:column;gap:3px;text-align:left!important}
+html body #app#app#app#app#app .portal-content.office .cx-tt b,html body #app#app#app#app#app .portal-content.office :is(.ac2-task,.wk-row) b{font-size:15px!important}
+html body #app#app#app#app#app .portal-content.office :is(.cx-ti,.ac2-task>i,.wk-row>i){display:grid!important;place-items:center;flex:none;width:46px!important;height:46px!important;border:0!important;border-radius:16px!important;background:linear-gradient(140deg,#E3EEFF,#ECE7FF)!important;color:#2340B8!important;box-shadow:none!important}
+html body #app#app#app#app#app .portal-content.office .cx-tb{position:absolute;top:14px;right:14px;min-width:24px;height:24px;display:grid;place-items:center;border-radius:99px;background:#FFD66B!important;color:#0A1440!important;font-style:normal;font-weight:700}
+html body #app#app#app#app#app .portal-content.office .cx-tile.wide .cx-tb{position:static;margin-left:auto}
+html body #app#app#app#app#app .portal-content.office :is(.ac2-task,.wk-row){display:flex!important;align-items:center;gap:14px;width:100%;margin:0 0 10px!important;padding:14px 16px!important;text-align:left!important}
+html body #app#app#app#app#app .portal-content.office :is(.ac2-task,.wk-row)>span{display:flex;flex-direction:column;gap:2px;flex:1}
+html body #app#app#app#app#app .portal-content.office .wk-row[hidden]{display:none!important}
+html body #app#app#app#app#app .portal-content.office .wk-list{background:none!important;border:0!important;box-shadow:none!important}
+html body #app#app#app#app#app .portal-content.office .wk-seg{display:flex!important;gap:4px;margin:0!important;padding:5px!important;border-radius:99px!important;background:#E9EEFC!important;border:0!important;box-shadow:none!important}
+html body #app#app#app#app#app .portal-content.office .wk-seg button{flex:1;border-radius:99px!important;background:transparent!important;color:#56628A!important;box-shadow:none!important}
+html body #app#app#app#app#app .portal-content.office .wk-seg button:is(.on,.active,[aria-pressed=true],[aria-selected=true]){background:#fff!important;color:#0A1440!important;box-shadow:0 3px 10px rgba(46,72,160,.15)!important}
+html body #app#app#app#app#app .portal-content.office button.ot-entry{display:flex!important;justify-content:space-between;align-items:center;margin:22px 0 0!important;padding:18px!important;text-align:left!important}
+html body #app#app#app#app#app .portal-content.office button.ot-entry>span:first-child{display:flex;flex-direction:column;gap:3px}
+html body #app#app#app#app#app .portal-content.office :is(.cx-note,.dashboard-control-note){background:none!important;border:0!important;box-shadow:none!important;color:#56628A!important;font-size:12px!important;line-height:1.6;padding:8px 4px!important}
+html body #app#app#app#app#app .portal-content.office :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea){min-height:46px;border:1px solid #D5DEF5!important;border-radius:16px!important;background:#fff!important}
+html body #app#app#app#app#app .portal-content.office :is(button,input,select,textarea):focus-visible{outline:3px solid #4C7DFF!important;outline-offset:2px}
+/* features */
+html body #app#app#app#app#app .portal-content.office .f21-ask{display:flex;gap:8px;margin:0 0 10px}
+html body #app#app#app#app#app .portal-content.office .f21-ask input{flex:1;min-width:0;padding:0 18px;border-radius:99px!important}
+html body #app#app#app#app#app .portal-content.office .f21-ask button{width:46px;border-radius:50%;border:1px solid #D5DEF5;background:#fff}
+html body #app#app#app#app#app .portal-content.office .f21-res>*{display:block;width:100%;margin:0 0 8px;padding:12px 16px;border:1px solid #E3E9FA;border-radius:16px;background:#fff;color:#0A1440;text-align:left;font-size:14px}
+html body #app#app#app#app#app .portal-content.office .f21-go{margin-left:6px;padding:6px 14px;border:0;border-radius:99px;background:#fff;color:#0B1F66;font-weight:700}
+html body #app#app#app#app#app .portal-content.office .f21-line{width:100%;height:40px;margin-top:10px!important}
+html body #app#app#app#app#app .portal-content.office .f21-line polyline{fill:none;stroke:#3D6BFF;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+html body #app#app#app#app#app .portal-content.office .f21-note{font-size:11.5px;color:#56628A}
+html body #app#app#app#app#app .portal-content.office .f21-new{animation:f21p 1.6s ease}
+html body #app#app#app#app#app .portal-content.office .f21-orbit{position:relative;width:min(100%,360px);aspect-ratio:1;margin:16px auto;border-radius:50%;border:1px dashed #9DB2F5}
+html body #app#app#app#app#app .portal-content.office .f21-orbit::before{content:"";position:absolute;inset:20%;border-radius:50%;border:1px solid #C9D6FA}
+html body #app#app#app#app#app .portal-content.office .f21-orbit>b{position:absolute;left:50%;top:50%;translate:-50% -50%;display:grid;place-items:center;width:104px;height:104px;border-radius:50%;background:#0B1F66;color:#fff}
+html body #app#app#app#app#app .portal-content.office .f21-orbit>button{position:absolute;translate:-50% -50%;width:90px;height:90px;border-radius:50%;border:1px solid #D5DEF5;background:#fff;color:#0A1440;font-weight:700;font-size:13px}
+html body #app#app#app#app#app .portal-content.office .f21-orbit small{display:block;font-weight:500;color:#56628A}
+@keyframes f21p{30%{box-shadow:0 0 0 5px rgba(76,125,255,.45)}}
+@media(prefers-color-scheme:dark){
+html body #app#app#app#app#app .portal-content.office{color:#EAF0FF}
+html body #app#app#app#app#app .portal-content.office::before{background:radial-gradient(80% 45% at 90% 8%,#172A66,transparent),#050A1F}
+html body #app#app#app#app#app .portal-content.office :is(.cx-grp,.ac2-h){color:#EAF0FF!important}
+html body #app#app#app#app#app .portal-content.office :is(.cx-fig,.ez-kpi,.cx-tile,.ac2-task,.wk-row,button.ot-entry,.card,.workspace-section,.hb-card,.cfo-panel,.st,.workspace-kpi,.cfo-metric,.f21-res>*,.f21-orbit>button,.f21-ask button){background:#0F1838!important;border-color:#25336B!important;color:#EAF0FF!important}
+html body #app#app#app#app#app .portal-content.office :is(.cx-fig,.ez-kpi,.cx-tile,.ac2-task,.wk-row,button.ot-entry,.card,.workspace-section,.st,.workspace-kpi) :is(b,strong,h3,.cx-fig-v *,.ez-kpi-value *){color:#EAF0FF!important}
+html body #app#app#app#app#app .portal-content.office :is(.cx-fig,.ez-kpi,.cx-tile,.ac2-task,.wk-row,button.ot-entry,.card,.st,.workspace-kpi) :is(small,span,p,.cx-fig-l,.cx-fig-n,.ez-kpi-label,.ez-kpi-note){color:#AAB8E6!important}
+html body #app#app#app#app#app .portal-content.office :is(input,select,textarea){background:#0F1838!important;border-color:#25336B!important;color:#EAF0FF!important}
+}
+html body #app#app#app#app#app .portal-content.office .f21-go{display:table;margin:12px 0 0}
+html body #app#app#app#app#app .portal-content.office .f21-res{color:#0A1440}
+@media(prefers-color-scheme:dark){
+html body:has(.portal-content.office){background:#050A1F!important}
+html body #app#app#app#app#app .portal-content.office .f21-res{color:#EAF0FF}
+html body #app#app#app#app#app .portal-content.office .f21-ask input:not([type=checkbox]):not([type=radio]):not([type=range]){background:#0F1838!important;border-color:#25336B!important;color:#EAF0FF!important}
+}
+html body #app#app#app#app#app .portal-content.office .f21-note{color:#56628A!important}
+@media(prefers-color-scheme:dark){
+html body #app#app#app#app#app .portal-content.office .f21-note{color:#AAB8E6!important}
+html body #app#app#app#app#app :is(.portal-layout,.portal-main):has(.portal-content.office){background:#050A1F!important}
+}
+/* Ezervest brand colours */
+html body #app#app#app#app#app .portal-content.office :is(.cx-hero,.hb-hero,.admin-hero,.workspace-page-intro,.cfo-hero,.institution-hero,.ac-hero){background:#041A4B!important}
+html body #app#app#app#app#app .portal-content.office :is(.hb-eyebrow,.eyebrow,.workspace-page-eyebrow){color:#E0A830!important}
+html body #app#app#app#app#app .portal-content.office :is(.cx-tile,button.ot-entry){background:#062B72!important;border-color:#062B72!important;color:#fff!important;box-shadow:0 14px 28px rgba(4,26,75,.22)!important}
+html body #app#app#app#app#app .portal-content.office :is(.cx-tile,button.ot-entry) :is(b,strong,span){color:#fff!important}
+html body #app#app#app#app#app .portal-content.office :is(.cx-tile,button.ot-entry) small{color:#C9D6F2!important}
+html body #app#app#app#app#app .portal-content.office .cx-grid .cx-tile:not(.wide){align-items:center;justify-content:flex-start;padding:22px 14px!important}
+html body #app#app#app#app#app .portal-content.office .cx-grid .cx-tile:not(.wide) .cx-tt{align-items:center;text-align:center!important}
+html body #app#app#app#app#app .portal-content.office .cx-grid .cx-tile:not(.wide) .cx-tt :is(b,small){text-align:center!important}
+html body #app#app#app#app#app .portal-content.office :is(.cx-ti,.ac2-task>i,.wk-row>i){width:52px!important;height:52px!important;margin:5px!important;border-radius:50%!important;background:#E0A830!important;color:#041A4B!important;box-shadow:0 0 0 6px rgba(224,168,48,.22)!important}
+html body #app#app#app#app#app .portal-content.office :is(.cx-tb,.cx-dot){background:#E0A830!important;color:#041A4B!important}
+html body #app#app#app#app#app .portal-content.office .f21-go{background:#E0A830;color:#041A4B}
+html body #app#app#app#app#app .portal-content.office .f21-ask button{background:#E0A830!important;border-color:#E0A830!important}
+html body #app#app#app#app#app .portal-content.office .f21-line polyline{stroke:#E0A830}
+html body #app#app#app#app#app .portal-content.office .wk-seg button[aria-pressed=true]{background:#062B72!important;color:#fff!important}
+html body #app#app#app#app#app .portal-content.office .f21-orbit>b{background:#041A4B}
+html body #app#app#app#app#app .portal-content.office .f21-orbit>button{border:2px solid #E0A830!important}
+html body #app#app#app#app#app .portal-content.office :is(.cx-grp,.ac2-h){color:#062B72!important}
+@media(prefers-color-scheme:dark){
+html body #app#app#app#app#app .portal-content.office :is(.cx-grp,.ac2-h){color:#F3CB6A!important}
+}
+html body #app#app#app#app#app .portal-content.office.office.office.office :is(.cx-tile,button.ot-entry) :is(b,strong,span){color:#fff!important}
+html body #app#app#app#app#app .portal-content.office.office.office.office :is(.cx-tile,button.ot-entry) small{color:#C9D6F2!important}
+html body #app#app#app#app#app .portal-content.office.office.office.office :is(.cx-ti,.cx-ti *){color:#041A4B!important}
+html body #app#app#app#app#app .portal-content.office.office.office.office .cx-tile em.cx-tb{color:#041A4B!important}
+html body #app#app#app#app#app .portal-content.office.office.office.office .cx-grid .cx-tile:not(.wide){align-items:center!important}
+html body #app#app#app#app#app .portal-content.office.office.office.office .cx-grid .cx-tile:not(.wide) .cx-tt{align-self:stretch;align-items:center!important}
+/* CFO: quiet, little blue */
+html body #app#app#app#app#app .portal-content.office.office.office.office.cfo-space{color:#17191E}
+html body #app#app#app#app#app .portal-content.office.office.office.office.cfo-space::before{background:#F5F5F3!important}
+html body #app#app#app#app#app .portal-content.office.office.office.office.cfo-space :is(.cx-hero,.cfo-hero,.workspace-page-intro){background:none!important;box-shadow:none!important;border-radius:0!important;padding:8px 2px 4px!important;margin:0 0 14px!important}
+html body #app#app#app#app#app .portal-content.office.office.office.office.cfo-space :is(.cx-hero,.cfo-hero,.workspace-page-intro)::before{content:none!important}
+html body #app#app#app#app#app .portal-content.office.office.office.office.cfo-space :is(.cx-hero,.cfo-hero,.workspace-page-intro) :is(h1,h2){color:#17191E!important;font-size:28px!important}
+html body #app#app#app#app#app .portal-content.office.office.office.office.cfo-space :is(.cx-hero,.cfo-hero,.workspace-page-intro) :is(p,span,small){color:#5C6068!important}
+html body #app#app#app#app#app .portal-content.office.office.office.office.cfo-space .cx-hero .cx-dot{display:none!important}
+html body #app#app#app#app#app .portal-content.office.office.office.office.cfo-space .f21-go{display:table;margin:14px 0 0;padding:11px 20px;background:#062B72;color:#fff}
+html body #app#app#app#app#app .portal-content.office.office.office.office.cfo-space .f21-ask input{border-color:#E4E4E0!important}
+html body #app#app#app#app#app .portal-content.office.office.office.office.cfo-space .f21-ask button{background:#fff!important;border:1px solid #E4E4E0!important}
+html body #app#app#app#app#app .portal-content.office.office.office.office.cfo-space :is(.cx-grp){color:#17191E!important;margin:26px 2px 10px!important;font-size:15px!important}
+html body #app#app#app#app#app .portal-content.office.office.office.office.cfo-space :is(.cx-figs,.cx-grid){display:grid!important;background:#fff!important;border:1px solid #E7E7E3!important;border-radius:20px!important;overflow:hidden!important;gap:0!important;box-shadow:none!important}
+html body #app#app#app#app#app .portal-content.office.office.office.office.cfo-space .cx-figs{grid-template-columns:1fr 1fr!important}
+html body #app#app#app#app#app .portal-content.office.office.office.office.cfo-space .cx-grid{grid-template-columns:1fr!important}
+html body #app#app#app#app#app .portal-content.office.office.office.office.cfo-space :is(.cx-fig,.cx-tile){background:#fff!important;border:0!important;border-radius:0!important;box-shadow:none!important;transform:none!important}
+html body #app#app#app#app#app .portal-content.office.office.office.office.cfo-space .cx-fig{border-top:1px solid #EDEDE9!important;padding:16px!important}
+html body #app#app#app#app#app .portal-content.office.office.office.office.cfo-space .cx-fig:first-child{border-top:0!important}
+html body #app#app#app#app#app .portal-content.office.office.office.office.cfo-space .cx-fig:nth-child(4){border-left:1px solid #EDEDE9!important}
+html body #app#app#app#app#app .portal-content.office.office.office.office.cfo-space .cx-grid .cx-tile{grid-column:1/-1;flex-direction:row!important;align-items:center!important;gap:14px;padding:14px 16px!important}
+html body #app#app#app#app#app .portal-content.office.office.office.office.cfo-space .cx-grid .cx-tile+.cx-tile{border-top:1px solid #EDEDE9!important}
+html body #app#app#app#app#app .portal-content.office.office.office.office.cfo-space .cx-grid .cx-tile .cx-tt{flex:1;align-items:flex-start!important}
+html body #app#app#app#app#app .portal-content.office.office.office.office.cfo-space .cx-grid .cx-tile .cx-tt :is(b,small){text-align:left!important}
+html body #app#app#app#app#app .portal-content.office.office.office.office.cfo-space .cx>.cx-tile.wide{border:1px solid #E0A830!important;border-radius:20px!important}
+html body #app#app#app#app#app .portal-content.office.office.office.office.cfo-space .cx-tile :is(b,span,strong){color:#17191E!important}
+html body #app#app#app#app#app .portal-content.office.office.office.office.cfo-space .cx-tile small{color:#5C6068!important}
+html body #app#app#app#app#app .portal-content.office.office.office.office.cfo-space .cx-ti{width:42px!important;height:42px!important;margin:0!important;background:#FBF1D8!important;box-shadow:none!important}
+html body #app#app#app#app#app .portal-content.office.office.office.office.cfo-space .cx-ti,html body #app#app#app#app#app .portal-content.office.office.office.office.cfo-space .cx-ti *{color:#7A5308!important}
+html body #app#app#app#app#app .portal-content.office.office.office.office.cfo-space .cx-tile em.cx-tb{position:static!important;margin-left:auto;background:#E0A830!important;color:#17191E!important}
+html body #app#app#app#app#app .portal-content.office.office.office.office.cfo-space button.ot-entry{background:#fff!important;border:1px solid #E7E7E3!important;box-shadow:none!important}
+html body #app#app#app#app#app .portal-content.office.office.office.office.cfo-space button.ot-entry :is(b,strong,span){color:#17191E!important}
+html body #app#app#app#app#app .portal-content.office.office.office.office.cfo-space button.ot-entry small{color:#5C6068!important}
+html body #app#app#app#app#app .portal-content.office.office.office.office.cfo-space .cx-hero p button.f21-go.f21-go{display:table;margin:14px 0 0!important;padding:11px 22px!important;background:#062B72!important;color:#fff!important;border-radius:99px!important}
