@@ -61,3 +61,4 @@ html body #app#app#app .oc-search input{border:0!important;background:transparen
 
 html body #app#app#app#app#app#app#app .mx-actions button[data-ask]{position:relative}
 html body #app#app#app#app#app#app#app .mx-actions button[data-ask]>.oc-dot{position:absolute;top:-6px;right:-6px}
+html body #app#app#app#app#app#app#app .oc-away{align-self:center;max-width:90%;margin:10px auto;padding:10px 14px;border-radius:14px;background:#FFF3D6;color:#5F4000;-webkit-text-fill-color:#5F4000;font-size:13px;line-height:1.45;text-align:center}
