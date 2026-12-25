@@ -1,0 +1,60 @@
+/* Ask an office: chat list and full-screen conversation. */
+html body #app#app#app .oc{max-width:560px;margin:0 auto;padding-bottom:120px}
+html body #app#app#app .oc-bar{display:flex;align-items:center;gap:10px;padding:10px 12px;background:#062B72;color:#fff}
+html body #app#app#app .oc>.oc-bar{border-radius:20px 20px 0 0;min-height:64px}
+html body #app#app#app .oc-bar h1{margin:0;font-size:17px;line-height:1.3;color:#fff;-webkit-text-fill-color:#fff}
+html body #app#app#app .oc-bar p{margin:0;font-size:12px;color:#C9D5F0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body #app#app#app .oc-bar>div{flex:1;min-width:0}
+html body #app#app#app .oc-bar>i,html body #app#app#app .oc-row>i{flex:none;display:grid;place-items:center;border-radius:50%;background:#E0A830;color:#062B72;font:700 17px Inter,sans-serif}
+html body #app#app#app .oc-bar>i{width:40px;height:40px}
+html body #app#app#app button.oc-back{flex:none;display:grid;place-items:center;width:40px;height:44px;min-height:0!important;margin:0;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important;color:#fff!important}
+
+html body #app#app#app .oc-panel{background:#fff;border:1px solid #E3E9FA;border-top:0;border-radius:0 0 20px 20px;overflow:hidden}
+html body #app#app#app .oc-search{display:flex;align-items:center;gap:8px;margin:12px 12px 8px;padding:0 14px;border-radius:99px;background:#F0F3FA;color:#56628A}
+html body #app#app#app .oc-search input{flex:1;min-width:0;min-height:42px;margin:0;padding:0;border:0;background:transparent;box-shadow:none}
+html body #app#app#app .oc-chips{display:flex;gap:8px;padding:0 12px 8px}
+html body #app#app#app .oc-chips button{width:auto;min-height:34px!important;margin:0;padding:4px 16px!important;border:0!important;border-radius:99px!important;background:#F0F3FA!important;box-shadow:none!important;color:#56628A!important;font-size:13px}
+html body #app#app#app .oc-chips button[aria-pressed=true]{background:#FCEFCB!important;color:#062B72!important;font-weight:700}
+html body #app#app#app button.oc-row{display:flex;align-items:center;gap:12px;width:100%;height:auto!important;min-height:72px!important;margin:0;padding:10px 14px!important;text-align:left;background:#fff!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+html body #app#app#app button.oc-row:active{background:#F0F3FA!important}
+html body #app#app#app .oc-row>i{width:50px;height:50px}
+html body #app#app#app .oc-row>span{flex:1;min-width:0;border-bottom:1px solid #EDF0F8;padding-bottom:8px}
+html body #app#app#app .oc-line{display:flex;align-items:center;justify-content:space-between;gap:8px}
+html body #app#app#app .oc-row b{font-size:15.5px;font-weight:600;color:#0A1440}
+html body #app#app#app .oc-row time{flex:none;font-size:11.5px;font-weight:400;color:#8A97BD}
+html body #app#app#app .oc-row small{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:13.5px;font-weight:400;line-height:1.6;color:#56628A}
+html body #app#app#app .oc-row.new time{color:#9A6B00;font-weight:700}
+html body #app#app#app .oc-row.new small{color:#0A1440;font-weight:600}
+html body #app#app .oc-dot{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 5px;border-radius:99px;background:#E0A830;color:#062B72;font:700 11px Inter,sans-serif}
+html body #app#app .mh-q{position:relative}
+html body #app#app .mh-q>.oc-dot{position:absolute;top:-6px;right:-6px}
+html body #app#app .oc-note{margin:0;padding:20px;text-align:center;font-size:13.5px;color:#56628A}
+
+/* The conversation takes the whole screen */
+html body:has(.oc-thread){overflow:hidden}
+html body:has(.oc-thread) :is(.portal-topbar,.bottom-nav){display:none!important}
+html body:has(.oc-thread) #app#app#app :is(.portal-layout,.portal-main,.portal-content){isolation:auto!important;transform:none!important;filter:none!important}
+html body #app#app#app .oc-thread{position:fixed;inset:0;z-index:1000;display:flex;flex-direction:column;max-width:720px;margin:0 auto;background:#EEF1F8 radial-gradient(#D9DFEF 1px,transparent 1.4px) 0 0/18px 18px}
+html body #app#app#app .oc-thread>.oc-bar{padding-top:calc(10px + env(safe-area-inset-top,0px))}
+html body #app#app#app .oc-body{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;padding:10px 14px}
+html body #app#app#app .oc-body>:first-child{margin-top:auto}
+html body #app#app#app .oc-day{flex:none;align-self:center;margin:10px 0 6px;text-align:center}
+html body #app#app#app .oc-day span{display:inline-block;padding:5px 12px;border-radius:8px;background:#fff;box-shadow:0 1px 2px rgba(10,20,64,.12);font-size:11.5px;color:#56628A}
+html body #app#app#app .oc-msg{position:relative;flex:none;align-self:flex-start;max-width:82%;margin-top:2px;padding:6px 10px 5px;border-radius:10px;background:#fff;box-shadow:0 1px 1px rgba(10,20,64,.13);color:#0A1440}
+html body #app#app#app .oc-msg.own{align-self:flex-end;background:#062B72;color:#fff}
+html body #app#app#app .oc-msg.first{margin-top:8px;border-top-left-radius:0}
+html body #app#app#app .oc-msg.own.first{border-top-left-radius:10px;border-top-right-radius:0}
+html body #app#app#app .oc-msg.first::before{content:"";position:absolute;top:0;left:-7px;border-top:9px solid #fff;border-left:8px solid transparent}
+html body #app#app#app .oc-msg.own.first::before{left:auto;right:-7px;border-top-color:#062B72;border-left:0;border-right:8px solid transparent}
+html body #app#app#app .oc-msg b{display:block;font-size:12px;color:#9A6B00}
+html body #app#app#app .oc-msg p{margin:0;font-size:14.5px;line-height:1.4;white-space:pre-wrap;overflow-wrap:anywhere;color:inherit}
+html body #app#app#app .oc-msg small{display:block;text-align:right;font-size:10.5px;line-height:1.3;opacity:.7}
+html body #app#app#app .oc-msg.own small{opacity:1;color:#C9D5F0}
+html body #app#app .oc-tk{letter-spacing:-3px;padding-right:3px;font-size:12px;color:#8A97BD}
+html body #app#app .oc-tk.read{color:#3FB6F2}
+html body #app#app#app .oc-send{display:flex;gap:8px;align-items:flex-end;padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px))}
+html body #app#app#app .oc-send textarea{flex:1;min-width:0;height:46px;min-height:46px!important;max-height:120px;margin:0;padding:12px 18px;resize:none;border:0;border-radius:23px;box-shadow:0 1px 2px rgba(10,20,64,.15);background:#fff;line-height:1.35}
+html body #app#app#app .oc-send button{flex:none;display:grid;place-items:center;width:46px;height:46px;min-height:0!important;margin:0;padding:0!important;border:0!important;border-radius:50%!important;background:#E0A830!important;color:#062B72!important}
+html body #app#app#app .oc-send button:disabled{opacity:.55}
+html body #app#app button.oc-alert{display:block;width:100%;margin:0 0 14px;padding:14px;border:0;border-radius:16px;background:#E0A830;color:#062B72;font-weight:700}
+html body #app#app#app .oc-search input{border:0!important;background:transparent!important;box-shadow:none!important;border-radius:0!important}
