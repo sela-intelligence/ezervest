@@ -32,7 +32,7 @@ let ok=0,bad=0;const T=(n,c)=>{c?ok++:(bad++,console.log('FAIL',n))};
  signedIn={uid:'ann'};await bg({data:{type:'message',messageId:'bad'}});T('refused write does not crash',shown.length===3);
  /* 3. push.js client */
  const store={},docs={},dels=[];
- const cx={EZ:0,console,setTimeout,me:{role:'member'},U:{uid:'ann'},cmCanSocial:()=>true,TS:()=>'TS',esc:s=>String(s),cmRe(){},
+ const cx={EZ:0,console,setTimeout,me:{role:'member',status:'active'},U:{uid:'ann'},cmCanSocial:()=>true,TS:()=>'TS',esc:s=>String(s),cmRe(){},
   navigator:{serviceWorker:{register:async()=>({}),ready:Promise.resolve({})},userAgent:'Android'},PushManager:{},matchMedia:()=>({matches:false}),
   Notification:{permission:'default',requestPermission:async()=>{cx.Notification.permission='granted';return'granted'}},
   localStorage:{getItem:k=>store[k]||null,setItem:(k,v)=>{store[k]=v},removeItem:k=>{delete store[k]}},
