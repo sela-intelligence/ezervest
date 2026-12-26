@@ -694,3 +694,42 @@
  #app#app .header-actions .menu-toggle{width:40px;padding:0!important}
  #app#app .top-msg{width:40px;height:40px;min-height:40px}
 }
+
+/* Twin financial growth */
+#app#app#app .cx.tz .tz-h{margin:0 0 8px;font-size:17px;color:#041A4A}
+#app#app#app .cx.tz :is(.tz-play,.tz-goal button){min-height:44px;margin:10px 0 0;padding:10px 18px;border:0;border-radius:99px;background:#062B72!important;color:#fff!important;-webkit-text-fill-color:#fff!important;font-weight:600}
+#app#app#app .cx.tz .tz-rings{display:block;width:160px;margin:0 auto}
+#app#app#app .cx.tz .tz-pair{display:flex;gap:10px;justify-content:center}
+#app#app#app .cx.tz .tz-pair figure{flex:1;max-width:240px;margin:0;text-align:center;font-size:12.5px;color:#56688A}
+#app#app#app .cx.tz .tz-pair figcaption b{display:block;color:#041A4A}
+#app#app#app .cx.tz .tz-goal{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#app#app#app .cx.tz .tz-goal input{flex:1;min-width:150px;margin:0}
+#app#app#app .cx.tz .tz-goal button{margin:0}
+
+/* My Twin layout: separate compact dashboards */
+html body #app#app#app#app .cx.tz .tz-d{margin:0 0 12px;padding:16px;border:1px solid #E3E9F5;border-radius:20px;background:#fff}
+html body #app#app#app#app .cx.tz .tz-d.navy{background:#041A4A;border:0}
+html body #app#app#app#app .cx.tz .tz-row{display:flex;align-items:center;gap:12px;margin-top:10px}
+html body #app#app#app#app .cx.tz .tz-d.navy .tz-tree{flex:0 0 52%;min-width:0;margin:0;padding:0;border:0;background:none}
+html body #app#app#app#app .cx.tz .tz-d.navy .tz-tree svg{display:block;width:100%;height:auto}
+html body #app#app#app#app .cx.tz .tz-d.navy .tz-info{flex:1;min-width:0;text-align:left}
+html body #app#app#app#app .cx.tz .tz-d.navy :is(.tz-name,.tz-gpt span,summary,.tz-legend){color:#fff!important;-webkit-text-fill-color:#fff!important;text-align:left}
+html body #app#app#app#app .cx.tz .tz-d.navy :is(.tz-eye,.tz-gpt b,summary){color:#F0BC48!important;-webkit-text-fill-color:#F0BC48!important}
+html body #app#app#app#app .cx.tz .tz-d.navy .tz-name{margin:0 0 6px;font-size:24px}
+html body #app#app#app#app .cx.tz .tz-d.navy .tz-gpt{display:block}
+html body #app#app#app#app .cx.tz .tz-d.navy summary{min-height:40px;line-height:40px;font-size:13px;cursor:pointer}
+html body #app#app#app#app .cx.tz .tz-d .tz-kpis,html body #app#app#app#app .cx.tz .tz-d .tz-road{margin:0}
+html body #app#app#app#app .cx.tz .tz-d .tz-play{width:100%;margin:0 0 10px}
+html body #app#app#app#app .cx.tz .tz-tabs{display:flex;gap:4px;margin:14px 0;padding:4px;border-radius:99px;background:#E8EEF9}
+html body #app#app#app#app .cx.tz .tz-tabs button{flex:1;min-height:42px;margin:0;padding:8px;border:0;border-radius:99px;background:none!important;box-shadow:none;color:#062B72!important;-webkit-text-fill-color:#062B72!important;font-weight:700}
+html body #app#app#app#app .cx.tz .tz-tabs button[aria-pressed="true"]{background:#062B72!important;color:#fff!important;-webkit-text-fill-color:#fff!important}
+html body #app#app#app#app .cx.tz .tz-months{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;margin-bottom:8px}
+html body #app#app#app#app .cx.tz .tz-months i{height:22px;border-radius:5px;background:#DCE4F4}
+html body #app#app#app#app .cx.tz .tz-months i.ok{background:#E0A830}
+html body #app#app#app#app .cx.tz .tz-months i.miss{background:#fff;border:2px solid #D9534F}
+html body #app#app#app#app .cx.tz .tz-meter{height:10px;margin:10px 0 6px;border-radius:99px;background:#DCE4F4;overflow:hidden}
+html body #app#app#app#app .cx.tz .tz-meter i{display:block;height:100%;background:#E0A830}
+html body #app#app#app#app .cx.tz .tz-d.navy .tz-gpt>span{display:block}
+html body #app#app#app#app .cx.tz .tz-d.navy .tz-tree{max-width:250px;margin:8px auto 0}
+html body #app#app#app#app .cx.tz .tz-d .tz-info{text-align:left}
+html body #app#app#app#app .cx.tz .tz-d .tz-info .tz-name{margin:2px 0 8px;font-size:24px;text-align:left}

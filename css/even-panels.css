@@ -34,3 +34,101 @@ html body #app#app#app#app#app#app .portal-content .overview-head:after,
 html body #app#app#app#app#app#app .portal-content .overview-head:before,
 html body #app#app#app#app#app#app .portal-content .workspace-page-intro:after,
 html body #app#app#app#app#app#app .portal-content .workspace-page-intro:before{content:none!important;display:none!important}
+
+/* No card is coloured on one side only. Keep this file's block last. */
+html body :is(#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x,#app#app#app .portal-content.office.office.office.office .ac2-task){border-width:1px!important;border-style:solid!important;border-color:#E3E9F5!important;box-shadow:none!important}
+html body :is(#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x,#app .portal-content .vc.cx.cx.cx.cx.cx.cx.cx.cx.cx.cx.cx.cx .cx-tile.t-feat){border-width:1px!important;border-style:solid!important;border-color:#E3E9F5!important;box-shadow:none!important}
+html body :is(#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x,#app .bz-stage.on){border-width:1px!important;border-style:solid!important;border-color:#E3E9F5!important;box-shadow:none!important}
+html body :is(#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x,#app .cx .tz-next){border-width:1px!important;border-style:solid!important;border-color:#E3E9F5!important;box-shadow:none!important}
+html body :is(#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x,#app .cx .lt-topic){border-width:1px!important;border-style:solid!important;border-color:#E3E9F5!important;box-shadow:none!important}
+html body :is(#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x,#app .cx .lt-ftopic){border-width:1px!important;border-style:solid!important;border-color:#E3E9F5!important;box-shadow:none!important}
+html body :is(#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x,.nb-src){border-width:1px!important;border-style:solid!important;border-color:#E3E9F5!important;box-shadow:none!important}
+html body :is(#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x,#app#app .portal-content.office.office.office button.ot-entry){border-width:1px!important;border-style:solid!important;border-color:#E3E9F5!important;box-shadow:none!important}
+html body :is(#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x,#app .portal-content .ot-entry){border-width:1px!important;border-style:solid!important;border-color:#E3E9F5!important;box-shadow:none!important}
+html body :is(#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x,.governance-note){border-width:1px!important;border-style:solid!important;border-color:#E3E9F5!important;box-shadow:none!important}
+html body :is(#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x,.financial-snapshot){border-width:1px!important;border-style:solid!important;border-color:#E3E9F5!important;box-shadow:none!important}
+html body :is(#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x,.official-dashboard .st){border-width:1px!important;border-style:solid!important;border-color:#E3E9F5!important;box-shadow:none!important}
+html body :is(#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x,.official-dashboard .admin-hero){border-width:1px!important;border-style:solid!important;border-color:#E3E9F5!important;box-shadow:none!important}
+html body :is(#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x,.official-dashboard .cfo-hero){border-width:1px!important;border-style:solid!important;border-color:#E3E9F5!important;box-shadow:none!important}
+html body :is(#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x,.leader-membership-finances>div){border-width:1px!important;border-style:solid!important;border-color:#E3E9F5!important;box-shadow:none!important}
+html body :is(#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x,.leader-workspace-entry){border-width:1px!important;border-style:solid!important;border-color:#E3E9F5!important;box-shadow:none!important}
+html body :is(#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x,.workspace-nav-item.active){border-width:1px!important;border-style:solid!important;border-color:#E3E9F5!important;box-shadow:none!important}
+html body :is(#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x,.overview-metric){border-width:1px!important;border-style:solid!important;border-color:#E3E9F5!important;box-shadow:none!important}
+html body :is(#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x,.overview-metrics .st){border-width:1px!important;border-style:solid!important;border-color:#E3E9F5!important;box-shadow:none!important}
+html body :is(#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x,.official-dashboard .cfo-metric){border-width:1px!important;border-style:solid!important;border-color:#E3E9F5!important;box-shadow:none!important}
+html body :is(#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x,.workspace-kpi){border-width:1px!important;border-style:solid!important;border-color:#E3E9F5!important;box-shadow:none!important}
+html body :is(#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x,#app .portal-content .leader-membership-finances>div){border-width:1px!important;border-style:solid!important;border-color:#E3E9F5!important;box-shadow:none!important}
+html body :is(#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x,.pd-verse){border-width:1px!important;border-style:solid!important;border-color:#E3E9F5!important;box-shadow:none!important}
+html body :is(#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x,#app .vc .vc-reply){border-width:1px!important;border-style:solid!important;border-color:#E3E9F5!important;box-shadow:none!important}
+html body :is(#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x,#app .vc .vc-sv:not(.is-done):not(.is-closed)){border-width:1px!important;border-style:solid!important;border-color:#E3E9F5!important;box-shadow:none!important}
+html body :is(#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x,#app .vc .vc-sv.is-done){border-width:1px!important;border-style:solid!important;border-color:#E3E9F5!important;box-shadow:none!important}
+html body :is(#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x,#app .vc .vc-sv.is-closed){border-width:1px!important;border-style:solid!important;border-color:#E3E9F5!important;box-shadow:none!important}
+html body :is(#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x,#app .cm .cm-tile){border-width:1px!important;border-style:solid!important;border-color:#E3E9F5!important;box-shadow:none!important}
+html body :is(#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x,#app .cm .cm-bk.is-mine){border-width:1px!important;border-style:solid!important;border-color:#E3E9F5!important;box-shadow:none!important}
+html body :is(#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x,#app .pdh .pdh-card){border-width:1px!important;border-style:solid!important;border-color:#E3E9F5!important;box-shadow:none!important}
+html body :is(#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x,#app .pd .pd-gl){border-width:1px!important;border-style:solid!important;border-color:#E3E9F5!important;box-shadow:none!important}
+html body :is(#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x,#app .pd .pd-fc:not(.is-on)[style]){border-width:1px!important;border-style:solid!important;border-color:#E3E9F5!important;box-shadow:none!important}
+html body :is(#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x,#app .pd .pd-sk){border-width:1px!important;border-style:solid!important;border-color:#E3E9F5!important;box-shadow:none!important}
+html body :is(#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x,#app .ml .ml-note){border-width:1px!important;border-style:solid!important;border-color:#E3E9F5!important;box-shadow:none!important}
+html body :is(#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x,#app .cx .cx-hero)::after{display:none!important}
+html body :is(#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x,#app .cx .cm-head)::after{display:none!important}
+html body :is(#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x,#app .cx .tz-hero)::after{display:none!important}
+html body :is(#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x,#app .wa-top)::after{display:none!important}
+html body :is(#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x,.nb-sheet)::before{display:none!important}
+html body :is(#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x,#app#app .portal-content.office.office.office :is(.admin-hero,.workspace-page-intro,.cfo-hero,.hb-hero,.institution-hero,.ac-hero,.cx-hero))::after{display:none!important}
+html body :is(#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x,html body #app#app#app .mh-step)::before{display:none!important}
+html body :is(#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x,html body #app#app#app#app#app .mv-home>.np-hub)::before{display:none!important}
+html body :is(#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x,#app#app .portal-content.office.office :is(.admin-hero,.workspace-page-intro,.cfo-hero,.hb-hero,.institution-hero,.ac-hero,.cx-hero))::after{display:none!important}
+html body :is(#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x,#app .pd .pd-cv-h)::after{display:none!important}
+html body :is(#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x,[style*="border-left:"]){border-width:1px!important;border-color:#E3E9F5!important}
+/* No square grid patterns behind cards. */
+html body :is(#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x,.hb-hero){background-image:linear-gradient(160deg,#041A4A,#062B72)!important;background-size:auto!important}
+html body :is(#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x,.cc-bubbles){background-image:none!important}
+
+/* NowPay network screen */
+html body #app#app#app#app#app#app#app#app#app .np-page .np-intro.np-intro-net{margin:0 0 12px!important;padding:18px!important;border:1px solid #E3E9F5!important;border-radius:22px!important;background:#fff!important;box-shadow:none!important;text-align:left!important}
+html body #app#app#app#app#app#app#app#app#app .np-page .np-intro.np-intro-net::before,html body #app#app#app#app#app#app#app#app#app .np-page .np-intro.np-intro-net::after{display:none!important}
+html body #app#app#app#app#app#app#app#app#app .np-page .np-intro.np-intro-net .np-top{display:flex;justify-content:space-between;align-items:center}
+html body #app#app#app#app#app#app#app#app#app .np-page .np-intro.np-intro-net .np-eyebrow{margin:0!important;color:#8A6410!important;-webkit-text-fill-color:#8A6410!important}
+html body #app#app#app#app#app#app#app#app#app .np-page .np-intro.np-intro-net .np-step{margin:0!important}
+html body #app#app#app#app#app#app#app#app#app .np-page .np-intro.np-intro-net h1{margin:10px 0!important;font-size:23px!important;color:#041A4A!important;-webkit-text-fill-color:#041A4A!important}
+html body #app#app#app#app#app#app#app#app#app .np-page .np-intro.np-intro-net p{margin:10px 0 0!important;font-size:14px!important;color:#44557F!important;-webkit-text-fill-color:#44557F!important}
+html body #app#app#app#app#app#app#app#app#app .np-page .np-intro.np-intro-net .np-progress{margin:0!important;max-width:none!important}
+html body #app#app#app#app#app#app#app#app#app .np-page .np-intro.np-intro-net .np-progress i:not(.on){background:#DCE4F4!important}
+html body #app#app#app#app#app#app#app#app#app .np-page .np-net-grid{display:flex!important;flex-direction:column!important;gap:10px!important;margin:0!important}
+html body #app#app#app#app#app#app#app#app#app .np-page .np-net-grid .np-net{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:14px!important;width:100%!important;min-height:84px!important;margin:0!important;padding:14px 16px!important;border:1px solid #E3E9F5!important;border-radius:20px!important;background:#fff!important;box-shadow:0 6px 18px rgba(4,26,74,.06)!important}
+html body #app#app#app#app#app#app#app#app#app .np-page .np-net-grid .np-net::before{display:none!important}
+html body #app#app#app#app#app#app#app#app#app .np-page .np-net-grid .np-net .np-net-logo{flex:0 0 72px!important;width:72px!important;height:52px!important;margin:0!important;display:grid;place-items:center}
+html body #app#app#app#app#app#app#app#app#app .np-page .np-net-grid .np-net .np-net-logo svg{width:100%!important;height:100%!important}
+html body #app#app#app#app#app#app#app#app#app .np-page .np-net-grid .np-net .np-net-name{flex:1;text-align:left;font-size:16px;font-weight:700;color:#041A4A;-webkit-text-fill-color:#041A4A}
+html body #app#app#app#app#app#app#app#app#app .np-page .np-net-grid .np-net>i{font-style:normal;font-size:24px;color:#062B72}
+html body #app#app#app#app#app#app#app#app#app .np-open-banner{display:flex!important;flex-direction:row!important;align-items:center!important;gap:12px!important;margin:0 0 12px!important;padding:14px 16px!important;border-radius:18px!important;text-align:left!important}
+html body #app#app#app#app#app#app#app#app#app .np-open-banner>div{flex:1;min-width:0}
+html body #app#app#app#app#app#app#app#app#app .np-open-banner b{font-size:14px!important;line-height:1.35}
+html body #app#app#app#app#app#app#app#app#app .np-open-banner p{display:none}
+html body #app#app#app#app#app#app#app#app#app .np-open-banner button{flex:none!important;width:auto!important;margin:0!important;min-height:44px!important;padding:8px 16px!important}
+html body #app#app#app#app#app#app#app#app#app .np-page .np-net-grid .np-net{aspect-ratio:auto!important;height:84px!important;flex:0 0 auto!important}
+
+/* Network icons stand on their own, with no card behind them */
+html body #app#app#app#app#app#app#app#app#app .np-page .np-net-grid{flex-direction:row!important;justify-content:center!important;align-items:center!important;gap:40px!important;padding:18px 0!important}
+html body #app#app#app#app#app#app#app#app#app .np-page .np-net-grid .np-net,html body #app#app#app#app#app#app#app#app#app .np-page .np-net-grid .np-net:hover{flex:0 0 auto!important;width:auto!important;height:auto!important;min-height:0!important;padding:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;transition:transform .18s ease}
+html body #app#app#app#app#app#app#app#app#app .np-page .np-net-grid .np-net .np-net-logo{flex:none!important;width:auto!important;height:auto!important;display:block}
+html body #app#app#app#app#app#app#app#app#app .np-page .np-net-grid .np-net .np-net-logo svg{display:block;width:124px!important;height:80px!important;filter:drop-shadow(0 10px 14px rgba(4,26,74,.24));transition:filter .18s ease}
+html body #app#app#app#app#app#app#app#app#app .np-page .np-net-grid .np-net:hover{transform:translateY(-3px)}
+html body #app#app#app#app#app#app#app#app#app .np-page .np-net-grid .np-net:active{transform:scale(.94)}
+html body #app#app#app#app#app#app#app#app#app .np-page .np-net-grid .np-net:focus-visible{outline:3px solid #062B72!important;outline-offset:8px;border-radius:18px!important}
+@media(prefers-reduced-motion:reduce){html body #app#app#app#app#app#app#app#app#app .np-page .np-net-grid .np-net{transition:none}}
+html body #app#app#app#app#app#app#app#app#app .npj-head{border-bottom:0!important}
+html body #app#app#app#app#app#app#app#app#app .np-page .np-net-grid{overflow:visible!important}
+html body #app#app#app#app#app#app#app#app#app .np-page .np-net-grid :is(.np-net,.np-net-logo){overflow:visible!important}
+html body #app#app#app#app#app#app#app#app#app .np-page .np-net-grid .np-net-logo svg{filter:drop-shadow(0 5px 7px rgba(4,26,74,.22))!important}
+
+/* Smaller network icons with names */
+html body #app#app#app#app#app#app#app#app#app#app .np-page .np-from{margin:14px 0 0;font-size:18px;color:#041A4A}
+html body #app#app#app#app#app#app#app#app#app#app .np-page .np-net-grid{padding:12px 0 16px!important;gap:24px!important;justify-content:space-around!important;align-items:flex-start!important}
+html body #app#app#app#app#app#app#app#app#app#app .np-page .np-net-grid .np-net{display:flex!important;flex-direction:column!important;align-items:center!important;gap:9px!important}
+html body #app#app#app#app#app#app#app#app#app#app .np-page .np-net-grid .np-net-logo{width:84px!important;height:84px!important;display:grid!important;place-items:center}
+html body #app#app#app#app#app#app#app#app#app#app .np-page .np-net-grid .np-net-logo svg{width:84px!important;height:58px!important}
+html body #app#app#app#app#app#app#app#app#app#app .np-page .np-net-grid .np-net-logo img{width:84px;height:84px;object-fit:cover;border-radius:20px;box-shadow:0 7px 14px rgba(4,26,74,.18)}
+html body #app#app#app#app#app#app#app#app#app#app .np-page .np-net-grid .np-net-logo img[hidden]{display:none}
+html body #app#app#app#app#app#app#app#app#app#app .np-page .np-net-name{font-size:14px;font-weight:700;color:#041A4A;-webkit-text-fill-color:#041A4A}
