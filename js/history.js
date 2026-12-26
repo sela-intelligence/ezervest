@@ -79,7 +79,7 @@
   }
 
   /* ---- drawer + pop-up readers own a history entry ----------------------------------------------- */
-  const OVERLAYS=[['govModal',function(){if(typeof govClose==='function')govClose()}],['vtModal',function(){if(typeof vtClose==='function')vtClose()}]];
+  const OVERLAYS=[['govModal',function(){if(typeof govClose==='function')govClose()}],['vtModal',function(){if(typeof vtClose==='function')vtClose()}],['bookModal',function(){if(typeof bookClose==='function')bookClose()}]];
   const seen={};
   function keepView(extra){const s=cur(),o={ezervest:true,tab:s.tab,sv:s.sv,pd:s.pd,returnTab:s.returnTab};return Object.assign(o,extra)}
   if(typeof toggleWorkspaceDrawer==='function'){
