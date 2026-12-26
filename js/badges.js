@@ -3,7 +3,7 @@
    The badge therefore moves with the share. The count is worked out from the records, so it cannot drift.
    Phone reminders are sent by tools/reminders/send.js. */
 const BG_PRICE=30000;
-let bgReady=false,bgKey='',bgUn=[],bgBal,bgOpened,bgBoard=null,bgSyncing=false;
+let bgReady=false,bgKey='',bgUn=[],bgBal,bgOpened,bgBoard=null,bgSyncing=false,bgPick=0,bgNotes={},bgDraft={},bgExtra={},bgMsg='';
 
 const bgCount=(entries,uid)=>Math.max(0,entries.filter(e=>e.uid===uid&&e.status==='approved'&&e.type==='share').reduce((a,e)=>a+(Number(e.shares)||0),0)
  +transfers.filter(t=>t.status==='completed').reduce((a,t)=>a+(t.buyerUid===uid?Number(t.shares)||0:0)-(t.sellerUid===uid?Number(t.shares)||0:0),0));
@@ -22,10 +22,12 @@ function bgToGo(){
 
 function bgWatch(){
  if(!U||!me)return;const key=U.uid+':'+me.role;if(key===bgKey)return;
- bgUn.forEach(u=>{try{u()}catch(e){}});bgUn=[];bgKey=key;bgBal=undefined;bgOpened=undefined;bgBoard=null;bgReady=false;
+ bgUn.forEach(u=>{try{u()}catch(e){}});bgUn=[];bgKey=key;bgBal=undefined;bgOpened=undefined;bgBoard=null;bgReady=false;bgPick=0;bgNotes={};bgDraft={};bgExtra={};bgMsg='';
  const listen=(ref,set)=>bgUn.push(ref.onSnapshot(s=>{set(s);if(U&&me)render()},e=>console.warn('badges',e&&e.code||e)));
  listen(db.collection('shareConversionBalances').doc(U.uid),s=>bgBal=s.exists?s.data():null);
  listen(db.collection('experienceOpened').doc(U.uid),s=>bgOpened=s.exists?Number(s.data().opened)||0:0);
+ listen(db.collection('experienceNotes').doc(U.uid),s=>bgNotes=s.exists&&s.data().notes||{});
+ listen(db.collection('experiences'),s=>bgExtra=Object.fromEntries(s.docs.map(d=>[d.id,d.data()])));
  if(OFF())listen(db.collection('badgeBoard'),s=>bgBoard=Object.fromEntries(s.docs.map(d=>[d.id,d.data()])));
 }
 
@@ -46,12 +48,15 @@ function bgFollow(){
  const n=bgMine();if(bgOpened===undefined||n>=bgOpened)return;
  bgOpened=n;db.collection('experienceOpened').doc(U.uid).set({opened:n,updatedAt:TS()}).catch(e=>console.warn('experience',e&&e.code||e));
 }
-async function bgOpen(){
- const n=bgMine();
- try{bgOpened=n;goTab('experience');await db.collection('experienceOpened').doc(U.uid).set({opened:n,updatedAt:TS()})}catch(e){console.warn('experience',e&&e.code||e)}
+function bgOpen(){bgPick=0;goTab('experience')}
+/* Seeing the experience page counts as opening the newest experience. */
+function bgSeen(){
+ const n=bgMine();if(bgOpened===undefined||n<=bgOpened)return;
+ bgOpened=n;db.collection('experienceOpened').doc(U.uid).set({opened:n,updatedAt:TS()}).catch(e=>console.warn('experience',e&&e.code||e));
 }
 function bgTopUp(){
  nowPayKind='saving';nowPayAmount=String(bgToGo().left);
+ nowPayStage='network';nowPayNetwork='';nowPayJourney=null;
  goTab('nowpay');
 }
 
@@ -62,12 +67,54 @@ function bgNewBadge(){
  return `<section class="bg-new" role="status"><span class="bg-medal">${bgMedal(n)}</span><div><b>New badge earned!</b><p>You now have ${n} badge${n===1?'':'s'}.</p></div><button type="button" onclick="bgOpen()">Open a new Membership experience</button></section>`;
 }
 
+/* When each badge now held was earned, oldest first. A share that leaves takes the newest badge with it. */
+function bgEarned(){
+ const at=x=>x.createdAt&&x.createdAt.toDate?x.createdAt.toDate():null,ev=[];
+ mine.filter(e=>e.uid===U.uid&&e.status==='approved'&&e.type==='share').forEach(e=>ev.push({d:at(e),day:e.date,n:Number(e.shares)||0}));
+ transfers.filter(t=>t.status==='completed').forEach(t=>{const n=Number(t.shares)||0;if(t.buyerUid===U.uid)ev.push({d:at(t),n});if(t.sellerUid===U.uid)ev.push({d:at(t),n:-n})});
+ const key=x=>x.d?x.d.getTime():Date.parse(x.day)||0,held=[];
+ ev.sort((a,b)=>key(a)-key(b)).forEach(x=>{if(x.n<0)held.splice(Math.max(0,held.length+x.n));else for(let i=0;i<x.n&&held.length<1000;i++)held.push(x)});
+ return held;
+}
+function bgWhen(x){
+ if(!x)return 'Date not recorded';
+ const o={timeZone:'Africa/Kampala',day:'numeric',month:'short',year:'numeric'};
+ if(x.d)return x.d.toLocaleString('en-GB',Object.assign({hour:'2-digit',minute:'2-digit'},o));
+ return x.day?new Date(x.day+'T12:00:00+03:00').toLocaleDateString('en-GB',o):'Date not recorded';
+}
+const bgExp=i=>bgExtra[i]||EXPERIENCES[i-1]||null;
+function bgStory(i){
+ const x=bgExp(i);
+ if(!x)return `<section class="bg-card"><p class="bg-k">EXPERIENCE ${i}</p><h3>Your new experience is being prepared</h3><p>It will appear here as soon as it is ready.</p></section>`;
+ const note=bgDraft[i]!==undefined?bgDraft[i]:bgNotes[i]||'';
+ return `<section class="bg-card bg-exp"><p class="bg-k">EXPERIENCE ${i}</p><h3>${esc(x.title)}</h3><p>${esc(x.story)}</p>
+ <div class="bg-lesson"><b>The lesson</b><p>${esc(x.lesson)}</p></div><b>Try this week</b><p>${esc(x.action)}</p>
+ <textarea rows="2" maxlength="300" aria-label="What I did" placeholder="What did you do? Only you can see this." oninput="bgDraft[${i}]=this.value">${esc(note)}</textarea>
+ <button type="button" class="bg-save" onclick="bgKeep(${i})">Save my note</button><p class="bg-sub" role="status">${esc(bgMsg)}</p></section>`;
+}
+async function bgKeep(i){
+ const text=String(bgDraft[i]!==undefined?bgDraft[i]:bgNotes[i]||'').trim().slice(0,300);
+ try{await db.collection('experienceNotes').doc(U.uid).set({notes:{[i]:text},updatedAt:TS()},{merge:true});bgMsg='Saved.'}catch(e){bgMsg='Could not save. Check your connection.'}
+ render();
+}
+function bgShow(i){bgPick=i;bgMsg='';render();jumpTop()}
+async function bgPublish(){
+ const v=k=>document.getElementById('bgx-'+k).value.trim(),n=parseInt(v('n'),10),d={title:v('title'),story:v('story'),lesson:v('lesson'),action:v('action')},say=t=>document.getElementById('bgx-msg').textContent=t;
+ if(!(n>0&&n<=1000)||Object.values(d).some(x=>!x)){say('Fill in every box.');return}
+ try{await db.collection('experiences').doc(String(n)).set(d);say('Experience '+n+' saved.')}catch(e){say('Could not save: '+(e&&e.code||e))}
+}
+function bgAdminForm(){
+ return `<section class="bg-card"><h3>Add an experience (Administrator)</h3>${[['n','Badge number'],['title','Title'],['story','Story'],['lesson','Lesson'],['action','Action for the week']].map(([k,l])=>k==='story'?`<textarea id="bgx-${k}" rows="5" maxlength="1500" aria-label="${l}" placeholder="${l}"></textarea>`:`<input id="bgx-${k}" maxlength="300" aria-label="${l}" placeholder="${l}">`).join('')}<button type="button" class="bg-save" onclick="bgPublish()">Save experience</button><p id="bgx-msg" role="status"></p></section>`;
+}
 function experiencePage(){
  if(!bgReady)return '<div class="bg-page"><p>Loading your badges…</p></div>';
- const n=bgMine(),fresh=bgOpened!==undefined&&n>bgOpened;
- return `<div class="bg-page"><div class="bg-hero"><span class="bg-medal big">${bgMedal(n)}</span><h2>${n} badge${n===1?'':'s'}</h2><p>${n?'You are in Membership experience '+(fresh?bgOpened||0:n)+'.':'Buy your first share to earn your first badge.'}</p></div>
- ${bgNewBadge()}
- ${n?`<section class="bg-card"><h3>Your Membership experiences</h3><div class="bg-grid">${Array.from({length:Math.min(n,120)},(_,i)=>`<div class="${bgOpened!==undefined&&i<bgOpened?'':'shut'}"><span class="bg-medal">${bgMedal(i+1)}</span><small>${bgOpened!==undefined&&i<bgOpened?'Opened':'Ready to open'}</small></div>`).join('')}</div></section>`:''}
+ const n=bgMine(),g=bgToGo(),held=bgEarned(),show=bgPick&&bgPick<=n?bgPick:n;
+ return `<div class="bg-page"><div class="bg-hero"><span class="bg-medal big">${bgMedal(n)}</span><h2>${n} badge${n===1?'':'s'}</h2><p>${n?'Your journey so far':'Buy your first share to earn your first badge and open your first experience.'}</p></div>
+ ${n?bgStory(show):''}
+ <section class="bg-card bg-next"><button type="button" class="bg-go" onclick="bgTopUp()">${n?'Proceed to the next Membership experience':'Start my first Membership experience'}</button><p class="bg-sub">Save ${NF(g.left)} to unlock it${g.waiting?' · '+NF(g.waiting)+' awaiting CFO approval':''}</p></section>
+ <section class="bg-card"><h3>My badges</h3><div class="bg-row"><span class="bg-medal shut">${bgMedal(n+1)}</span><b>Locked</b><span>${NF(g.left)} to go</span></div>
+ ${Array.from({length:Math.min(n,200)},(_,k)=>n-k).map(i=>`<button type="button" class="bg-row bg-pick" onclick="bgShow(${i})"><span class="bg-medal">${bgMedal(i)}</span><b>${esc((bgExp(i)||{}).title||'Experience '+i)}</b><span>${esc(bgWhen(held[i-1]))}</span></button>`).join('')}</section>
+ ${bookAdmin()?bgAdminForm():''}
  ${OFF()?'<button type="button" class="p" onclick="goTab(\'badgeBoard\')">See members with the most badges</button>':''}</div>`;
 }
 
@@ -83,6 +130,7 @@ function bgDecorate(){
  bgWatch();
  if(!bgReady||!bgMember())return;
  bgFollow();
+ if(tab==='experience')bgSeen();
  const bar=document.querySelector('.header-actions'),n=bgMine();
  if(bar&&!bar.querySelector('.bg-chip'))bar.insertAdjacentHTML('afterbegin',`<button type="button" class="bg-chip${bgOpened!==undefined&&n>bgOpened?' fresh':''}" onclick="goTab('experience')" aria-label="${n} badge${n===1?'':'s'}" title="My badges"><span>${bgMedal(n)}</span></button>`);
  if(['home','twin','inb'].includes(tab)){
