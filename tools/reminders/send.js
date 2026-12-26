@@ -1,5 +1,5 @@
 /* Share reminders. Run by .github/workflows/share-reminders.yml (free: no Cloud Functions, no Blaze plan).
-   For every active member it (1) puts one up-to-date reminder in their Notifications and (2) pushes it to each phone
+   For every active member it pushes a reminder to each phone
    where they turned reminders on. Set DRY_RUN=1 to see the figures without writing or sending anything. */
 const PRICE = 30000, AUTO = 'AUTO-SAVINGS-SHARE:';
 const num = v => Number(v) || 0;
@@ -32,8 +32,8 @@ async function run(db, messaging, stamp, dry) {
     const body = 'Top up ' + ugx(left) + ' to buy another share and go to your next Membership experience.';
     out.members++;
     if (dry) continue;
-    /* One document per member, replaced each time, so the list never fills with old amounts. */
-    await db.collection('notices').doc('reminder_' + m.id).set({ uid: m.id, title, body, read: false, createdAt: stamp() });
+    /* Phone notification bar only: also clears the in-app reminder left by earlier versions. */
+    await db.collection('notices').doc('reminder_' + m.id).delete();
     const list = phones.get(m.id) || [];
     if (!list.length) continue;
     const res = await messaging.sendEachForMulticast({ tokens: list, data: { type: 'reminder', title, body }, webpush: { headers: { Urgency: 'high', TTL: '86400' } } });
