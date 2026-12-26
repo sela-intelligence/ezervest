@@ -4,7 +4,7 @@
    no change to firestore.rules or saved data. Uses the Voice (.vc) styles plus SECTION 36. */
 let roster=[],cmRegd='',reacts=[],circles=[],circMem=[],circPosts=[],msgs=[];
 let cmTab='home',cmFilter='all',cmFlash='',cmBusy=false,cmUid='',cmNoSave=false,cmD={bt:'',ba:'',rt:'',rb:'',x:{}},cmOpen='',cmReply='',cmCircle='',cmCNew=false,cmThread='',cmNew=false,cmCmp='',cmPq='',cmJi=-1,cmJc='';
-const cmCanVote=()=>!['auditor','admin'].includes(me.role),cmCanPost=()=>me.role!=='auditor',cmCanSocial=()=>!['auditor','admin'].includes(me.role);
+const cmCanVote=()=>!['auditor','admin'].includes(me.role),cmCanPost=()=>me.role!=='auditor',cmCanSocial=()=>!['auditor','admin'].includes(me.role),cmCanMsg=()=>me.role!=='admin';
 const CM_IC={
  survey:'<svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 11h6M9 15h4"/></svg>',
  vote:'<svg viewBox="0 0 24 24"><path d="M4 14h16v6H4zM7 14l2-10 6 2-2 8M9 20v-3"/></svg>',
@@ -105,7 +105,7 @@ function cmData(){
  return{al:cmAlerts(),mo,cur,win,my,rank,refl,sv,vt:pl+mt,ev,A,st:streak(A),bd:badges(A),myR:refl.filter(p=>p.uid===U.uid),canV,unread:cmConvs().filter(c=>c.un).length};
 }
 function cmRegister(){
- if(cmRegd===U.uid||!cmCanSocial())return;cmRegd=U.uid;
+ if(cmRegd===U.uid||!cmCanMsg())return;cmRegd=U.uid;
  if(roster.some(r=>r.id===U.uid&&r.name===me.name))return;
  db.collection('roster').doc(U.uid).set({name:me.name,updatedAt:TS()}).then(()=>{if(!roster.some(r=>r.id===U.uid))roster=[...roster,{id:U.uid,name:me.name}]}).catch(()=>{cmRegd=''});
 }
@@ -135,7 +135,7 @@ function cmToday(D,need){
   rows.push(cmRow('survey',1,'Surveys',D.sv?'Takes about a minute each':'Nothing waiting',D.sv,"goTab('voice')"));
   rows.push(cmRow('vote',2,'Votes and polls',D.vt?'Motions and polls need your vote':'Nothing open',D.vt,"goTab('vote')"));
  }
- if(cmCanSocial())rows.push(cmRow('msg',5,'Messages',D.unread?'New messages from members':'Talk privately with a member',D.unread,"cmSet('msg')"));
+ if(cmCanMsg())rows.push(cmRow('msg',5,'Messages',D.unread?'New messages from members':'Talk privately with a member',D.unread,"cmSet('msg')"));
  rows.push(cmRow('book',3,'Next month’s book',D.my?'You have voted':D.canV&&D.rank.length?'Cast your vote':D.rank.length?'Votes so far':'Be first to suggest',0,"cmSet('book')"));
  const when=D.ev?D.ev.start.toDate():null,
  ev=`<div class="cx-card cx-when"><div class="cx-date" aria-hidden="true"><i>${when?when.toLocaleDateString('en-GB',{month:'short'}).toUpperCase():'NEXT'}</i><b>${when?when.getDate():'–'}</b></div><div><h3>${D.ev?esc(D.ev.title||'Next event'):'Nothing scheduled'}</h3><p>Events and meetings</p></div><button type="button" class="vc-btn ghost sm cx-cal" onclick="goTab('cal')">Calendar</button></div>`;
@@ -460,7 +460,7 @@ function cmMarkRefl(){let m=0;reacts.forEach(r=>{m=Math.max(m,cmMs(r))});posts.f
 const cmCircUn=id=>circPosts.filter(p=>p.circle===id&&p.uid!==U.uid&&cmMs(p)>cmSg('c_'+id)).length;
 function cmAlerts(){
  const z={msg:0,refl:0,circ:0,likes:0,comments:0,total:0};
- if(!U||!me||!cmCanSocial())return z;
+ if(!U||!me||!cmCanMsg())return z;
  const ra=cmRefAct(cmSg('refl'));
  z.msg=cmConvs().reduce((a,c)=>a+c.un,0);z.likes=ra.likes.length;z.comments=ra.comments.length;z.refl=z.likes+z.comments;
  z.circ=circles.filter(c=>cmIn(c.id)).reduce((a,c)=>a+cmCircUn(c.id),0);z.total=z.msg+z.refl+z.circ;return z;
@@ -468,7 +468,7 @@ function cmAlerts(){
 /* paint a blue number at the top right of the Services button and of every Community entry (Services page, menu, drawer) */
 /* messages icon in the top bar (every page): opens Chats, shows the unread count */
 function topMsgBtn(){
- try{if(typeof U==='undefined'||!U||!me||!cmCanSocial())return '';const n=cmAlerts().msg;
+ try{if(typeof U==='undefined'||!U||!me||!cmCanMsg())return '';const n=cmAlerts().msg;
   return `<button type="button" class="top-msg" onclick="cmGoMsg()" aria-label="Messages${n?', '+n+' unread':''}" title="Messages"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12z"/></svg>${n?`<em class="ez-nb">${n>99?'99+':n}</em>`:''}</button>`}catch(_){return ''}
 }
 function cmGoMsg(){if(typeof tab!=='undefined'&&tab!=='com')goTab('com');cmSet('msg')}
@@ -507,7 +507,7 @@ function navBadges(){
  }catch(e){console.warn('Navigation counts',e)}
 }
 async function cmAlertPoll(){
- if(!U||!me||document.hidden||!cmCanSocial())return;
+ if(!U||!me||document.hidden||!cmCanMsg())return;
  try{await cmReload()}catch(e){return}
  if(typeof tab!=='undefined'&&tab==='com'&&cmTab==='refl')cmMarkRefl();
  cmBadgeSync();
@@ -621,7 +621,7 @@ function cmBody(m){
  return h+(m.body?`<p>${esc(m.body)}</p>`:'');
 }
 function cmMsg(D){
- if(!cmCanSocial())return `<div class="cm-head r"><span>MESSAGES</span><b>Members only</b><small>Private messages are between members.</small></div>`;
+ if(!cmCanMsg())return `<div class="cm-head r"><span>MESSAGES</span><b>Members only</b><small>Private messages are between members.</small></div>`;
  if(cmThread){
   const nm=(cmConvs().find(c=>c.id===cmThread)||cmPeople().find(p=>p.id===cmThread)||{}).name||'Member',dr=cmDr[cmThread]||'';
   return `<div class="cc-th"><button type="button" class="wa-bk" onclick="cmBack()" aria-label="Back to chats">‹</button>${cmAvW(nm)}<span><b>${esc(nm)}</b><small>Private · only you two can read this</small></span></div><div class="cc-wrap"><div class="cc-bubbles" id="cmthread" role="log" aria-live="polite">${cmBubbles()}</div><button type="button" class="cc-jump" id="cmjump" hidden onclick="cmScroll('smooth')" aria-label="Jump to the latest message">↓</button></div><div class="cc-comp"><div id="cmatt" class="cc-att"${cmAtt?'':' hidden'}>${cmAttHtml()}</div><div id="cmup" class="cc-upw"></div><div class="cc-field" id="cmfield"><button type="button" class="cc-ic" onclick="$('cmfile').click()" aria-label="Attach a file or photo" title="Attach a file or photo">${CM_ICO.clip}</button><input type="file" id="cmfile" hidden accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv" onchange="cmPick(this)"><textarea id="cmdm" rows="1" maxlength="500" placeholder="Write a message" aria-label="Write a message" oninput="cmDraft(this)" onkeydown="cmKey(event)">${esc(dr)}</textarea><button type="button" id="cmsendb" class="cc-send" onclick="cmSend()" aria-label="Send message"${(dr.trim()||cmAtt)?'':' hidden'}><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button><button type="button" id="cmmicb" class="cc-send cc-mic" onclick="cmRecStart()" aria-label="Record a voice message" title="Record a voice message"${(dr.trim()||cmAtt)?' hidden':''}>${CM_ICO.mic}</button></div><div class="cc-rec" id="cmrec" hidden><button type="button" class="cc-ic cc-rcx" onclick="cmRecStop(false)" aria-label="Cancel recording" title="Cancel">${CM_ICO.trash}</button><span class="cc-dot" aria-hidden="true"></span><span class="cc-rt"><b id="cmrect">0:00</b><small>Recording… tap ✓ to send</small></span><button type="button" class="cc-send" onclick="cmRecStop(true)" aria-label="Send voice message">${CM_ICO.check}</button></div><div class="cc-count" id="cmcnt"></div><div id="cmdmm" class="msg" role="status"></div></div>`;
@@ -665,7 +665,7 @@ async function cmSend(){
   const nm=(cmConvs().find(c=>c.id===to)||cmPeople().find(p=>p.id===to)||{}).name;if(!nm)throw'Could not find that member.';
   /* clear the box and show the message at once; the live listener draws it with a clock until the server confirms */
   cmDr[to]='';if(el){el.value='';cmFit()}cmForce=true;
-  const ok=await db.collection('messages').add({from:U.uid,fromName:me.name,to,toName:nm,body:t.slice(0,500),createdAt:TS()}).then(()=>true,e=>{
+  const ok=await db.collection('messages').add({from:U.uid,fromName:me.name,to,toName:nm,body:t.slice(0,500),createdAt:TS()}).then(r=>{if(typeof pushSend==='function')pushSend(r);return true},e=>{
    if(!cmDr[to]){cmDr[to]=t;const b=$('cmdm');if(b&&cmThread===to){b.value=t;cmFit()}}
    if($('cmdmm'))note('cmdmm','Not sent: '+((e&&e.message)||'check your connection and try again.'));cmForce=false;cmMsgRedraw();return false});
   if(ok){try{await cmReload()}catch(e){}cmMark(to);cmMsgRedraw()}
@@ -709,7 +709,7 @@ async function cmDeliver(){
   for(let i=0;i<parts;i++){await ref.collection('parts').doc(String(i)).set({data:firebase.firestore.Blob.fromUint8Array(bytes.slice(i*CM_PART,(i+1)*CM_PART))});cmUpUi(Math.round(100*(i+1)/parts))}
   const d={from:U.uid,fromName:me.name,to,toName:nm,body:cap,createdAt:TS(),kind:a.kind,fileUrl:'db:'+ref.id,filePath:'msgFiles/'+ref.id,fileName:a.name.slice(0,150),fileType:a.type,fileSize:bytes.length};
   if(a.kind==='audio')d.duration=a.duration;
-  cmForce=true;await db.collection('messages').add(d);
+  cmForce=true;const sent=await db.collection('messages').add(d);if(typeof pushSend==='function')pushSend(sent);
   cmUpUi(-1);cmAttClear();cmDr[to]='';const e2=$('cmdm');if(e2&&cmThread===to){e2.value='';cmFit()}
   try{await cmReload()}catch(e){}cmMark(to);cmMsgRedraw();
  }catch(e){cmUpUi(-1);cmAttUi();cmFit();note('cmdmm','Not sent: '+(typeof e==='string'?e:((e&&e.message)||'check your connection and try again.')))}
@@ -773,7 +773,7 @@ function cmTick(m){
 let cmMsgTo=[],cmMsgFrom=[],cmMsgUn=[],cmMsgKey='',cmRcpt=new Set(),cmRcptRetry=new Set(),cmRcptWarned=false;
 function cmReceipts(){
  try{
-  if(!U||!me||!cmCanSocial())return;
+  if(!U||!me||!cmCanMsg())return;
   const reading=typeof tab!=='undefined'&&tab==='com'&&cmTab==='msg'&&!!cmThread&&!document.hidden,ups=[];
   cmMsgTo.forEach(m=>{
    if(m.to!==U.uid||m.readAt)return;
@@ -800,7 +800,7 @@ function cmMsgRedraw(){if(typeof ezScrub==='function')ezScrub();
  }catch(e){}
 }
 function cmWatchMessages(){
- if(!U||!me||!cmCanSocial())return;
+ if(!U||!me||!cmCanMsg())return;
  const uid=U.uid;
  if(cmMsgKey===uid&&cmMsgUn.length)return;
  cmMsgUn.forEach(u=>{try{u()}catch(e){}});cmMsgUn=[];cmMsgKey=uid;

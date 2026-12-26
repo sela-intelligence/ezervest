@@ -2,8 +2,14 @@
    Firebase console > Project settings > Cloud Messaging > Web configuration > Web Push certificates > Generate key pair,
    then paste the PUBLIC key between the quotes below. Also deploy functions/ (see functions/index.js). */
 const EZ_VAPID_KEY='BIzEM76tZyle2IocPwp0c6drBQg9bYKl0vbqL4tsjFqw82sPUiUlGt1bRpBeIGXk4eliQVuRkwvV4La_3p6FEXk';
+/* Free sender: the address of the Cloudflare Worker in workers/push-worker.js, e.g. 'https://ezervest-push.NAME.workers.dev'. */
+const EZ_PUSH_URL='';
+function pushSend(ref){
+ if(!EZ_PUSH_URL||!ref||!ref.id)return;
+ auth.currentUser.getIdToken().then(t=>fetch(EZ_PUSH_URL,{method:'POST',keepalive:true,headers:{Authorization:'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify({messageId:ref.id})})).catch(e=>console.warn('Alert not sent:',e&&e.message||e));
+}
 const pushBrowserOk=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
-const pushSupported=()=>!!EZ_VAPID_KEY&&pushBrowserOk()&&!!me&&me.status==='active'&&me.role!=='auditor';
+const pushSupported=()=>!!EZ_VAPID_KEY&&pushBrowserOk()&&!!me&&me.status==='active';
 const pushOffKey=()=>'ez_push_off_'+(U?U.uid:'');
 const pushIsOff=()=>{try{return !!localStorage.getItem(pushOffKey())}catch(e){return false}};
 const pushIsOn=()=>pushSupported()&&Notification.permission==='granted'&&!pushIsOff();
