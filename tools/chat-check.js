@@ -40,6 +40,6 @@ X.setQ('');ctx.msgs=[m('v','g',5*H,'',{kind:'audio',fileUrl:URL1,duration:3})];T
 ctx.msgs=[m('1','g',5*H,'in'),m('2','me',4*H,'out')];const q=X.cmBubbles();T('sent and received bubbles have different classes',q.includes('class="cc-b"')&&q.includes('class="cc-b me"'));
 // draft per conversation; what the rules allow
 T('composer keeps a draft per conversation',/cmDr\[cmThread\]=el\.value/.test(src));
-T('send writes only keys the rules allow',/add\(\{from:U\.uid,fromName:me\.name,to,toName:nm,body:t\.slice\(0,500\),createdAt:TS\(\)\}\)/.test(src)&&/d=\{from:U\.uid,fromName:me\.name,to,toName:nm,body:cap,createdAt:TS\(\),kind:a\.kind,fileUrl:url,filePath:path,fileName:a\.name\.slice\(0,150\),fileType:a\.type,fileSize:a\.size\}/.test(src));
-T('uploads go to the sender own folder',/'message-files\/'\+U\.uid\+'\//.test(src));
+T('send writes only keys the rules allow',/add\(\{from:U\.uid,fromName:me\.name,to,toName:nm,body:t\.slice\(0,500\),createdAt:TS\(\)\}\)/.test(src)&&/d=\{from:U\.uid,fromName:me\.name,to,toName:nm,body:cap,createdAt:TS\(\),kind:a\.kind,fileUrl:'db:'\+ref\.id,filePath:'msgFiles\/'\+ref\.id,fileName:a\.name\.slice\(0,150\),fileType:a\.type,fileSize:bytes\.length\}/.test(src));
+T('uploads are recorded against the sender',/ref\.set\(\{from:U\.uid,to,/.test(src));
 console.log(ok+' passed, '+bad+' failed');process.exit(bad?1:0);
