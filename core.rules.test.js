@@ -79,8 +79,30 @@ describe('Core data rules', () => {
     it('nobody can delete a member except admin', async () => assertFails(deleteDoc(doc(db('cfo1'), 'members', 'mem2'))));
   });
 
+  describe('member edits own account', () => {
+    const ask = uid => setDoc(doc(db(uid), 'accountEditRequests', uid), { uid, name: uid, note: '', createdAt: ts() });
+    const save = (uid, extra = {}, consume = true) => {
+      const d = db(uid), b = writeBatch(d);
+      b.update(doc(d, 'submissions', uid), { phone: '0722222222', ...extra });
+      if (consume) b.delete(doc(d, 'accountEditRequests', uid));
+      return b.commit();
+    };
+    before(async () => env.withSecurityRulesDisabled(async ctx => setDoc(doc(ctx.firestore(), 'submissions', 'mem2'),
+      { ownerUid: 'mem2', name: 'mem2 name', nin: 'CM12345678901A', phone: '0700000000', email: 'mem2@x.org', lockPeriod: '2 years', signatureData: 'data:image/png;base64,AAAA' })));
+    it('needs the Administrator\'s permission, works once, never changes the lock period', async () => {
+      await assertSucceeds(ask('mem2'));
+      await assertFails(save('mem2'));
+      await assertFails(updateDoc(doc(db('mem2'), 'accountEditRequests', 'mem2'), { granted: true }));
+      await assertSucceeds(updateDoc(doc(admin(), 'accountEditRequests', 'mem2'), { granted: true }));
+      await assertFails(save('mem2', {}, false));
+      await assertFails(save('mem2', { lockPeriod: '5 years' }));
+      await assertSucceeds(save('mem2'));
+      await assertFails(save('mem2', { phone: '0733333333' }));
+    });
+  });
+
   describe('account edit requests', () => {
-    const change = { name: 'New Name', nin: 'CM12345678901A', phone: '0711111111', email: 'mem1@x.org', lockPeriod: '2 years', signatureData: 'data:image/png;base64,BBBB' };
+    const change = { name: 'New Name', nin: 'CM12345678901A', phone: '0711111111', email: 'mem1@x.org', signatureData: 'data:image/png;base64,BBBB' };
     it('admin cannot edit a submission without a request; can once the member asks', async () => {
       await assertFails(updateDoc(doc(admin(), 'submissions', 'mem1'), change));
       await assertFails(setDoc(doc(db('mem2'), 'accountEditRequests', 'mem1'), { uid: 'mem1', name: 'mem1', note: '', createdAt: ts() }));

@@ -23,6 +23,13 @@ service cloud.firestore {
         && request.auth.token.email == 'kehosea7@gmail.com';
     }
 
+    // Permission for a member to edit their own account: given by the Administrator, used up by the save that deletes the request.
+    function editGranted(uid) {
+      return exists(/databases/$(database)/documents/accountEditRequests/$(uid))
+        && get(/databases/$(database)/documents/accountEditRequests/$(uid)).data.get('granted', false) == true
+        && !existsAfter(/databases/$(database)/documents/accountEditRequests/$(uid));
+    }
+
     match /submissions/{submissionId} {
       allow create: if signedIn() && (!hasMember() || role() != 'auditor')
         && submissionId == request.auth.uid
@@ -58,15 +65,23 @@ service cloud.firestore {
 
       allow read: if isAdmin()
         || (signedIn() && request.auth.uid == submissionId);
-      // Only when the member has asked the Administrator to edit their account (js/account-edit.js).
+      // Only when the member has asked for an account edit (js/account-edit.js). The savings lock period can never be changed.
       allow update: if isAdmin()
         && exists(/databases/$(database)/documents/accountEditRequests/$(submissionId))
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'nin', 'phone', 'email', 'lockPeriod', 'signatureData'])
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'nin', 'phone', 'email', 'signatureData'])
         && request.resource.data.name is string && request.resource.data.name.size() >= 2 && request.resource.data.name.size() <= 120
         && request.resource.data.nin is string && request.resource.data.nin.size() == 14
         && request.resource.data.phone is string && request.resource.data.phone.size() >= 7 && request.resource.data.phone.size() <= 25
         && request.resource.data.email is string && request.resource.data.email.size() <= 254
-        && request.resource.data.lockPeriod in ['2 years', '3 years', '5 years']
+        && request.resource.data.signatureData is string && request.resource.data.signatureData.size() < 480000
+        && request.resource.data.signatureData.matches('^data:image/(png|jpeg);base64,[A-Za-z0-9+/=]+$');
+      // The member's own edit, once, after the Administrator allows it.
+      allow update: if active() && request.auth.uid == submissionId && editGranted(submissionId)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'nin', 'phone', 'email', 'signatureData'])
+        && request.resource.data.name is string && request.resource.data.name.size() >= 2 && request.resource.data.name.size() <= 120
+        && request.resource.data.nin is string && request.resource.data.nin.size() == 14
+        && request.resource.data.phone is string && request.resource.data.phone.size() >= 7 && request.resource.data.phone.size() <= 25
+        && request.resource.data.email is string && request.resource.data.email.size() <= 254
         && request.resource.data.signatureData is string && request.resource.data.signatureData.size() < 480000
         && request.resource.data.signatureData.matches('^data:image/(png|jpeg);base64,[A-Za-z0-9+/=]+$');
       allow delete: if isAdmin();
@@ -98,6 +113,10 @@ service cloud.firestore {
         && request.resource.data.restoredAt == request.time
         && request.resource.data.restoredBy == request.auth.uid
         && (!('membershipNumber' in request.resource.data.keys()) || request.resource.data.membershipNumber.matches('^EZV-[0-9]{3,}$'));
+      allow update: if active() && uid == request.auth.uid && editGranted(uid)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'greetName'])
+        && request.resource.data.name is string && request.resource.data.name.size() >= 2 && request.resource.data.name.size() <= 120
+        && request.resource.data.get('greetName', '') is string && request.resource.data.get('greetName', '').size() <= 60;
       allow update: if isAdmin();
       allow delete: if isAdmin();
     }
@@ -1671,15 +1690,23 @@ service cloud.firestore {
         && request.resource.data.uid == uid && request.resource.data.name == mname()
         && request.resource.data.note is string && request.resource.data.note.size() <= 300
         && request.resource.data.createdAt == request.time;
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['granted'])
+        && request.resource.data.granted == true;
       allow delete: if isAdmin() || (signedIn() && uid == request.auth.uid);
     }
-    // What the Administrator changed, with the earlier values. Append only.
+    // What was changed, with the earlier values. Append only.
     match /accountEditLog/{id} {
       allow read: if signedIn() && (isAdmin() || resource.data.uid == request.auth.uid);
       allow create: if isAdmin()
         && request.resource.data.by == request.auth.uid
         && request.resource.data.at == request.time
         && exists(/databases/$(database)/documents/accountEditRequests/$(request.resource.data.uid));
+      allow create: if active() && request.resource.data.uid == request.auth.uid
+        && request.resource.data.by == request.auth.uid
+        && request.resource.data.at == request.time
+        && request.resource.data.keys().hasOnly(['uid', 'by', 'at', 'changed', 'before'])
+        && editGranted(request.auth.uid);
       allow update: if false;
       allow delete: if isAdmin(); // only when the member and all their records are deleted
     }
