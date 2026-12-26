@@ -217,3 +217,12 @@ html body #app#app#app#app#app#app .mv .mx .nt-meta{display:flex;flex-wrap:wrap;
 html body #app#app#app#app#app#app .mv .mx .nt-meta em{padding:2px 8px;border-radius:99px;background:#EEF3FC;color:#062B72;font-style:normal;font-weight:700}
 html body #app#app#app#app#app#app .mv .mx .nt-meta em.act{background:#F0BC48;color:#041A4A}
 html body #app#app#app#app#app#app .mv-home .mh-step .mh-head button.mh-sub{width:100%;flex-direction:row;justify-content:space-between;align-items:center}
+
+/* Sign Out sits directly under My badges; the drawer footer is plain navy (no gold line). */
+html body #app#app#app#app#app#app .workspace-drawer button.drawer-signout{flex:0 0 auto;width:100%;margin:0 0 14px!important;background:#fff!important;color:#062B72!important;border:1px solid #062B72!important;border-radius:14px!important}
+html body #app#app#app#app#app#app .workspace-drawer .workspace-sidebar-foot{border:0!important;box-shadow:none!important;background:#062B72!important;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))!important}
+/* Counts on the navigation bar */
+html body #app#app#app nav.bottom-nav .bottom-nav-item{position:relative}
+html body #app#app#app nav.bottom-nav .bottom-nav-item>.ez-nb{top:2px;right:auto;left:calc(50% + 6px);background:#E0A830;color:#062B72!important;box-shadow:0 0 0 2px #062B72}
+html body #app#app#app .mv-svc-item[data-ask]{position:relative}
+html body #app#app#app .mv-svc-item[data-ask]>.oc-dot{position:absolute;top:10px;right:12px}

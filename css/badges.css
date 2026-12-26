@@ -45,3 +45,36 @@ html body #app#app#app#app#app#app .bg-page button.bg-go{width:100%;padding:15px
 html body #app#app#app#app#app#app .bg-page button.bg-save{padding:10px 16px;border:1px solid #062B72!important;border-radius:10px;background:#fff!important;color:#062B72!important;-webkit-text-fill-color:#062B72!important;font-weight:700;cursor:pointer}
 html body #app#app#app#app#app#app .bg-page button.bg-pick{width:100%;border:0!important;border-bottom:1px solid #E6EDFB!important;border-radius:0;background:#fff!important;color:#071F4D!important;-webkit-text-fill-color:#071F4D!important;text-align:left;cursor:pointer}
 .bg-page .bg-row{grid-template-columns:48px 1fr auto}
+
+/* Badges page: summary, latest experience, then experiences 1 upwards. */
+.bg-page.bx{gap:14px}
+.bx-hero{background:linear-gradient(135deg,#041A4A 55%,#0D3990);color:#fff;border-radius:22px;padding:20px;min-width:0}
+.bx-top{display:flex;align-items:center;gap:14px}.bx-top .bg-medal{width:64px;height:64px}
+.bx-top p{margin:0;font-size:13px;color:#C9D6F5}
+#app .bx-top h2{margin:2px 0 0;font-size:26px;color:#fff!important}
+.bx-progress{margin:18px 0 0}.bx-progress p{display:flex;justify-content:space-between;gap:10px;margin:0 0 8px;font-size:13px;color:#C9D6F5}.bx-progress p b{color:#fff}
+.bx-progress div{height:8px;border-radius:99px;background:rgba(255,255,255,.18);overflow:hidden}.bx-progress i{display:block;height:100%;background:#E0A830;border-radius:99px}
+.bx-progress small{display:block;margin-top:6px;font-size:12px;color:#C9D6F5}
+.bx-h{margin:6px 2px -4px;font-size:16px;color:#041A4A}
+.bx-list{list-style:none;margin:0;padding:0;background:#fff;border:1px solid #E3E9F5;border-radius:20px;overflow:hidden}
+.bx-item{scroll-margin-top:90px}.bx-item+.bx-item{border-top:1px solid #EDF1F9}
+.bx-item .bx-head{display:flex;align-items:center;gap:12px;padding:14px 16px;text-align:left}
+.bx-num{flex:0 0 36px;height:36px;display:grid;place-items:center;border-radius:50%;background:#062B72;color:#fff;font-weight:800;font-size:13px}
+.bx-item.open .bx-num{background:#E0A830;color:#041A4A}
+.bx-copy{flex:1;min-width:0;display:grid;gap:2px}.bx-copy b{font-size:14px;line-height:1.35;color:#041A4A}.bx-copy small{font-size:12px;font-weight:500;color:#64748B}
+.bx-chev{font-size:22px;color:#94A3B8}.bx-item.open .bx-chev{transform:rotate(90deg)}
+.bx-item.locked .bx-num{background:#EDF1F9;color:#94A3B8}.bx-item.locked .bx-copy b{color:#64748B}
+.bx-body{padding:0 16px 16px;color:#1E2A44}
+.bx-body .bx-story{margin:0 0 14px;font-size:15px;line-height:1.65}
+.bx-note{margin:0 0 10px;padding:12px 14px;border-radius:14px;background:#F3F6FD}.bx-note.act{background:#FDF6E3}
+.bx-note b{font-size:13px;color:#062B72}.bx-note p{margin:4px 0 0;font-size:14px;line-height:1.55}
+.bx-label{display:block;margin-top:14px;font-size:13px;font-weight:700;color:#041A4A}.bx-label small{font-weight:500;color:#64748B}
+html body #app#app#app#app#app#app .bg-page.bx button.bx-head{width:100%;min-height:64px;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;padding:14px 16px!important;justify-content:flex-start;cursor:pointer}
+html body #app#app#app#app#app#app .bg-page.bx button.bx-save{width:100%;margin-top:18px;padding:14px!important;border:0!important;border-radius:14px!important;background:#E0A830!important;color:#041A4A!important;-webkit-text-fill-color:#041A4A!important;font-weight:800!important;cursor:pointer}
+html body #app#app#app#app#app#app .bg-page.bx button.bx-latest{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;height:auto;padding:14px 18px!important;border:1px solid #062B72!important;border-radius:18px!important;background:#062B72!important;color:#fff!important;text-align:left;cursor:pointer}
+html body #app#app#app#app#app#app .bg-page.bx button.bx-latest>span:first-child{display:grid;gap:3px;min-width:0}
+html body #app#app#app#app#app#app .bg-page.bx button.bx-latest :is(span,small,b){color:#fff!important;-webkit-text-fill-color:#fff!important}
+html body #app#app#app#app#app#app .bg-page.bx button.bx-latest small{font-size:12px;font-weight:600;opacity:.75}html body #app#app#app#app#app#app .bg-page.bx button.bx-latest b{font-size:15px;line-height:1.35}
+html body #app#app#app#app#app#app .bg-page.bx button.bx-board{width:100%;padding:13px!important;border:1px solid #062B72!important;border-radius:14px!important;background:#fff!important;color:#062B72!important;font-weight:700!important;cursor:pointer}
+#app .row.ae-row{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+#app .ae-row .ae-acts{display:flex;flex-wrap:wrap;gap:8px}
