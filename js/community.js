@@ -476,9 +476,35 @@ function cmBadgeSync(){
  try{
   if(typeof U==='undefined'||!U||!me)return;
   const al=cmAlerts(),set=(el,n)=>{let b=el.querySelector(':scope>.ez-nb');if(!n){if(b)b.remove();return}if(!b){b=document.createElement('em');b.className='ez-nb';el.appendChild(b)}b.textContent=n>99?'99+':String(n);b.setAttribute('aria-label',n+' new')};
-  document.querySelectorAll('.bottom-nav-item[onclick*="ovServices"],[onclick*="goTab(\'com\')"]').forEach(e=>set(e,al.total));
+  document.querySelectorAll('[onclick*="goTab(\'com\')"]').forEach(e=>set(e,al.total));
   const tm=document.querySelector('.top-msg');if(tm)set(tm,al.msg);
  }catch(_){}
+ navBadges();
+}
+/* Numbers on the navigation bar: Office = work waiting for this officer, Services = unread messages. */
+function officeActions(){
+ if(!OFF())return 0;
+ let n=0;
+ try{
+  if(me.role==='admin')n=adminData().open+(typeof aeAll==='object'?Object.values(aeAll).filter(r=>!r.granted).length:0);
+  else if(me.role==='cfo')n=cfoData().openCount;
+  else if(me.role==='secretary')n=queue.length+apos.filter(a=>a.status==='pending').length;
+  else if(me.role==='cio')n=bizProps.filter(x=>(x.status||'submitted')==='submitted').length;
+ }catch(e){console.warn('Office count',e)}
+ /* member messages waiting for this office's reply */
+ if(typeof ocWaiting==='function'&&ocIsOfficer())n+=ocWaiting();
+ return n;
+}
+function navBadges(){
+ try{
+  if(typeof U==='undefined'||!U||!me)return;
+  const offices=typeof ocUnread==='function'?Object.keys(OC_OFFICES).reduce((a,o)=>a+ocUnread(o),0):0;
+  const set=(page,n,what)=>{const el=document.querySelector('.bottom-nav-item[href="#'+page+'"]');if(!el)return;
+   let b=el.querySelector(':scope>.ez-nb');if(!n){if(b)b.remove();return}
+   if(!b){b=document.createElement('em');b.className='ez-nb';el.appendChild(b)}b.textContent=n>99?'99+':String(n);b.setAttribute('aria-label',n+' '+what)};
+  set('ovServices',cmAlerts().total+offices,'new messages');
+  set('dash',officeActions(),'waiting for action');
+ }catch(e){console.warn('Navigation counts',e)}
 }
 async function cmAlertPoll(){
  if(!U||!me||document.hidden||!cmCanSocial())return;

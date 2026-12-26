@@ -41,6 +41,7 @@ function ocBadges(){
  if(!U||!me)return;
  const qs=document.querySelectorAll('[data-ask]'),n=Object.keys(OC_OFFICES).reduce((a,o)=>a+ocUnread(o),0);
  qs.forEach(q=>{q.querySelectorAll('em').forEach(x=>x.remove());if(n)q.insertAdjacentHTML('beforeend','<em class="oc-dot">'+n+'</em>')});
+ if(typeof navBadges==='function')navBadges();
  const c=document.querySelector('.portal-content');if(!c)return;
  const old=$('ocalert'),w=ocIsOfficer()?ocWaiting():0;if(old)old.remove();
  if(w&&tab==='dash')c.insertAdjacentHTML('afterbegin',`<button type="button" id="ocalert" class="oc-alert" onclick="goTab('officeInbox')">${w} member message${w===1?'':'s'} waiting for your reply ›</button>`);

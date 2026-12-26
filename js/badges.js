@@ -48,7 +48,7 @@ function bgFollow(){
  const n=bgMine();if(bgOpened===undefined||n>=bgOpened)return;
  bgOpened=n;db.collection('experienceOpened').doc(U.uid).set({opened:n,updatedAt:TS()}).catch(e=>console.warn('experience',e&&e.code||e));
 }
-function bgOpen(){bgPick=0;goTab('experience')}
+function bgOpen(){bgPick=bgMine();goTab('experience')}
 /* Seeing the experience page counts as opening the newest experience. */
 function bgSeen(){
  const n=bgMine();if(bgOpened===undefined||n<=bgOpened)return;
@@ -85,19 +85,22 @@ function bgWhen(x){
 const bgExp=i=>bgExtra[i]||EXPERIENCES[i-1]||null;
 function bgStory(i){
  const x=bgExp(i);
- if(!x)return `<section class="bg-card"><p class="bg-k">EXPERIENCE ${i}</p><h3>Your new experience is being prepared</h3><p>It will appear here as soon as it is ready.</p></section>`;
+ if(!x)return `<p>Your new experience is being prepared. It will appear here as soon as it is ready.</p>`;
  const note=bgDraft[i]!==undefined?bgDraft[i]:bgNotes[i]||'';
- return `<section class="bg-card bg-exp"><p class="bg-k">EXPERIENCE ${i}</p><h3>${esc(x.title)}</h3><p>${esc(x.story)}</p>
- <div class="bg-lesson"><b>The lesson</b><p>${esc(x.lesson)}</p></div><b>Try this week</b><p>${esc(x.action)}</p>
- <textarea rows="2" maxlength="300" aria-label="What I did" placeholder="What did you do? Only you can see this." oninput="bgDraft[${i}]=this.value">${esc(note)}</textarea>
- <button type="button" class="bg-save" onclick="bgKeep(${i})">Save my note</button><p class="bg-sub" role="status">${esc(bgMsg)}</p></section>`;
+ return `<p class="bx-story">${esc(x.story)}</p>
+ <div class="bx-note"><b>The lesson</b><p>${esc(x.lesson)}</p></div><div class="bx-note act"><b>Try this week</b><p>${esc(x.action)}</p></div>
+ <label class="bx-label">My note <small>Only you can see this</small><textarea rows="3" maxlength="300" placeholder="What did you do?" oninput="bgDraft[${i}]=this.value">${esc(note)}</textarea></label>
+ <button type="button" class="bg-save" onclick="bgKeep(${i})">Save my note</button><p class="bg-sub" role="status">${esc(bgMsg)}</p>`;
 }
 async function bgKeep(i){
  const text=String(bgDraft[i]!==undefined?bgDraft[i]:bgNotes[i]||'').trim().slice(0,300);
  try{await db.collection('experienceNotes').doc(U.uid).set({notes:{[i]:text},updatedAt:TS()},{merge:true});bgMsg='Saved.'}catch(e){bgMsg='Could not save. Check your connection.'}
  render();
 }
-function bgShow(i){bgPick=i;bgMsg='';render();jumpTop()}
+/* One experience is open at a time; tapping it again closes it. */
+function bgGoTo(i){const e=document.getElementById('bx-'+i);if(e)e.scrollIntoView({block:'start',behavior:'smooth'})}
+function bgShow(i){bgPick=bgPick===i?0:i;bgMsg='';render();if(bgPick)bgGoTo(i)}
+function bgLatest(){bgPick=bgMine();bgMsg='';render();bgGoTo(bgPick)}
 async function bgPublish(){
  const v=k=>document.getElementById('bgx-'+k).value.trim(),n=parseInt(v('n'),10),d={title:v('title'),story:v('story'),lesson:v('lesson'),action:v('action')},say=t=>document.getElementById('bgx-msg').textContent=t;
  if(!(n>0&&n<=1000)||Object.values(d).some(x=>!x)){say('Fill in every box.');return}
@@ -108,14 +111,18 @@ function bgAdminForm(){
 }
 function experiencePage(){
  if(!bgReady)return '<div class="bg-page"><p>Loading your badges…</p></div>';
- const n=bgMine(),g=bgToGo(),held=bgEarned(),show=bgPick&&bgPick<=n?bgPick:n;
- return `<div class="bg-page"><div class="bg-hero"><span class="bg-medal big">${bgMedal(n)}</span><h2>${n} badge${n===1?'':'s'}</h2><p>${n?'Your journey so far':'Buy your first share to earn your first badge and open your first experience.'}</p></div>
- ${n?bgStory(show):''}
- <section class="bg-card bg-next"><button type="button" class="bg-go" onclick="bgTopUp()">${n?'Proceed to the next Membership experience':'Start my first Membership experience'}</button><p class="bg-sub">Save ${NF(g.left)} to unlock it${g.waiting?' · '+NF(g.waiting)+' awaiting CFO approval':''}</p></section>
- <section class="bg-card"><h3>My badges</h3><div class="bg-row"><span class="bg-medal shut">${bgMedal(n+1)}</span><b>Locked</b><span>${NF(g.left)} to go</span></div>
- ${Array.from({length:Math.min(n,200)},(_,k)=>n-k).map(i=>`<button type="button" class="bg-row bg-pick" onclick="bgShow(${i})"><span class="bg-medal">${bgMedal(i)}</span><b>${esc((bgExp(i)||{}).title||'Experience '+i)}</b><span>${esc(bgWhen(held[i-1]))}</span></button>`).join('')}</section>
+ const n=bgMine(),g=bgToGo(),held=bgEarned(),shown=Math.min(n,1000),pct=Math.max(0,Math.min(100,Math.round(g.have*100/BG_PRICE))),title=i=>esc((bgExp(i)||{}).title||'Experience '+i);
+ const item=i=>{const open=bgPick===i;return `<li id="bx-${i}" class="bx-item${open?' open':''}"><button type="button" class="bx-head" aria-expanded="${open}" onclick="bgShow(${i})"><span class="bx-num">${i}</span><span class="bx-copy"><b>${title(i)}</b><small>${esc(bgWhen(held[i-1]))}</small></span><span class="bx-chev" aria-hidden="true">›</span></button>${open?`<div class="bx-body">${bgStory(i)}</div>`:''}</li>`};
+ return `<div class="bg-page bx">
+ <section class="bx-hero"><div class="bx-top"><span class="bg-medal">${bgMedal(n)}</span><div><p>My badges</p><h2>${n} badge${n===1?'':'s'}</h2></div></div>
+ <div class="bx-progress"><p><span>Next badge</span><b>${NF(g.left)} to go</b></p><div role="progressbar" aria-label="Savings toward the next badge" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><i style="width:${pct}%"></i></div>${g.waiting?`<small>${NF(g.waiting)} awaiting CFO approval</small>`:''}</div>
+ <button type="button" class="bx-save" onclick="bgTopUp()">${n?'Save for my next badge':'Start my first Membership experience'}</button></section>
+ ${n?`<button type="button" class="bx-latest" onclick="bgLatest()"><span><small>Latest experience</small><b>${n}. ${title(n)}</b></span><span aria-hidden="true">›</span></button>`:''}
+ <h3 class="bx-h">My experiences</h3>
+ <ol class="bx-list">${Array.from({length:shown},(_,k)=>item(k+1)).join('')}
+ <li class="bx-item locked"><div class="bx-head"><span class="bx-num">${n+1}</span><span class="bx-copy"><b>Locked</b><small>Opens with your next badge</small></span></div></li></ol>
  ${bookAdmin()?bgAdminForm():''}
- ${OFF()?'<button type="button" class="p" onclick="goTab(\'badgeBoard\')">See members with the most badges</button>':''}</div>`;
+ ${OFF()?'<button type="button" class="bx-board" onclick="goTab(\'badgeBoard\')">See members with the most badges</button>':''}</div>`;
 }
 
 function badgeBoardPage(){

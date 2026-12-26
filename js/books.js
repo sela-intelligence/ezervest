@@ -3,19 +3,21 @@
 const BOOK_PART=900000,BOOK_PDFJS='https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/';
 let bookMsg='',bookLib=null,bookCache={};
 const bookAdmin=()=>!!(U&&U.email===ADMIN);
-let bookItems=null,bookKey='',bookStop=null;
+let bookItems=null,bookKey='',bookStop=null,bookErr='';
 function bookWatch(){
  const key=U?U.uid:'';if(key===bookKey)return;
- if(bookStop)bookStop();bookStop=null;bookKey=key;bookItems=null;bookCache={};bookMsg='';if(!key)return;
+ if(bookStop)bookStop();bookStop=null;bookKey=key;bookItems=null;bookCache={};bookMsg='';bookErr='';if(!key)return;
  bookStop=db.collection('bookFiles').onSnapshot(s=>{bookItems=s.docs.map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>String(a.title||a.id).localeCompare(String(b.title||b.id)));if(tab==='lib')render()},
-  e=>{bookItems=[];bookKey='';bookStop=null;console.warn('library',e&&e.code||e)});
+  /* A failed load is not an empty library: say so, and let the person try again. */
+  e=>{bookItems=[];bookStop=null;bookErr=String(e&&e.code||'unknown error');console.warn('library',bookErr);if(tab==='lib')render()});
 }
+function bookRetry(){bookKey='';render()}
 function bookShelf(){
  bookWatch();
  const rows=(bookItems||[]).map(b=>`<div style="margin:12px 0"><b>${esc(b.title||b.id)}</b><p class="sub">${esc(b.author||'')}${b.url?'':' · PDF'}</p>
  ${b.url?`<a href="${esc(b.url)}" target="_blank" rel="noopener">Open link</a>`:`<button type="button" class="p" onclick="bookRead('${esc(b.id)}')">Read</button> <button type="button" class="p" onclick="bookDownload('${esc(b.id)}')">Download</button>`}
  ${bookAdmin()?` <button type="button" onclick="bookRemove('${esc(b.id)}')">Remove</button>`:''}</div>`).join('');
- return `<div class="card"><h2>Books and guides</h2>${bookItems?rows||'<p class="sub">Nothing has been added yet.</p>':'<p class="sub">Loading…</p>'}
+ return `<div class="card"><h2>Books and guides</h2>${bookErr?`<p class="sub">The books could not be loaded (${esc(bookErr)}).</p><button type="button" class="p" onclick="bookRetry()">Try again</button>`:bookItems?rows||'<p class="sub">Nothing has been added yet.</p>':'<p class="sub">Loading…</p>'}
  ${bookAdmin()?`<h3>Add an item</h3><p><input id="book-title" placeholder="Title" maxlength="150"></p><p><input id="book-author" placeholder="Author or source" maxlength="100"></p><p><input id="book-url" placeholder="Web link (leave empty for a PDF)"></p><p><input id="book-file" type="file" accept="application/pdf" aria-label="PDF file"></p><button type="button" class="p" onclick="bookAdd()">Add to library</button>`:''}<p id="book-msg" role="status">${esc(bookMsg)}</p></div>`;
 }
 function bookSay(t){bookMsg=t;const e=document.getElementById('book-msg');if(e)e.textContent=t}
