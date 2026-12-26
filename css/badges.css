@@ -35,3 +35,13 @@ html body #app#app#app#app#app#app .bg-remind button{background:#062B72!importan
 html body #app#app#app#app#app#app .bg-new button{background:#E0A830!important;color:#071F4D!important;border:0!important}
 html body #app#app#app#app#app#app .bg-remind button.bg-alt{background:#fff!important;color:#062B72!important;border:1px solid #062B72!important}
 html body #app#app#app#app#app#app .bg-remind button.bg-link{width:auto;min-height:0;padding:0!important;background:none!important;box-shadow:none!important;color:#062B72!important;text-decoration:underline}
+
+/* Membership experiences */
+.bg-exp p,.bg-next p{font-size:15px;line-height:1.6}.bg-next{text-align:center}
+.bg-lesson{background:#FDF6E3;border-radius:12px;padding:10px 14px;margin:10px 0}
+.bg-page textarea,.bg-page .bg-card input{box-sizing:border-box;width:100%;margin:6px 0;padding:11px;border:1px solid #C9D6F2;border-radius:10px;font:inherit;background:#fff;color:#071F4D}
+.bg-medal.shut{opacity:.4}
+html body #app#app#app#app#app#app .bg-page button.bg-go{width:100%;padding:15px;border:0!important;border-radius:12px;background:#E0A830!important;color:#071F4D!important;-webkit-text-fill-color:#071F4D!important;font-weight:800;cursor:pointer}
+html body #app#app#app#app#app#app .bg-page button.bg-save{padding:10px 16px;border:1px solid #062B72!important;border-radius:10px;background:#fff!important;color:#062B72!important;-webkit-text-fill-color:#062B72!important;font-weight:700;cursor:pointer}
+html body #app#app#app#app#app#app .bg-page button.bg-pick{width:100%;border:0!important;border-bottom:1px solid #E6EDFB!important;border-radius:0;background:#fff!important;color:#071F4D!important;-webkit-text-fill-color:#071F4D!important;text-align:left;cursor:pointer}
+.bg-page .bg-row{grid-template-columns:48px 1fr auto}
