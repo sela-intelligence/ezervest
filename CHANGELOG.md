@@ -1,5 +1,15 @@
 # Changelog
 
+## v29.43 (2026-12-26) - Badges page redesigned
+- Overview, Collection and My notes tabs; medal gallery; each experience on its own page. Badge rules unchanged.
+
+## v29.42 (2026-12-26) - Knowledge library back in the menu
+- The menu filter hid it from every role.
+
+## v29.41 (2026-12-26) - CFO moves misallocated money
+- The CFO can move approved payments between Savings, Subscription and Fines (Member accounts, Move button). Audited, member notified. No rules change.
+- Added the MTN and Airtel icon files.
+
 ## v29.40 (2026-12-26) - Administrator reminders
 - The Administrator can send a phone reminder to all members or one member (Announcements page).
 - **Publish `firestore.rules`** and update `share-reminders.yml`.
