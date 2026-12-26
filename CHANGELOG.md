@@ -1,5 +1,44 @@
 # Changelog
 
+## v29.31 (2026-12-26) - Smaller network icons with names
+- "Pay from" heading and names added. Optional icons/net-mtn.png and icons/net-airtel.png replace the current artwork when present.
+
+## v29.30 (2026-12-26) - Network icons without cards
+- MTN and Airtel icons stand alone, larger, with shadow and press effect.
+
+## v29.29 (2026-12-26) - NowPay network screen redesigned
+- Compact header, two full-width network cards, slimmer pending payment notice. Payment steps unchanged.
+
+## v29.28 (2026-12-26) - Offshoot trees follow dividends
+- Side trees appear only with dividends and grow with the total. They replace the dividend fruit.
+
+## v29.27 (2026-12-26) - No square grids
+- Removed the grid behind the Twin tree, the officer header card and the discussion chat area.
+
+## v29.26 (2026-12-26) - NowPay moved up
+- NowPay now sits directly after the next step card on Home.
+
+## v29.25 (2026-12-26) - Next step card redesigned
+- Logo removed; member name and subscription sit in their own panel above the next step.
+
+## v29.24 (2026-12-26) - No one-sided colour on cards
+- Removed side and top accent strips from dashboards and cards across the portal (override at the end of css/even-panels.css).
+
+## v29.23 (2026-12-26) - Tree card split in two
+- Tree picture and stage progress now have separate cards.
+
+## v29.22 (2026-12-26) - My Twin split into compact dashboards
+- Tree, figures, stages and replay each have their own card. Layout only.
+
+## v29.21 (2026-12-26) - My Twin page reorganised
+- Navy tree card on top, Overview, Growth and Story tabs, month strip, goal progress bar. Layout only.
+
+## v29.20 (2026-12-26) - Twin financial growth
+- Consistency circuit, growth rings, play, dividend fruit, then and now, goal outline (this device only), 12-month estimate. No data or rules changes.
+
+## v29.19 (2026-12-26) - My Twin redesigned as a machine tree with a crown, limbs and roots
+- Trunk cells, share nodes, reading panels, attendance beacons and monthly lamps. Stage names updated; growth points unchanged.
+
 ## v29.17 (2026-12-26) - Office hours notice
 - A member who messages an office outside Monday to Friday, 9:00 am to 5:00 pm (Uganda time) is told it will be answered when the Offices open. No data or rules changes.
 
