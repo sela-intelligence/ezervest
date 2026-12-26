@@ -10,15 +10,6 @@ const pushIsOn=()=>pushSupported()&&Notification.permission==='granted'&&!pushIs
 const pushNeedsInstall=()=>/iPad|iPhone|iPod/.test(navigator.userAgent)&&!(window.navigator.standalone||matchMedia('(display-mode: standalone)').matches);
 function pushRedraw(){if(typeof tab!=='undefined'&&tab==='com'&&typeof cmRe==='function')cmRe();else if(typeof render==='function')render()}
 async function pushDisable(){try{localStorage.setItem(pushOffKey(),'1')}catch(e){}await pushDetach();pushRedraw()}
-/* Shown inside the share reminder card (js/badges.js). */
-function pushReminderControl(){
- if(!EZ_VAPID_KEY||!me||me.role==='auditor')return '';
- if(pushNeedsInstall())return '<p class="bg-push">To get reminders on an iPhone, tap Share, then “Add to Home Screen”, and open Ezervest from there.</p>';
- if(!pushBrowserOk())return '<p class="bg-push">This browser cannot show phone reminders. Try Chrome on Android, or Safari on iPhone.</p>';
- if(pushIsOn())return '<p class="bg-push">✓ Phone reminders are on for this device. <button type="button" class="bg-link" onclick="pushDisable()">Turn off</button></p>';
- if(Notification.permission==='denied')return '<p class="bg-push">Notifications are blocked. Allow them for this site in your phone settings.</p>';
- return `<button type="button" class="bg-alt" onclick="pushEnable()" ${pushBusy?'disabled':''}>Turn on phone reminders</button>${pushErr?`<p class="bg-push" role="status">${esc(pushErr)}</p>`:''}`;
-}
 const pushTokKey=()=>'ez_push_tok_'+(U?U.uid:'');
 let pushSdk=null,pushWrapped=false,pushBusy=false,pushErr='';
 function pushLoadSdk(){
@@ -65,3 +56,38 @@ function pushCard(){
  else body=`<small>${ios?'On iPhone, first add Ezervest to your Home Screen. ':''}Get an alert for new messages even when the portal is closed, and let senders see that your device received it.</small><div class="vc-row"><span class="vc-gap"></span><button type="button" class="vc-btn sm" onclick="pushEnable()" ${pushBusy?'disabled':''}>Turn on message alerts</button></div>`;
  return `<section class="vc-card"><h3>Message alerts</h3>${body}${pushErr?`<div class="msg" role="status">${esc(pushErr)}</div>`:''}</section>`;
 }
+
+/* Keeps asking until phone reminders are on: on every visit, then again 10 minutes after "Later". */
+const PUSH_NAG_GAP=10*60*1000;
+let pushNagNext=0;
+function pushNagTick(){
+ const box=document.getElementById('ez-nag');
+ const due=!!EZ_VAPID_KEY&&!!U&&!!me&&me.status==='active'&&me.role!=='auditor'&&(pushNeedsInstall()||(pushBrowserOk()&&!pushIsOn()));
+ if(!due){if(box)box.remove();return}
+ if(box||Date.now()<pushNagNext||document.hidden)return;
+ const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return;/* never interrupt typing */
+ pushNagShow();
+}
+function pushNagLater(){pushNagNext=Date.now()+PUSH_NAG_GAP;const b=document.getElementById('ez-nag');if(b)b.remove()}
+function pushNagShow(){
+ const ios=pushNeedsInstall(),blocked=!ios&&Notification.permission==='denied';
+ const text=ios?'On iPhone, tap Share, then “Add to Home Screen”. Open Ezervest from that icon and turn reminders on.'
+  :blocked?'Notifications are blocked for Ezervest. Open your browser or phone settings, allow notifications for this site, then come back.'
+  :'Get your share reminder on your phone every morning at 8:00.';
+ const d=document.createElement('div');d.id='ez-nag';d.setAttribute('role','dialog');d.setAttribute('aria-labelledby','ez-nag-h');
+ d.style.cssText='position:fixed;inset:0;z-index:2147483000;background:rgba(3,20,55,.6);display:flex;align-items:flex-end;justify-content:center;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px))';
+ const btn='width:100%;padding:14px;border-radius:12px;font:inherit;font-weight:700;cursor:pointer;';
+ d.innerHTML=`<div style="background:#fff;color:#0b1f46;border-radius:18px;padding:22px;width:100%;max-width:420px;text-align:center">
+ <h3 id="ez-nag-h" style="margin:0 0 8px;color:#062B72">Turn on reminders</h3><p style="margin:0 0 14px">${text}</p>
+ <p id="ez-nag-err" role="status" style="margin:0 0 10px;color:#a11"></p>
+ ${ios||blocked?'':`<button type="button" id="ez-nag-on" style="${btn}background:#062B72;color:#fff;border:0;margin-bottom:8px">Turn on reminders</button>`}
+ <button type="button" id="ez-nag-later" style="${btn}background:#fff;color:#062B72;border:1px solid #062B72">${ios||blocked?'OK':'Later'}</button></div>`;
+ document.body.appendChild(d);
+ d.querySelector('#ez-nag-later').onclick=pushNagLater;
+ const on=d.querySelector('#ez-nag-on');
+ if(on)on.onclick=async()=>{on.disabled=true;await pushEnable();
+  if(pushIsOn()&&!pushErr){d.remove();return}
+  if(Notification.permission==='denied'){d.remove();pushNagShow();return}
+  on.disabled=false;d.querySelector('#ez-nag-err').textContent=pushErr||'Reminders are still off. Tap the button and choose Allow.'};
+}
+if(typeof setInterval==='function')setInterval(pushNagTick,3000);
