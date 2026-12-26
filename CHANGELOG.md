@@ -1,5 +1,8 @@
 # Changelog
 
+## v29.48 (2026-12-26) - Free file sending
+- Chat attachments (up to 5 MB) are saved in the database instead of Storage. **Publish `firestore.rules`** (required).
+
 ## v29.47 (2026-12-26) - Share books
 - Share button sends a summary, a link to the book and the Ezervest hashtags. The Administrator can edit summaries. No rules change.
 

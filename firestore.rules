@@ -1503,6 +1503,30 @@ service cloud.firestore {
     }
 
     // Private messages: only the sender and the recipient can read a message. Messages cannot be edited or deleted.
+    // Chat attachments kept in the database (free plan). Only the sender and recipient (and the administrator) can read them.
+    match /msgFiles/{file} {
+      allow read: if isAdmin() || signedIn() && (resource.data.from == request.auth.uid || resource.data.to == request.auth.uid);
+      allow create: if activeNonAuditor()
+        && request.resource.data.keys().hasOnly(['from', 'to', 'type', 'size', 'parts', 'createdAt'])
+        && request.resource.data.from == request.auth.uid
+        && request.resource.data.to is string
+        && request.resource.data.type is string && request.resource.data.type.size() <= 100
+        && request.resource.data.size is int && request.resource.data.size > 0 && request.resource.data.size <= 5242880
+        && request.resource.data.parts is int && request.resource.data.parts >= 1 && request.resource.data.parts <= 6
+        && request.resource.data.createdAt == request.time;
+      allow delete: if isAdmin();
+      match /parts/{part} {
+        allow read: if isAdmin() || signedIn()
+          && (get(/databases/$(database)/documents/msgFiles/$(file)).data.from == request.auth.uid
+              || get(/databases/$(database)/documents/msgFiles/$(file)).data.to == request.auth.uid);
+        allow create: if activeNonAuditor() && part.matches('[0-5]')
+          && get(/databases/$(database)/documents/msgFiles/$(file)).data.from == request.auth.uid
+          && request.resource.data.keys().hasOnly(['data'])
+          && request.resource.data.data is bytes && request.resource.data.data.size() <= 900000;
+        allow delete: if isAdmin();
+      }
+    }
+
     match /messages/{id} {
       allow read: if isAdmin() || signedIn() && (resource.data.from == request.auth.uid || resource.data.to == request.auth.uid);
       // Text messages, plus voice notes and file attachments. An attachment message carries kind ('audio' or 'file') and the
@@ -1523,9 +1547,9 @@ service cloud.firestore {
             || (request.resource.data.keys().hasAll(['kind', 'fileUrl', 'filePath', 'fileName', 'fileType', 'fileSize'])
                 && request.resource.data.kind in ['audio', 'file']
                 && request.resource.data.fileUrl is string && request.resource.data.fileUrl.size() <= 2000
-                && request.resource.data.fileUrl.matches('https://firebasestorage\\.googleapis\\.com/.*')
+                && request.resource.data.fileUrl.matches('db:[A-Za-z0-9]+')
                 && request.resource.data.filePath is string
-                && request.resource.data.filePath.matches('message-files/' + request.auth.uid + '/.*')
+                && request.resource.data.filePath == 'msgFiles/' + request.resource.data.fileUrl[3:request.resource.data.fileUrl.size()]
                 && request.resource.data.fileName is string && request.resource.data.fileName.size() >= 1 && request.resource.data.fileName.size() <= 150
                 && request.resource.data.fileType is string && request.resource.data.fileType.size() <= 100
                 && request.resource.data.fileSize is number && request.resource.data.fileSize > 0 && request.resource.data.fileSize <= 10485760
