@@ -1,5 +1,9 @@
 # Changelog
 
+## v29.40 (2026-12-26) - Administrator reminders
+- The Administrator can send a phone reminder to all members or one member (Announcements page).
+- **Publish `firestore.rules`** and update `share-reminders.yml`.
+
 ## v29.39 (2026-12-26) - Membership experiences
 - Each badge opens a new experience: story, lesson, weekly action and a private note.
 - The badges page shows when each badge was earned; the next-experience button opens NowPay Save.
