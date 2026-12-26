@@ -42,7 +42,7 @@ let ok=0,bad=0;const T=(n,c)=>{c?ok++:(bad++,console.log('FAIL',n))};
  cx.window=cx;cx.firebase.messaging=Object.assign(cx.firebase.messaging,{});
  vm.createContext(cx);
  const src=fs.readFileSync(__dirname+'/../js/push.js','utf8');
- vm.runInContext(src.replace("const EZ_VAPID_KEY='';","const EZ_VAPID_KEY='test-key';")+'\nthis.P={pushCard,pushEnable,pushInit,pushDetach,pushSupported};',cx);
+ vm.runInContext(src.replace(/const EZ_VAPID_KEY='[^']*';/,"const EZ_VAPID_KEY='test-key';")+'\nthis.P={pushCard,pushEnable,pushInit,pushDetach,pushSupported};',cx);
  const P=cx.P;
  T('card offers the button',P.pushCard().includes('Turn on message alerts'));
  await P.pushEnable();
@@ -50,9 +50,9 @@ let ok=0,bad=0;const T=(n,c)=>{c?ok++:(bad++,console.log('FAIL',n))};
  T('card shows alerts are on',P.pushCard().includes('Message alerts are on'));
  P.pushInit();await cx.auth.signOut();
  T('sign-out removes this device token first',dels.includes('TOKEN_abcdefghijklmnopqrstuvwxyz')&&cx.signedOut===true);
- // untouched push.js (no VAPID key set): everything stays dormant
+ // with no VAPID key, everything stays dormant (checked even after a real key has been pasted in)
  const c2=vm.createContext({...cx,window:cx});
- vm.runInContext(src+'\nthis.P2={pushCard,pushSupported};',c2);
+ vm.runInContext(src.replace(/const EZ_VAPID_KEY='[^']*';/,"const EZ_VAPID_KEY='';")+'\nthis.P2={pushCard,pushSupported};',c2);
  T('dormant when no key is set (no card, not supported)',c2.P2.pushSupported()===false&&c2.P2.pushCard()==='');
  console.log(ok+' passed, '+bad+' failed');process.exit(bad?1:0);
 })();
