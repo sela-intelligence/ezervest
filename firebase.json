@@ -34,7 +34,8 @@
       "_archive/**",
       "REVIEW_REPORT.md",
       "functions/**",
-      "docs/**"
+      "docs/**",
+      "library/**"
     ],
     "cleanUrls": true,
     "headers": [

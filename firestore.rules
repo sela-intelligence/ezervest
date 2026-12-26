@@ -1703,6 +1703,19 @@ service cloud.firestore {
       allow delete: if isAdmin() || (signedIn() && uid == request.auth.uid);
     }
 
+    // Member books (shared with permission), kept in parts under the free plan. Active members read; only the Administrator writes.
+    match /bookFiles/{book} {
+      allow read: if isAdmin() || active();
+      allow create, update, delete: if isAdmin();
+      match /parts/{part} {
+        allow delete: if isAdmin();
+        allow read: if isAdmin() || active();
+        allow create, update: if isAdmin()
+          && request.resource.data.keys().hasOnly(['data'])
+          && request.resource.data.data is bytes && request.resource.data.data.size() <= 900000;
+      }
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }

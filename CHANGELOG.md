@@ -1,5 +1,20 @@
 # Changelog
 
+## v29.38 (2026-12-26) - Menu tidy-up
+- Sign out moved from the top bar to the bottom of the menu. The menu heading (logo and close button) is removed.
+
+## v29.37 (2026-12-26) - Members-only library
+- The library opens only for signed-in approved members. Titles, links and PDFs are held in Firestore; the Administrator adds them in the Knowledge library.
+- The public Library page now leads to sign-in, and `library/` is no longer published.
+- **Publish `firestore.rules`** (required).
+
+## v29.36 (2026-12-26) - Second member book
+- The Psychology of Money (Morgan Housel) added to the Knowledge library. The Administrator uploads the PDF once.
+
+## v29.35 (2026-12-26) - Member books
+- The Final Quest (Rick Joyner) can be read and downloaded in the Knowledge library by signed-in members. The Administrator uploads the PDF once.
+- Stored in Firestore (free plan), not Firebase Storage. **Publish `firestore.rules`** (required).
+
 ## v29.34 (2026-12-26) - Daily reminders, repeating prompt
 - Members without phone reminders are asked to turn them on at each visit, and again 10 minutes after choosing Later.
 - Share reminders appear only in the phone notification bar: the reminder card, daily pop-up and Notifications entry are removed.
