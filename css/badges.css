@@ -1,0 +1,37 @@
+/* Badges, reminders and account editing. Brand navy and gold only. */
+.bg-chip{width:38px;height:38px;padding:2px;border:0;background:transparent;cursor:pointer;flex:0 0 auto}
+.bg-chip span{display:block;width:100%;height:100%}
+.bg-chip.fresh{animation:bgPulse 1.4s ease-in-out infinite}
+@keyframes bgPulse{50%{transform:scale(1.14)}}
+@media(prefers-reduced-motion:reduce){.bg-chip.fresh{animation:none}}
+.bg-wrap,.bg-page{display:grid;gap:12px;margin:0 auto 14px;max-width:640px;width:100%}
+.mv-home>.bg-wrap{margin:0 auto}
+.bg-medal{display:inline-block;width:48px;height:48px;flex:0 0 auto}
+.bg-medal.big{width:104px;height:104px}
+.bg-new,.bg-remind,.bg-card,.bg-hero{background:#fff;border:1px solid #E6EDFB;border-radius:16px;padding:16px;color:#071F4D;box-shadow:0 4px 14px rgba(6,43,114,.07);min-width:0}
+.bg-new{display:grid;grid-template-columns:auto 1fr;gap:10px 12px;align-items:center}
+.bg-new b{font-size:16px;color:#062B72}.bg-new p{margin:2px 0 0;font-size:13px}
+.bg-new button{grid-column:1/-1;background:#E0A830;color:#071F4D;border:0;border-radius:10px;padding:12px;font-weight:800;cursor:pointer}
+.bg-remind .bg-k{margin:0;font-size:10px;font-weight:800;letter-spacing:.14em;color:#9A6B12}
+.bg-remind h3{margin:6px 0 4px;font-size:24px;color:#062B72}
+.bg-remind p{margin:0 0 10px;font-size:13px}
+.bg-remind small{display:block;margin-top:6px;font-size:12px;color:#58657a}
+.bg-remind button{width:100%;margin-top:12px;background:#062B72!important;color:#fff!important;border:0;border-radius:10px;padding:12px;font-weight:800;cursor:pointer}
+.bg-remind .bg-alt{background:#fff!important;color:#062B72!important;border:1px solid #062B72}
+.bg-remind .bg-push{margin:10px 0 0;font-size:12px;color:#58657a}
+.bg-remind .bg-link{width:auto;margin:0 0 0 6px;padding:0;background:none!important;color:#062B72!important;text-decoration:underline}
+.bg-track{height:8px;border-radius:6px;background:#E6EDFB;overflow:hidden}.bg-track i{display:block;height:100%;background:#E0A830}
+.bg-hero{text-align:center}.bg-hero h2{margin:8px 0 4px;color:#062B72}.bg-hero p,.bg-sub{margin:0 0 8px;font-size:13px;color:#58657a}
+.bg-card h3{margin:0 0 10px;color:#062B72}
+.bg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:12px;text-align:center}
+.bg-grid small{display:block;font-size:10px;color:#58657a}.bg-grid .shut .bg-medal{opacity:.45}
+.bg-row{display:grid;grid-template-columns:30px 1fr auto;gap:10px;align-items:center;padding:11px 8px;border-bottom:1px solid #E6EDFB;font-size:13px}
+.bg-row em{font-style:normal;font-weight:800;color:#0D3990}.bg-row.top{background:#FDF6E3;border-radius:10px}
+.ae-form{display:grid;gap:10px}.ae-form label{display:grid;gap:4px;font-size:12px}
+.ae-sig{display:block;max-width:100%;max-height:120px;margin:6px 0;border:1px solid #E6EDFB;border-radius:8px}
+/* The portal themes every button with very specific rules, so these need to be at least as specific. */
+html body #app#app#app#app#app#app .bg-wrap button,html body #app#app#app#app#app#app .bg-page .bg-remind button,html body #app#app#app#app#app#app .bg-page .bg-new button{-webkit-text-fill-color:currentColor!important}
+html body #app#app#app#app#app#app .bg-remind button{background:#062B72!important;color:#fff!important;border:0!important}
+html body #app#app#app#app#app#app .bg-new button{background:#E0A830!important;color:#071F4D!important;border:0!important}
+html body #app#app#app#app#app#app .bg-remind button.bg-alt{background:#fff!important;color:#062B72!important;border:1px solid #062B72!important}
+html body #app#app#app#app#app#app .bg-remind button.bg-link{width:auto;min-height:0;padding:0!important;background:none!important;box-shadow:none!important;color:#062B72!important;text-decoration:underline}
