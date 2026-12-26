@@ -2,8 +2,17 @@ name: Share reminders
 
 on:
   schedule:
-    - cron: '0 6 * * 1,4'
+    # Share reminders: 8:00 am Uganda (starts early to absorb GitHub's delays).
+    - cron: '30 4 * * *'
+    # Administrator reminders: every two hours, 10:00 am to 8:00 pm Uganda.
+    - cron: '0 7-17/2 * * *'
   workflow_dispatch:
+    inputs:
+      what:
+        description: 'admin = reminders written in the portal; shares = share reminder to every member'
+        type: choice
+        options: [admin, shares]
+        default: admin
 
 permissions:
   contents: read
@@ -12,11 +21,24 @@ jobs:
   send:
     runs-on: ubuntu-latest
     steps:
+      - name: Wait until 8:00 am Uganda time
+        if: github.event.schedule == '30 4 * * *'
+        run: |
+          wait=$(( $(date -u -d '05:00' +%s) - $(date -u +%s) ))
+          if [ "$wait" -gt 0 ]; then sleep "$wait"; fi
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
         with:
           node-version: 20
       - run: npm install --prefix tools/reminders --no-audit --no-fund
-      - run: node tools/reminders/send.js
+      - name: Share reminders
+        if: github.event.schedule == '30 4 * * *' || inputs.what == 'shares'
+        run: node tools/reminders/send.js
         env:
+          MODE: shares
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+      - name: Administrator reminders
+        run: node tools/reminders/send.js
+        env:
+          MODE: admin
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
