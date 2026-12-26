@@ -50,6 +50,10 @@ describe('Community rules', () => {
     await assertSucceeds(addDoc(collection(db('ann'), 'messages'), M('ann', 'bob', 'see attached', F('file', { fileName: 'a.pdf', fileType: 'application/pdf', fileUrl: 'db:def456', filePath: 'msgFiles/def456' }))));
   });
   it('member can send when the app holds an older spelling of the recipient name', async () => assertSucceeds(addDoc(collection(db('ann'), 'messages'), { ...M('ann', 'bob', 'hello'), toName: 'Bob (old name)' })));
+  it('member and Auditor can message each other', async () => {
+    await assertSucceeds(addDoc(collection(db('ann'), 'messages'), M('ann', 'aud', 'hello', F('file', { fileName: 'a.pdf', fileType: 'application/pdf' }))));
+    await assertSucceeds(addDoc(collection(db('aud'), 'messages'), M('aud', 'ann', 'received')));
+  });
   it('rejects bad attachment messages', async () => {
     const add = x => addDoc(collection(db('ann'), 'messages'), x);
     await assertFails(add(M('ann', 'bob', '', {})));                                                              // empty and no attachment
@@ -63,10 +67,9 @@ describe('Community rules', () => {
     await assertFails(add(M('ann', 'bob', '', { fileUrl: 'db:abc123' })));                                               // file fields without kind
     await assertFails(add(M('ann', 'bob', '', F('audio', { extra: 'x' }))));                                      // unknown key
   });
-  it('rejects messages to self, to pending members or auditors, as someone else, empty or too long', async () => {
+  it('rejects messages to self, to pending members, as someone else, empty or too long', async () => {
     await assertFails(addDoc(collection(db('ann'), 'messages'), M('ann', 'ann', 'hello')));
     await assertFails(addDoc(collection(db('ann'), 'messages'), M('ann', 'pen', 'hello')));
-    await assertFails(addDoc(collection(db('ann'), 'messages'), M('ann', 'aud', 'hello')));
     await assertFails(addDoc(collection(db('ann'), 'messages'), M('bob', 'ann', 'hello')));
     await assertFails(addDoc(collection(db('ann'), 'messages'), M('ann', 'bob', '')));
     await assertFails(addDoc(collection(db('ann'), 'messages'), M('ann', 'bob', 'x'.repeat(501))));
@@ -116,7 +119,7 @@ describe('Community rules', () => {
     await assertFails(setDoc(doc(db('ann'), 'pushTokens', T), { uid: 'ann', updatedAt: new Date() }));
     await assertFails(setDoc(doc(db('ann'), 'pushTokens', T), { uid: 'ann', updatedAt: serverTimestamp(), extra: 1 }));
     await assertFails(setDoc(doc(db('ann'), 'pushTokens', 'short'), { uid: 'ann', updatedAt: serverTimestamp() }));
-    await assertFails(setDoc(doc(db('aud'), 'pushTokens', 'tok_aud_abcdefghijklmnopqrstuvwxyz'), { uid: 'aud', updatedAt: serverTimestamp() }));
+    await assertSucceeds(setDoc(doc(db('aud'), 'pushTokens', 'tok_aud_abcdefghijklmnopqrstuvwxyz'), { uid: 'aud', updatedAt: serverTimestamp() }));
     await assertFails(setDoc(doc(db('pen'), 'pushTokens', 'tok_pen_abcdefghijklmnopqrstuvwxyz'), { uid: 'pen', updatedAt: serverTimestamp() }));
     // shared phone: the next person to sign in takes the token over; the previous owner then loses access
     await assertSucceeds(setDoc(doc(db('bob'), 'pushTokens', T), { uid: 'bob', updatedAt: serverTimestamp() }));
@@ -145,7 +148,7 @@ describe('Community rules', () => {
     await assertSucceeds(setDoc(doc(db('ann'), 'roster', 'ann'), { name: 'ANN', updatedAt: serverTimestamp() }));
     await assertFails(setDoc(doc(db('ann'), 'roster', 'bob'), { name: 'BOB', updatedAt: serverTimestamp() }));
     await assertFails(setDoc(doc(db('ann'), 'roster', 'ann'), { name: 'Other', updatedAt: serverTimestamp() }));
-    await assertFails(setDoc(doc(db('aud'), 'roster', 'aud'), { name: 'AUD', updatedAt: serverTimestamp() }));
+    await assertSucceeds(setDoc(doc(db('aud'), 'roster', 'aud'), { name: 'AUD', updatedAt: serverTimestamp() }));
     await assertSucceeds(getDoc(doc(db('bob'), 'roster', 'ann')));
   });
 });

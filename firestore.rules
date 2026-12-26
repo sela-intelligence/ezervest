@@ -1491,7 +1491,7 @@ service cloud.firestore {
         && request.resource.data.keys().hasAll(['name', 'updatedAt'])
         && request.resource.data.updatedAt == request.time
         && (
-          (activeNonAuditor() && role() != 'admin' && uid == request.auth.uid
+          (active() && role() != 'admin' && uid == request.auth.uid
             && request.resource.data.name == mname())
           || ((isAdmin() || (active() && role() in ['cfo', 'secretary', 'auditor', 'cio']))
             && uid != request.auth.uid
@@ -1506,7 +1506,7 @@ service cloud.firestore {
     // Chat attachments kept in the database (free plan). Only the sender and recipient (and the administrator) can read them.
     match /msgFiles/{file} {
       allow read: if isAdmin() || signedIn() && (resource.data.from == request.auth.uid || resource.data.to == request.auth.uid);
-      allow create: if activeNonAuditor()
+      allow create: if active()
         && request.resource.data.keys().hasOnly(['from', 'to', 'type', 'size', 'parts', 'createdAt'])
         && request.resource.data.from == request.auth.uid
         && request.resource.data.to is string
@@ -1519,7 +1519,7 @@ service cloud.firestore {
         allow read: if isAdmin() || signedIn()
           && (get(/databases/$(database)/documents/msgFiles/$(file)).data.from == request.auth.uid
               || get(/databases/$(database)/documents/msgFiles/$(file)).data.to == request.auth.uid);
-        allow create: if activeNonAuditor() && part.matches('[0-5]')
+        allow create: if active() && part.matches('[0-5]')
           && get(/databases/$(database)/documents/msgFiles/$(file)).data.from == request.auth.uid
           && request.resource.data.keys().hasOnly(['data'])
           && request.resource.data.data is bytes && request.resource.data.data.size() <= 900000;
@@ -1531,7 +1531,7 @@ service cloud.firestore {
       allow read: if isAdmin() || signedIn() && (resource.data.from == request.auth.uid || resource.data.to == request.auth.uid);
       // Text messages, plus voice notes and file attachments. An attachment message carries kind ('audio' or 'file') and the
       // file fields; the file itself lives in the database under msgFiles/{id} (see above). Max 5 MB.
-      allow create: if activeNonAuditor()
+      allow create: if active()
         && request.resource.data.keys().hasOnly(['from', 'fromName', 'to', 'toName', 'body', 'createdAt', 'kind', 'fileUrl', 'filePath', 'fileName', 'fileType', 'fileSize', 'duration'])
         && request.resource.data.keys().hasAll(['from', 'fromName', 'to', 'toName', 'body', 'createdAt'])
         && request.resource.data.from == request.auth.uid
@@ -1539,7 +1539,6 @@ service cloud.firestore {
         && request.resource.data.to is string && request.resource.data.to != request.auth.uid
         && exists(/databases/$(database)/documents/members/$(request.resource.data.to))
         && get(/databases/$(database)/documents/members/$(request.resource.data.to)).data.status == 'active'
-        && get(/databases/$(database)/documents/members/$(request.resource.data.to)).data.role != 'auditor'
         // toName is only a display label (the app may hold an older spelling of the name); 'to' decides who receives it.
         && request.resource.data.toName is string && request.resource.data.toName.size() >= 1 && request.resource.data.toName.size() <= 120
         && request.resource.data.body is string && request.resource.data.body.size() <= 500
@@ -1560,14 +1559,14 @@ service cloud.firestore {
         && request.resource.data.createdAt == request.time;
       // Receipts: only the recipient may add deliveredAt (their portal received it) and readAt (they opened it), each once.
       // Nothing else on a message can ever change, and the sender cannot set either.
-      allow update: if activeNonAuditor() && resource.data.to == request.auth.uid
+      allow update: if active() && resource.data.to == request.auth.uid
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['deliveredAt', 'readAt'])
         && (!('deliveredAt' in request.resource.data.diff(resource.data).affectedKeys())
             || (!('deliveredAt' in resource.data) && request.resource.data.deliveredAt == request.time))
         && (!('readAt' in request.resource.data.diff(resource.data).affectedKeys())
             || (!('readAt' in resource.data) && request.resource.data.readAt == request.time));
       // Editing: the sender may change only the text of their own message; it is stamped as edited.
-      allow update: if activeNonAuditor() && resource.data.from == request.auth.uid
+      allow update: if active() && resource.data.from == request.auth.uid
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['body', 'editedAt'])
         && request.resource.data.body is string
         && request.resource.data.body.size() >= 1 && request.resource.data.body.size() <= 500
@@ -1579,7 +1578,7 @@ service cloud.firestore {
     // Read by the Cloud Function (admin SDK, bypasses rules) to wake the recipient's device.
     match /pushTokens/{token} {
       allow read: if isAdmin() || signedIn() && resource.data.uid == request.auth.uid;
-      allow create, update: if activeNonAuditor()
+      allow create, update: if active()
         && token.size() >= 20 && token.size() <= 400
         && request.resource.data.keys().hasOnly(['uid', 'updatedAt'])
         && request.resource.data.keys().hasAll(['uid', 'updatedAt'])
