@@ -14,10 +14,10 @@ const db = { collection: c => ({
 }) };
 const messaging = { sendEachForMulticast: async m => { pushed.push(m); return { responses: [{ success: true }, { success: false, error: { code: 'messaging/registration-token-not-registered' } }] }; } };
 run(db, messaging, () => 'now').then(out => {
-  assert.deepStrictEqual(Object.keys(written), ['notices/reminder_a']);
-  assert.strictEqual(written['notices/reminder_a'].title, 'Share reminder: UGX 25,000 remaining');
+  assert.deepStrictEqual(Object.keys(written), []);
+  assert.strictEqual(pushed[0].data.title, 'Share reminder: UGX 25,000 remaining');
   assert.deepStrictEqual(out, { members: 1, sent: 1, failed: 1, removed: 1 });
-  assert.deepStrictEqual(removed, ['dead']);
+  assert.deepStrictEqual(removed, ['reminder_a', 'dead']);
   assert.strictEqual(pushed[0].data.type, 'reminder');
   console.log('reminders-check: passed');
 }).catch(e => { console.error(e); process.exit(1); });
