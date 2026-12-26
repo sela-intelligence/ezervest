@@ -132,3 +132,5 @@ html body #app#app#app#app#app#app#app#app#app#app .np-page .np-net-grid .np-net
 html body #app#app#app#app#app#app#app#app#app#app .np-page .np-net-grid .np-net-logo img{width:84px;height:84px;object-fit:cover;border-radius:20px;box-shadow:0 7px 14px rgba(4,26,74,.18)}
 html body #app#app#app#app#app#app#app#app#app#app .np-page .np-net-grid .np-net-logo img[hidden]{display:none}
 html body #app#app#app#app#app#app#app#app#app#app .np-page .np-net-name{font-size:14px;font-weight:700;color:#041A4A;-webkit-text-fill-color:#041A4A}
+html body #app#app#app#app#app#app#app#app#app#app .np-page .np-net-grid .np-net-logo img[src*="airtel"]{object-position:center top}
+html body #app#app#app#app#app#app#app#app#app#app .np-page .np-net-grid .np-net-logo img[src*="airtel"]{box-sizing:border-box;padding:6px 0 2px;object-fit:contain;object-position:center;background:#ee1c25}

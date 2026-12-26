@@ -78,3 +78,20 @@ html body #app#app#app#app#app#app .bg-page.bx button.bx-latest small{font-size:
 html body #app#app#app#app#app#app .bg-page.bx button.bx-board{width:100%;padding:13px!important;border:1px solid #062B72!important;border-radius:14px!important;background:#fff!important;color:#062B72!important;font-weight:700!important;cursor:pointer}
 #app .row.ae-row{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
 #app .ae-row .ae-acts{display:flex;flex-wrap:wrap;gap:8px}
+
+/* Tabs, medal gallery and experience page */
+html body #app#app#app#app#app#app#app .bg-page.bx .bx-tabs{display:flex;gap:4px;margin:0 0 14px;padding:4px;border-radius:99px;background:#E8EEF9}
+html body #app#app#app#app#app#app#app .bg-page.bx .bx-tabs button{flex:1;min-height:42px;margin:0;padding:8px;border:0!important;border-radius:99px;background:none!important;box-shadow:none!important;color:#062B72!important;-webkit-text-fill-color:#062B72!important;font-weight:700}
+html body #app#app#app#app#app#app#app .bg-page.bx .bx-tabs button[aria-pressed="true"]{background:#062B72!important;color:#fff!important;-webkit-text-fill-color:#fff!important}
+html body #app#app#app#app#app#app#app .bg-page.bx .bx-card{display:block;width:100%;box-sizing:border-box;margin:0 0 12px;padding:16px;border:1px solid #E3E9F5!important;border-radius:20px;background:#fff!important;box-shadow:none!important;color:#041A4A!important;-webkit-text-fill-color:#041A4A!important;text-align:left}
+html body #app#app#app#app#app#app#app .bg-page.bx .bx-card h2{margin:0;font-size:20px;color:#041A4A!important}
+html body #app#app#app#app#app#app#app .bg-page.bx .bx-card .bx-body{padding:14px 0 0}
+html body #app#app#app#app#app#app#app .bg-page.bx .bx-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+html body #app#app#app#app#app#app#app .bg-page.bx .bx-medal{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;margin:0;padding:10px 4px;border:0!important;border-radius:16px;background:#F3F6FC!important;box-shadow:none!important;color:#041A4A!important;-webkit-text-fill-color:#041A4A!important}
+html body #app#app#app#app#app#app#app .bg-page.bx .bx-medal .bg-medal{width:56px;height:56px}
+html body #app#app#app#app#app#app#app .bg-page.bx .bx-medal b{font-size:12px;line-height:1.3;text-align:center;overflow-wrap:anywhere}
+html body #app#app#app#app#app#app#app .bg-page.bx .bx-medal.locked{opacity:.45;filter:grayscale(1)}
+html body #app#app#app#app#app#app#app .bg-page.bx .bx-mine small{display:block;margin-bottom:4px;font-weight:700;color:#8A6410;-webkit-text-fill-color:#8A6410}
+html body #app#app#app#app#app#app#app .bg-page.bx .bx-mine span{white-space:pre-line;overflow-wrap:anywhere}
+html body #app#app#app#app#app#app#app .bg-page.bx .bx-back{margin:0 0 12px}
+html body #app#app#app#app#app#app#app .bg-page.bx .bx-board{margin-top:10px}
