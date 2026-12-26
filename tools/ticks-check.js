@@ -4,7 +4,7 @@ const src=fs.readFileSync(__dirname+'/../js/community.js','utf8');
 const a=src.indexOf('function cmTick'),b=src.indexOf('function cmMsgRedraw');
 const code=src.slice(a,b);
 const batches=[];
-const ctx={U:{uid:'ann'},me:{role:'member'},cmCanSocial:()=>true,tab:'com',cmTab:'home',cmThread:'',document:{hidden:false},TS:()=>'TS',console,
+const ctx={U:{uid:'ann'},me:{role:'member'},cmCanSocial:()=>true,cmCanMsg:()=>true,tab:'com',cmTab:'home',cmThread:'',document:{hidden:false},TS:()=>'TS',console,
  db:{batch:()=>{const ups=[];const bt={update:(ref,u)=>{ups.push([ref.id,u])},commit:()=>{batches.push(ups);return Promise.resolve()}};return bt},collection:()=>({doc:id=>({id})})}};
 vm.createContext(ctx);vm.runInContext(code+'\nthis.X={cmTick,cmReceipts,setTo:v=>{cmMsgTo=v},rc:cmRcpt};',ctx);
 const X=ctx.X;let ok=0,bad=0;const T=(n,c)=>{c?ok++:(bad++,console.log('FAIL',n))};
