@@ -1,5 +1,17 @@
 # Changelog
 
+## v29.47 (2026-12-26) - Share books
+- Share button sends a summary, a link to the book and the Ezervest hashtags. The Administrator can edit summaries. No rules change.
+
+## v29.46 (2026-12-26) - Support removed from Services
+- Members use Ask an office instead. The CFO and Auditor question screens are unchanged.
+
+## v29.45 (2026-12-26) - Services screen
+- Removed the "Your account" banner.
+
+## v29.44 (2026-12-26) - Knowledge library redesigned
+- Book shelf with covers, Books and Member notes tabs, one search for both, brand colours only. No rules change.
+
 ## v29.43 (2026-12-26) - Badges page redesigned
 - Overview, Collection and My notes tabs; medal gallery; each experience on its own page. Badge rules unchanged.
 
