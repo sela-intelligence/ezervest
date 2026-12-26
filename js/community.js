@@ -587,7 +587,18 @@ const CM_ICO={clip:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" 
  check:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5 10 17.5 19 7"/></svg>'};
 const cmSize=b=>b<1024?b+' B':b<1048576?Math.round(b/1024)+' KB':(b/1048576).toFixed(1)+' MB';
 const cmDur=s=>{s=Math.max(0,Math.round(s||0));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
-const cmUrlOk=u=>typeof u==='string'&&/^https:\/\/firebasestorage\.googleapis\.com\//.test(u);
+const cmUrlOk=u=>typeof u==='string'&&/^(https:\/\/firebasestorage\.googleapis\.com\/|blob:|db:[A-Za-z0-9]+$)/.test(u);
+const cmBlobs={};
+function cmFetch(id,type){
+ if(!cmBlobs[id]){const ref=db.collection('msgFiles').doc(id);
+  cmBlobs[id]={p:ref.get().then(async f=>{const all=[];for(let i=0;i<f.data().parts;i++)all.push((await ref.collection('parts').doc(String(i)).get()).data().data.toUint8Array());
+   return cmBlobs[id].url=URL.createObjectURL(new Blob(all,{type}))}).catch(e=>{delete cmBlobs[id];throw e})}}
+ return cmBlobs[id].p;
+}
+async function cmOpenFile(b){
+ try{const a=document.createElement('a');a.href=await cmFetch(b.dataset.id,b.dataset.t);a.download=b.dataset.n;document.body.appendChild(a);a.click();a.remove()}
+ catch(e){note('cmdmm','Could not open the file. Check your connection and try again.')}
+}
 function cmPrev(m){
  if(m.kind==='audio')return '🎤 Voice message'+(m.duration?' ('+cmDur(m.duration)+')':'');
  if(m.kind==='file')return (/^image\//.test(m.fileType||'')?'📷 Photo':'📎 '+(m.fileName||'File'))+(m.body?': '+m.body:'');
@@ -595,6 +606,12 @@ function cmPrev(m){
 }
 function cmBody(m){
  let h='';
+ if(m.kind&&cmUrlOk(m.fileUrl)&&m.fileUrl.startsWith('db:')){
+  const id=m.fileUrl.slice(3),media=m.kind==='audio'||/^image\//.test(m.fileType||'');
+  if(!media){const n=esc(m.fileName||'File');return `<button type="button" class="cc-file" style="border:0;width:100%;text-align:left;font:inherit" data-id="${id}" data-n="${n}" data-t="${esc(m.fileType||'')}" onclick="cmOpenFile(this)"><span class="cc-fi" aria-hidden="true">${esc((m.fileName||'').split('.').pop().slice(0,4).toUpperCase())}</span><span class="cc-cn"><b>${n}</b><small>${cmSize(m.fileSize||0)} · tap to save</small></span></button>`+(m.body?`<p>${esc(m.body)}</p>`:'')}
+  if(cmBlobs[id]&&cmBlobs[id].url)m=Object.assign({},m,{fileUrl:cmBlobs[id].url});
+  else{if(!cmBlobs[id])cmFetch(id,m.fileType).then(()=>cmMsgRedraw(),()=>{});return `<p class="cc-gone">${esc(cmPrev(m))} (loading…)</p>`}
+ }
  if(m.kind&&cmUrlOk(m.fileUrl)){
   const u=esc(m.fileUrl),n=esc(m.fileName||'File');
   if(m.kind==='audio')h=`<div class="cc-au"><audio controls preload="none" src="${u}" aria-label="Voice message"></audio><small>${cmDur(m.duration)}</small></div>`;
@@ -656,9 +673,9 @@ async function cmSend(){
 }
 
 /* ---------- Voice messages and attachments ----------
-   Files go to Storage (message-files/{my uid}/...), then the message is saved with kind 'audio' or 'file' and a download link.
-   Limits (also enforced by storage.rules and firestore.rules): 10 MB, voice notes up to 5 minutes. */
-const CM_MAX=10*1024*1024,CM_EXT={pdf:'application/pdf',doc:'application/msword',docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',xls:'application/vnd.ms-excel',xlsx:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',ppt:'application/vnd.ms-powerpoint',pptx:'application/vnd.openxmlformats-officedocument.presentationml.presentation',txt:'text/plain',csv:'text/csv',jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',gif:'image/gif',webp:'image/webp',heic:'image/heic',heif:'image/heif'};
+   Files are saved in the database (msgFiles/{id}), then the message is saved with kind 'audio' or 'file' and a download link.
+   Limits (also enforced by firestore.rules): 5 MB, voice notes up to 5 minutes. */
+const CM_MAX=5*1024*1024,CM_PART=900000,CM_EXT={pdf:'application/pdf',doc:'application/msword',docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',xls:'application/vnd.ms-excel',xlsx:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',ppt:'application/vnd.ms-powerpoint',pptx:'application/vnd.openxmlformats-officedocument.presentationml.presentation',txt:'text/plain',csv:'text/csv',jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',gif:'image/gif',webp:'image/webp',heic:'image/heic',heif:'image/heif'};
 const CM_OK=/^(image\/(jpeg|png|gif|webp|heic|heif)|application\/(pdf|msword|vnd\.ms-(excel|powerpoint)|vnd\.openxmlformats-officedocument\.(wordprocessingml\.document|spreadsheetml\.sheet|presentationml\.presentation))|text\/(plain|csv))$/;
 let cmAtt=null,cmRec=null,cmDirty=false;
 const cmMime=f=>{let t=(f.type||'').split(';')[0];if(!CM_OK.test(t))t=CM_EXT[(f.name.split('.').pop()||'').toLowerCase()]||t;return t};
@@ -674,7 +691,7 @@ function cmPick(inp){
  const f=inp.files&&inp.files[0];inp.value='';if(!f||cmBusy)return;
  const t=cmMime(f);
  if(!CM_OK.test(t)){note('cmdmm','That file type is not supported. Send a photo, PDF, Word, Excel, PowerPoint or text file.');return}
- if(f.size<1||f.size>CM_MAX){note('cmdmm','That file is too large. The limit is 10 MB.');return}
+ if(f.size<1||f.size>CM_MAX){note('cmdmm','That file is too large. The limit is 5 MB.');return}
  if(cmAtt)cmAttClear();
  cmAtt={file:f,name:f.name,size:f.size,type:t,kind:'file'};cmAttUi();cmFit();if($('cmdmm'))$('cmdmm').textContent='';
  const el=$('cmdm');if(el&&window.matchMedia&&matchMedia('(pointer:fine)').matches)el.focus();
@@ -685,13 +702,12 @@ async function cmDeliver(){
  const el=$('cmdm'),cap=a.kind==='audio'?'':((el?el.value:cmDr[to]||'').trim().slice(0,500));
  try{
   const nm=(cmConvs().find(c=>c.id===to)||cmPeople().find(p=>p.id===to)||{}).name;if(!nm)throw'Could not find that member.';
-  if(!storage)throw'Attachments are not available right now.';
   cmBusy=true;cmUpUi(0);if($('cmdmm'))$('cmdmm').textContent='';
-  const path='message-files/'+U.uid+'/'+Date.now()+'-'+Math.random().toString(36).slice(2,8)+'-'+a.name.replace(/[^\w.\-]+/g,'_').slice(-60),
-   task=storage.ref(path).put(a.file,{contentType:a.type});
-  await new Promise((res,rej)=>task.on('state_changed',sn=>cmUpUi(Math.round(100*sn.bytesTransferred/Math.max(1,sn.totalBytes))),rej,res));
-  const url=await task.snapshot.ref.getDownloadURL(),
-   d={from:U.uid,fromName:me.name,to,toName:nm,body:cap,createdAt:TS(),kind:a.kind,fileUrl:url,filePath:path,fileName:a.name.slice(0,150),fileType:a.type,fileSize:a.size};
+  /* Free plan: the file is kept in the database, in pieces (msgFiles/{id}/parts), readable only by sender and recipient. */
+  const ref=db.collection('msgFiles').doc(),bytes=new Uint8Array(await a.file.arrayBuffer()),parts=Math.ceil(bytes.length/CM_PART);
+  await ref.set({from:U.uid,to,type:a.type,size:bytes.length,parts,createdAt:TS()});
+  for(let i=0;i<parts;i++){await ref.collection('parts').doc(String(i)).set({data:firebase.firestore.Blob.fromUint8Array(bytes.slice(i*CM_PART,(i+1)*CM_PART))});cmUpUi(Math.round(100*(i+1)/parts))}
+  const d={from:U.uid,fromName:me.name,to,toName:nm,body:cap,createdAt:TS(),kind:a.kind,fileUrl:'db:'+ref.id,filePath:'msgFiles/'+ref.id,fileName:a.name.slice(0,150),fileType:a.type,fileSize:bytes.length};
   if(a.kind==='audio')d.duration=a.duration;
   cmForce=true;await db.collection('messages').add(d);
   cmUpUi(-1);cmAttClear();cmDr[to]='';const e2=$('cmdm');if(e2&&cmThread===to){e2.value='';cmFit()}
