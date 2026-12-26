@@ -48,12 +48,35 @@ async function run(db, messaging, stamp, dry) {
   }
   return out;
 }
-module.exports = { run, toGo };
+/* Reminders the Administrator wrote in the portal (collection adminReminders). */
+async function runAdmin(db, messaging, stamp) {
+  const queued = await db.collection('adminReminders').where('status', '==', 'queued').get();
+  if (!queued.docs.length) return { reminders: 0, sent: 0 };
+  const [members, tokens] = await Promise.all([db.collection('members').where('status', '==', 'active').get(), db.collection('pushTokens').get()]);
+  const active = new Set(members.docs.filter(m => m.data().role !== 'auditor').map(m => m.id));
+  let total = 0;
+  for (const r of queued.docs) {
+    const d = r.data();
+    const list = tokens.docs.filter(t => active.has(t.data().uid) && (d.to === 'all' || t.data().uid === d.to)).map(t => t.id);
+    let sent = 0;
+    for (let i = 0; i < list.length; i += 500) {
+      const res = await messaging.sendEachForMulticast({ tokens: list.slice(i, i + 500), data: { type: 'reminder', tag: 'ez-admin-' + r.id, title: String(d.title), body: String(d.body) }, webpush: { headers: { Urgency: 'high', TTL: '86400' } } });
+      sent += res.responses.filter(x => x.success).length;
+    }
+    await db.collection('adminReminders').doc(r.id).update({ status: 'sent', sent, sentAt: stamp() });
+    total += sent;
+  }
+  return { reminders: queued.docs.length, sent: total };
+}
+module.exports = { run, runAdmin, toGo };
 
 if (require.main === module) {
   const admin = require('firebase-admin');
   if (!process.env.FIREBASE_SERVICE_ACCOUNT) { console.error('The FIREBASE_SERVICE_ACCOUNT secret is missing.'); process.exit(1); }
   admin.initializeApp({ credential: admin.credential.cert(JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT)) });
-  run(admin.firestore(), admin.messaging(), () => admin.firestore.FieldValue.serverTimestamp(), process.env.DRY_RUN === '1')
-    .then(o => console.log(o)).catch(e => { console.error(e); process.exit(1); });
+  const db = admin.firestore(), messaging = admin.messaging(), stamp = () => admin.firestore.FieldValue.serverTimestamp(), mode = process.env.MODE || 'admin';
+  (async () => {
+    if (mode === 'shares') console.log(await run(db, messaging, stamp, process.env.DRY_RUN === '1'));
+    else console.log(await runAdmin(db, messaging, stamp));
+  })().catch(e => { console.error(e); process.exit(1); });
 }
