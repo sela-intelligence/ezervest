@@ -1,5 +1,10 @@
 # Changelog
 
+## v29.39 (2026-12-26) - Membership experiences
+- Each badge opens a new experience: story, lesson, weekly action and a private note.
+- The badges page shows when each badge was earned; the next-experience button opens NowPay Save.
+- The Administrator can add experiences. **Publish `firestore.rules`** (required).
+
 ## v29.38 (2026-12-26) - Menu tidy-up
 - Sign out moved from the top bar to the bottom of the menu. The menu heading (logo and close button) is removed.
 

@@ -1716,6 +1716,19 @@ service cloud.firestore {
       }
     }
 
+    // Membership experiences added by the Administrator, and each member's private notes.
+    match /experiences/{n} {
+      allow read: if isAdmin() || active();
+      allow create, update, delete: if isAdmin();
+    }
+    match /experienceNotes/{uid} {
+      allow read: if signedIn() && uid == request.auth.uid;
+      allow create, update: if signedIn() && uid == request.auth.uid && active()
+        && request.resource.data.keys().hasOnly(['notes', 'updatedAt'])
+        && request.resource.data.notes is map && request.resource.data.notes.size() <= 1000;
+      allow delete: if isAdmin() || (signedIn() && uid == request.auth.uid);
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }
