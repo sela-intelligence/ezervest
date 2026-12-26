@@ -74,6 +74,6 @@ function enhance(){
 }
 const oldRender=render;render=function(){const r=oldRender.apply(this,arguments);try{enhance()}catch(e){console.warn('office-2100',e)}return r};
 const oldGo=goTab;goTab=function(){const a=arguments;
-  if(document.startViewTransition&&!matchMedia('(prefers-reduced-motion:reduce)').matches)document.startViewTransition(()=>oldGo.apply(this,a));
+  if(document.startViewTransition&&!matchMedia('(prefers-reduced-motion:reduce)').matches){const v=document.startViewTransition(()=>oldGo.apply(this,a));/* a quick second tap skips the animation; that must not count as a loading failure */v.ready.catch(()=>{});v.finished.catch(()=>{})}
   else return oldGo.apply(this,a)};
 })();

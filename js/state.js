@@ -26,7 +26,7 @@ auth.onAuthStateChanged(async u=>{if(window.__roleWatch){try{window.__roleWatch(
 window.__ezervestBootReady=true;try{console.info('Ezervest: state.js started (Firebase ready)')}catch(e){}
 let workspaceDrawerOpen=false;
 const OVERVIEW_TABS=new Set(['home','twin','ovMoney','ovProgress','ovServices']);
-const MEMBER_ONLY_TABS=new Set(['twin','ovMoney','ovProgress','ovServices','home','nowpay','stm','inv','shr','rec','dcs','vote','resView','com','lib','voice','ppl','inb','cal','minutes','yr','prof','myCerts','proDev','menu','aud']);
+const MEMBER_ONLY_TABS=new Set(['experience','twin','ovMoney','ovProgress','ovServices','home','nowpay','stm','inv','shr','rec','dcs','vote','resView','com','lib','voice','ppl','inb','cal','minutes','yr','prof','myCerts','proDev','menu','aud']);
 const PD_ICONS={doc:'<path d="M7 3.5h7l4 4V20a.5.5 0 0 1-.5.5h-10.5a.5.5 0 0 1-.5-.5V4a.5.5 0 0 1 .5-.5z"/><path d="M14 3.5V8h4M9 12.5h6M9 16h6"/>',grow:'<path d="M3.5 17l6-6 4 4 7-8"/><path d="M15.5 7h5v5"/>',chart:'<path d="M5 20v-6M12 20V5M19 20v-10"/><path d="M2.5 20.5h19"/>',heart:'<path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.3 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/>'};
 const I2=(n,z)=>`<svg viewBox="0 0 24 24" width="${z||20}" height="${z||20}" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${PD_ICONS[n]||''}</svg>`;
 /* ===== Professional Development (private to each member) ===== */
