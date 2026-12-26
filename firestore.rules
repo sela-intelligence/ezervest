@@ -1530,7 +1530,7 @@ service cloud.firestore {
     match /messages/{id} {
       allow read: if isAdmin() || signedIn() && (resource.data.from == request.auth.uid || resource.data.to == request.auth.uid);
       // Text messages, plus voice notes and file attachments. An attachment message carries kind ('audio' or 'file') and the
-      // file fields; the file itself lives in Storage under message-files/{sender uid}/ (see storage.rules). Max 10 MB.
+      // file fields; the file itself lives in the database under msgFiles/{id} (see above). Max 5 MB.
       allow create: if activeNonAuditor()
         && request.resource.data.keys().hasOnly(['from', 'fromName', 'to', 'toName', 'body', 'createdAt', 'kind', 'fileUrl', 'filePath', 'fileName', 'fileType', 'fileSize', 'duration'])
         && request.resource.data.keys().hasAll(['from', 'fromName', 'to', 'toName', 'body', 'createdAt'])
@@ -1540,7 +1540,8 @@ service cloud.firestore {
         && exists(/databases/$(database)/documents/members/$(request.resource.data.to))
         && get(/databases/$(database)/documents/members/$(request.resource.data.to)).data.status == 'active'
         && get(/databases/$(database)/documents/members/$(request.resource.data.to)).data.role != 'auditor'
-        && request.resource.data.toName == get(/databases/$(database)/documents/members/$(request.resource.data.to)).data.name
+        // toName is only a display label (the app may hold an older spelling of the name); 'to' decides who receives it.
+        && request.resource.data.toName is string && request.resource.data.toName.size() >= 1 && request.resource.data.toName.size() <= 120
         && request.resource.data.body is string && request.resource.data.body.size() <= 500
         && (request.resource.data.body.size() >= 1 || request.resource.data.keys().hasAny(['kind']))
         && (!request.resource.data.keys().hasAny(['kind', 'fileUrl', 'filePath', 'fileName', 'fileType', 'fileSize', 'duration'])

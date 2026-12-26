@@ -49,6 +49,7 @@ describe('Community rules', () => {
     await assertSucceeds(addDoc(collection(db('ann'), 'messages'), M('ann', 'bob', '', { ...F('audio'), duration: 12 })));
     await assertSucceeds(addDoc(collection(db('ann'), 'messages'), M('ann', 'bob', 'see attached', F('file', { fileName: 'a.pdf', fileType: 'application/pdf', fileUrl: 'db:def456', filePath: 'msgFiles/def456' }))));
   });
+  it('member can send when the app holds an older spelling of the recipient name', async () => assertSucceeds(addDoc(collection(db('ann'), 'messages'), { ...M('ann', 'bob', 'hello'), toName: 'Bob (old name)' })));
   it('rejects bad attachment messages', async () => {
     const add = x => addDoc(collection(db('ann'), 'messages'), x);
     await assertFails(add(M('ann', 'bob', '', {})));                                                              // empty and no attachment
@@ -69,7 +70,6 @@ describe('Community rules', () => {
     await assertFails(addDoc(collection(db('ann'), 'messages'), M('bob', 'ann', 'hello')));
     await assertFails(addDoc(collection(db('ann'), 'messages'), M('ann', 'bob', '')));
     await assertFails(addDoc(collection(db('ann'), 'messages'), M('ann', 'bob', 'x'.repeat(501))));
-    await assertFails(addDoc(collection(db('ann'), 'messages'), M('ann', 'bob', 'hi', { toName: 'WRONG' })));
   });
   it('only the sender and recipient can read a message; nobody can edit or delete', async () => {
     await assertSucceeds(getDoc(doc(db('ann'), 'messages', 'm1')));
