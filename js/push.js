@@ -1,7 +1,7 @@
 /* Message alerts when the portal is closed (web push). Dormant until EZ_VAPID_KEY is set.
    Firebase console > Project settings > Cloud Messaging > Web configuration > Web Push certificates > Generate key pair,
    then paste the PUBLIC key between the quotes below. Also deploy functions/ (see functions/index.js). */
-const EZ_VAPID_KEY='';
+const EZ_VAPID_KEY='BIzEM76tZyle2IocPwp0c6drBQg9bYKl0vbqL4tsjFqw82sPUiUlGt1bRpBeIGXk4eliQVuRkwvV4La_3p6FEXk';
 const pushBrowserOk=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
 const pushSupported=()=>!!EZ_VAPID_KEY&&pushBrowserOk()&&!!me&&me.status==='active'&&me.role!=='auditor';
 const pushOffKey=()=>'ez_push_off_'+(U?U.uid:'');
