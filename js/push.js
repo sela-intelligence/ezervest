@@ -3,7 +3,7 @@
    then paste the PUBLIC key between the quotes below. Also deploy functions/ (see functions/index.js). */
 const EZ_VAPID_KEY='BIzEM76tZyle2IocPwp0c6drBQg9bYKl0vbqL4tsjFqw82sPUiUlGt1bRpBeIGXk4eliQVuRkwvV4La_3p6FEXk';
 /* Free sender: the address of the Cloudflare Worker in workers/push-worker.js, e.g. 'https://ezervest-push.NAME.workers.dev'. */
-const EZ_PUSH_URL='';
+const EZ_PUSH_URL='https://ezervest-push.kehosea7.workers.dev';
 function pushSend(ref){
  if(!EZ_PUSH_URL||!ref||!ref.id)return;
  auth.currentUser.getIdToken().then(t=>fetch(EZ_PUSH_URL,{method:'POST',keepalive:true,headers:{Authorization:'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify({messageId:ref.id})})).catch(e=>console.warn('Alert not sent:',e&&e.message||e));
