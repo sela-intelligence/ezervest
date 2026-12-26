@@ -97,9 +97,8 @@ async function bgKeep(i){
  try{await db.collection('experienceNotes').doc(U.uid).set({notes:{[i]:text},updatedAt:TS()},{merge:true});bgMsg='Saved.'}catch(e){bgMsg='Could not save. Check your connection.'}
  render();
 }
-/* One experience is open at a time; tapping it again closes it. */
-function bgGoTo(i){const e=document.getElementById('bx-'+i);if(e)e.scrollIntoView({block:'start',behavior:'smooth'})}
-function bgShow(i){bgPick=bgPick===i?0:i;bgMsg='';render();if(bgPick)bgGoTo(i)}
+function bgGoTo(){window.scrollTo(0,0)}
+function bgShow(i){bgPick=i;bgMsg='';render();bgGoTo()}
 function bgLatest(){bgPick=bgMine();bgMsg='';render();bgGoTo(bgPick)}
 async function bgPublish(){
  const v=k=>document.getElementById('bgx-'+k).value.trim(),n=parseInt(v('n'),10),d={title:v('title'),story:v('story'),lesson:v('lesson'),action:v('action')},say=t=>document.getElementById('bgx-msg').textContent=t;
@@ -109,22 +108,32 @@ async function bgPublish(){
 function bgAdminForm(){
  return `<section class="bg-card"><h3>Add an experience (Administrator)</h3>${[['n','Badge number'],['title','Title'],['story','Story'],['lesson','Lesson'],['action','Action for the week']].map(([k,l])=>k==='story'?`<textarea id="bgx-${k}" rows="5" maxlength="1500" aria-label="${l}" placeholder="${l}"></textarea>`:`<input id="bgx-${k}" maxlength="300" aria-label="${l}" placeholder="${l}">`).join('')}<button type="button" class="bg-save" onclick="bgPublish()">Save experience</button><p id="bgx-msg" role="status"></p></section>`;
 }
+let bgTab='over',bgAll=false,bgAdd=false;
+function bgSetTab(t){bgTab=t;bgPick=0;bgMsg='';render()}
 function experiencePage(){
  if(!bgReady)return '<div class="bg-page"><p>Loading your badges…</p></div>';
- const n=bgMine(),g=bgToGo(),held=bgEarned(),shown=Math.min(n,1000),pct=Math.max(0,Math.min(100,Math.round(g.have*100/BG_PRICE))),title=i=>esc((bgExp(i)||{}).title||'Experience '+i);
- const item=i=>{const open=bgPick===i;return `<li id="bx-${i}" class="bx-item${open?' open':''}"><button type="button" class="bx-head" aria-expanded="${open}" onclick="bgShow(${i})"><span class="bx-num">${i}</span><span class="bx-copy"><b>${title(i)}</b><small>${esc(bgWhen(held[i-1]))}</small></span><span class="bx-chev" aria-hidden="true">›</span></button>${open?`<div class="bx-body">${bgStory(i)}</div>`:''}</li>`};
- return `<div class="bg-page bx">
- <section class="bx-hero"><div class="bx-top"><span class="bg-medal">${bgMedal(n)}</span><div><p>My badges</p><h2>${n} badge${n===1?'':'s'}</h2></div></div>
+ const n=bgMine(),g=bgToGo(),held=bgEarned(),pct=Math.max(0,Math.min(100,Math.round(g.have*100/BG_PRICE))),title=i=>esc((bgExp(i)||{}).title||'Experience '+i),top=Math.min(n,1000);
+ /* One experience has its own page. */
+ if(bgPick>0&&bgPick<=top)return `<div class="bg-page bx"><button type="button" class="bx-board bx-back" onclick="bgShow(0)">‹ Back to badges</button>
+ <section class="bx-card"><div class="bx-top"><span class="bg-medal">${bgMedal(bgPick)}</span><div><h2>${title(bgPick)}</h2><small>${esc(bgWhen(held[bgPick-1]))}</small></div></div><div class="bx-body">${bgStory(bgPick)}</div></section></div>`;
+ const tabs=[['over','Overview'],['all','Collection'],['notes','My notes']].map(t=>`<button type="button" aria-pressed="${bgTab===t[0]}" onclick="bgSetTab('${t[0]}')">${t[1]}</button>`).join('');
+ let body='';
+ if(bgTab==='all'){
+  const from=bgAll?1:Math.max(1,top-10),medals=Array.from({length:Math.max(0,top-from+1)},(_,k)=>top-k).map(i=>`<button type="button" class="bx-medal" onclick="bgShow(${i})"><span class="bg-medal">${bgMedal(i)}</span><b>${title(i)}</b></button>`).join('');
+  body=`<section class="bx-card"><div class="bx-grid"><div class="bx-medal locked"><span class="bg-medal">${bgMedal(n+1)}</span><b>Locked</b></div>${medals}</div>${top>11?`<button type="button" class="bx-board" onclick="bgAll=!bgAll;render()">${bgAll?'Show newest only':'View all '+top}</button>`:''}</section>`;
+ }else if(bgTab==='notes'){
+  const list=Object.keys(bgNotes).map(Number).filter(i=>bgNotes[i]).sort((x,y)=>y-x);
+  body=list.map(i=>`<button type="button" class="bx-card bx-mine" onclick="bgShow(${i})"><small>${i}. ${title(i)}</small><span>${esc(bgNotes[i])}</span></button>`).join('')||'<section class="bx-card"><p>No notes yet. Open a badge and write what you did.</p></section>';
+ }else{
+  body=`<section class="bx-hero"><div class="bx-top"><span class="bg-medal">${bgMedal(n)}</span><div><p>My badges</p><h2>${n} badge${n===1?'':'s'}</h2></div></div>
  <div class="bx-progress"><p><span>Next badge</span><b>${NF(g.left)} to go</b></p><div role="progressbar" aria-label="Savings toward the next badge" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><i style="width:${pct}%"></i></div>${g.waiting?`<small>${NF(g.waiting)} awaiting CFO approval</small>`:''}</div>
  <button type="button" class="bx-save" onclick="bgTopUp()">${n?'Save for my next badge':'Start my first Membership experience'}</button></section>
  ${n?`<button type="button" class="bx-latest" onclick="bgLatest()"><span><small>Latest experience</small><b>${n}. ${title(n)}</b></span><span aria-hidden="true">›</span></button>`:''}
- <h3 class="bx-h">My experiences</h3>
- <ol class="bx-list">${Array.from({length:shown},(_,k)=>item(k+1)).join('')}
- <li class="bx-item locked"><div class="bx-head"><span class="bx-num">${n+1}</span><span class="bx-copy"><b>Locked</b><small>Opens with your next badge</small></span></div></li></ol>
- ${bookAdmin()?bgAdminForm():''}
- ${OFF()?'<button type="button" class="bx-board" onclick="goTab(\'badgeBoard\')">See members with the most badges</button>':''}</div>`;
+ ${OFF()?'<button type="button" class="bx-board" onclick="goTab(\'badgeBoard\')">See members with the most badges</button>':''}
+ ${bookAdmin()?`<button type="button" class="bx-board" onclick="bgAdd=!bgAdd;render()">${bgAdd?'Close':'Add experience'}</button>${bgAdd?bgAdminForm():''}`:''}`;
+ }
+ return `<div class="bg-page bx"><div class="bx-tabs" role="group" aria-label="Badges view">${tabs}</div>${body}</div>`;
 }
-
 function badgeBoardPage(){
  if(!OFF())return experiencePage();
  const list=Object.values(bgBoard||{}).filter(x=>x.badges>0).sort((a,b)=>b.badges-a.badges||String(a.name).localeCompare(b.name));
