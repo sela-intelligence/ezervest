@@ -1,5 +1,10 @@
 # Changelog
 
+## v29.34 (2026-12-26) - Daily reminders, repeating prompt
+- Members without phone reminders are asked to turn them on at each visit, and again 10 minutes after choosing Later.
+- Share reminders appear only in the phone notification bar: the reminder card, daily pop-up and Notifications entry are removed.
+- Share reminders now go out every day at about 8:00 am Uganda time.
+
 ## v29.33 (2026-12-26) - Phone reminders, badges follow shares
 - A sold or transferred share now takes its badge with it.
 - Members can turn phone reminders on or off from the share reminder card. A free GitHub Actions job (`share-reminders.yml`) sends them and lists them under Notifications. Setup: `REMINDERS_SETUP.md`.

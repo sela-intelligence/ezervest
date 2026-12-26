@@ -18,7 +18,7 @@ try {
     const d = (payload && payload.data) || {};
     if (d.type === 'reminder') {
       await self.registration.showNotification(d.title || 'Ezervest reminder', {
-        body: d.body || 'Open Ezervest.', icon: 'icon-192.png', tag: 'ez-reminder', renotify: true, data: { url: 'portal.html#inb' }
+        body: d.body || 'Open Ezervest.', icon: 'icon-192.png', tag: 'ez-reminder', renotify: true, data: { url: 'portal.html' }
       });
       return;
     }
