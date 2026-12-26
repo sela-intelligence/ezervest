@@ -1,6 +1,6 @@
 /* Ezervest service worker: (1) message alerts + "delivered" receipt, (2) offline copy of the portal.
    To force every device to rebuild its stored copy, change EZ_CACHE. */
-const EZ_CACHE = 'ez-offline-v7';
+const EZ_CACHE = 'ez-offline-v8';
 
 /* ---- 1) Push alerts. Wrapped so a failure here cannot stop offline mode. ---- */
 try {
@@ -16,6 +16,12 @@ try {
 
   firebase.messaging().onBackgroundMessage(async payload => {
     const d = (payload && payload.data) || {};
+    if (d.type === 'reminder') {
+      await self.registration.showNotification(d.title || 'Ezervest reminder', {
+        body: d.body || 'Open Ezervest.', icon: 'icon-192.png', tag: 'ez-reminder', renotify: true, data: { url: 'portal.html#inb' }
+      });
+      return;
+    }
     if (d.type !== 'message') return;
     await self.registration.showNotification(d.title || 'New message', {
       body: d.body || 'Open Ezervest to read it.', icon: 'icon-192.png', tag: 'ez-msg-' + d.messageId
@@ -33,7 +39,9 @@ self.addEventListener('notificationclick', e => {
   e.notification.close();
   e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {
     const open = list.find(c => c.url.startsWith(self.registration.scope));
-    return open ? open.focus() : self.clients.openWindow('portal.html');
+    const url = e.notification.data && e.notification.data.url;
+    if (!open) return self.clients.openWindow(url || 'portal.html');
+    return url && open.navigate ? open.navigate(url).then(c => (c || open).focus()).catch(() => open.focus()) : open.focus();
   }));
 });
 

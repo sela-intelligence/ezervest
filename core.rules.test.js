@@ -79,6 +79,19 @@ describe('Core data rules', () => {
     it('nobody can delete a member except admin', async () => assertFails(deleteDoc(doc(db('cfo1'), 'members', 'mem2'))));
   });
 
+  describe('account edit requests', () => {
+    const change = { name: 'New Name', nin: 'CM12345678901A', phone: '0711111111', email: 'mem1@x.org', lockPeriod: '2 years', signatureData: 'data:image/png;base64,BBBB' };
+    it('admin cannot edit a submission without a request; can once the member asks', async () => {
+      await assertFails(updateDoc(doc(admin(), 'submissions', 'mem1'), change));
+      await assertFails(setDoc(doc(db('mem2'), 'accountEditRequests', 'mem1'), { uid: 'mem1', name: 'mem1', note: '', createdAt: ts() }));
+      await assertSucceeds(setDoc(doc(db('mem1'), 'accountEditRequests', 'mem1'), { uid: 'mem1', name: 'mem1', note: '', createdAt: ts() }));
+      await assertSucceeds(updateDoc(doc(admin(), 'submissions', 'mem1'), change));
+      await assertFails(updateDoc(doc(admin(), 'submissions', 'mem1'), { agreement: 'NO' }));
+    });
+    it('members cannot write their own badge record', async () =>
+      assertFails(setDoc(doc(db('mem1'), 'badgeBoard', 'mem1'), { name: 'mem1', badges: 999, updatedAt: ts() })));
+  });
+
   describe('certificates & signatures', () => {
     const cert = (extra = {}) => ({ uid: 'mem1', name: 'mem1', kind: 'shares', shares: 2, since: '2026-01-01', status: 'valid', issuedBy: 'adm1', issuedAt: ts(), ...extra });
     const sig = (who, name) => ({ signatureData: 'data:image/png;base64,AAAA', signatoryName: name, signatoryTitle: who.toUpperCase(), sourceDocumentVersion: 'Ezervest Rules of Engagement Version 1.0', extractedAt: ts() });
@@ -88,11 +101,21 @@ describe('Core data rules', () => {
       for (const u of ['cfo1', 'sec1', 'mem1']) await assertFails(setDoc(doc(db(u), 'certs', 'AAAAAAAAAA' + u.length + '1'), cert({ issuedBy: u })));
     });
     it('unverified admin email cannot issue', async () => assertFails(setDoc(doc(adminUnverified(), 'certs', 'BBBBBBBBBBB1'), cert({ issuedBy: 'adm2' }))));
-    it('admin can issue a shareholding certificate', async () => assertSucceeds(setDoc(doc(admin(), 'certs', 'CCCCCCCCCCC1'), cert())));
+    const TITLE = { chairperson: ['CHAIRPERSON', 'MUGANYIZI HOSEA'], auditor: ['AUDITOR', 'Aud Name'], cfo: ['CHIEF FINANCIAL OFFICER', 'Cfo Name'], secretary: ['SECRETARY', 'Sec Name'] };
+    const issue = (code, extra, slots) => { const d = admin(), b = writeBatch(d);
+      b.set(doc(d, 'certs', code), cert({ chairName: 'MUGANYIZI HOSEA', auditorName: 'Aud Name', ...extra }));
+      slots.forEach(x => b.set(doc(d, 'certificateSignatures', code, 'signatures', x), { ...sig(x, TITLE[x][1]), signatoryTitle: TITLE[x][0] }));
+      return b.commit(); };
+    it('admin can issue a shareholding certificate signed by CFO, Auditor and Chairperson', async () =>
+      assertSucceeds(issue('CCCCCCCCCCC1', { cfoName: 'Cfo Name' }, ['cfo', 'auditor', 'chairperson'])));
+    it('shareholding certificate without the Auditor signature is refused', async () =>
+      assertFails(issue('CCCCCCCCCCC2', { cfoName: 'Cfo Name' }, ['cfo', 'chairperson'])));
     it('rejects a code that is not 12 characters', async () => assertFails(setDoc(doc(admin(), 'certs', 'SHORT'), cert())));
     it('membership certificate without both signatures is refused', async () =>
       assertFails(setDoc(doc(admin(), 'certs', 'DDDDDDDDDDD1'), cert({ kind: 'membership', shares: 0, membershipNumber: 'EZV-001', chairName: 'MUGANYIZI HOSEA', secretaryName: 'S' }))));
-    it('membership certificate with both signatures in one batch succeeds', async () => {
+    it('membership certificate with Chairperson, Auditor and Secretary succeeds', async () =>
+      assertSucceeds(issue('EEEEEEEEEEE2', { kind: 'membership', shares: 0, membershipNumber: 'EZV-002', secretaryName: 'Sec Name' }, ['chairperson', 'auditor', 'secretary'])));
+    it.skip('superseded: two-signature membership certificate', async () => {
       const d = admin(), b = writeBatch(d), code = 'EEEEEEEEEEE1';
       b.set(doc(d, 'certs', code), cert({ kind: 'membership', shares: 0, membershipNumber: 'EZV-001', chairName: 'MUGANYIZI HOSEA', secretaryName: 'Sec Name' }));
       b.set(doc(d, 'certificateSignatures', code, 'signatures', 'chairperson'), sig('chairperson', 'MUGANYIZI HOSEA'));

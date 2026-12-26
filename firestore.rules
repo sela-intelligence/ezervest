@@ -58,7 +58,17 @@ service cloud.firestore {
 
       allow read: if isAdmin()
         || (signedIn() && request.auth.uid == submissionId);
-      allow update: if false;
+      // Only when the member has asked the Administrator to edit their account (js/account-edit.js).
+      allow update: if isAdmin()
+        && exists(/databases/$(database)/documents/accountEditRequests/$(submissionId))
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'nin', 'phone', 'email', 'lockPeriod', 'signatureData'])
+        && request.resource.data.name is string && request.resource.data.name.size() >= 2 && request.resource.data.name.size() <= 120
+        && request.resource.data.nin is string && request.resource.data.nin.size() == 14
+        && request.resource.data.phone is string && request.resource.data.phone.size() >= 7 && request.resource.data.phone.size() <= 25
+        && request.resource.data.email is string && request.resource.data.email.size() <= 254
+        && request.resource.data.lockPeriod in ['2 years', '3 years', '5 years']
+        && request.resource.data.signatureData is string && request.resource.data.signatureData.size() < 480000
+        && request.resource.data.signatureData.matches('^data:image/(png|jpeg);base64,[A-Za-z0-9+/=]+$');
       allow delete: if isAdmin();
     }
 
@@ -603,8 +613,8 @@ service cloud.firestore {
     // Confidential Next of Kin details: each member may access only their own record.
     match /nextOfKin/{uid} {
       allow read: if signedIn() && (uid == request.auth.uid || isAdmin());
-      allow create, update: if (active() || isAdmin())
-        && uid == request.auth.uid
+      allow create, update: if ((active() && uid == request.auth.uid)
+          || (isAdmin() && (uid == request.auth.uid || exists(/databases/$(database)/documents/accountEditRequests/$(uid)))))
         && request.resource.data.keys().hasAll(['name', 'relationship', 'phone', 'updatedAt'])
         && request.resource.data.keys().hasOnly(['name', 'relationship', 'phone', 'updatedAt'])
         && request.resource.data.name is string
@@ -650,20 +660,27 @@ service cloud.firestore {
       // Issuance is restricted to the verified administrative email account.
       allow create: if isAdmin()
         && code.size() == 12
-        && request.resource.data.keys().hasOnly(['uid', 'name', 'kind', 'shares', 'since', 'membershipNumber', 'status', 'issuedBy', 'issuedAt', 'chairName', 'secretaryName'])
+        && request.resource.data.keys().hasOnly(['uid', 'name', 'kind', 'shares', 'since', 'membershipNumber', 'status', 'issuedBy', 'issuedAt', 'chairName', 'secretaryName', 'auditorName', 'cfoName'])
         && request.resource.data.keys().hasAll(['uid', 'name', 'kind', 'shares', 'since', 'status', 'issuedBy', 'issuedAt'])
         && request.resource.data.kind in ['membership', 'shares']
         && request.resource.data.shares is int && request.resource.data.shares >= 0
         && request.resource.data.status == 'valid'
         && request.resource.data.issuedBy == request.auth.uid
         && request.resource.data.issuedAt == request.time
+        // Every certificate carries the Chairperson and Auditor; membership adds the Secretary, shareholding the CFO.
+        && request.resource.data.chairName == 'MUGANYIZI HOSEA'
+        && request.resource.data.auditorName is string
+        && existsAfter(/databases/$(database)/documents/certificateSignatures/$(code)/signatures/chairperson)
+        && existsAfter(/databases/$(database)/documents/certificateSignatures/$(code)/signatures/auditor)
         && (request.resource.data.kind != 'membership' || (
           request.resource.data.membershipNumber is string
           && request.resource.data.membershipNumber.matches('^EZV-[0-9]{3,}$')
-          && request.resource.data.chairName == 'MUGANYIZI HOSEA'
           && request.resource.data.secretaryName is string
-          && existsAfter(/databases/$(database)/documents/certificateSignatures/$(code)/signatures/chairperson)
           && existsAfter(/databases/$(database)/documents/certificateSignatures/$(code)/signatures/secretary)
+        ))
+        && (request.resource.data.kind != 'shares' || (
+          request.resource.data.cfoName is string
+          && existsAfter(/databases/$(database)/documents/certificateSignatures/$(code)/signatures/cfo)
         ));
       allow update: if isAdmin()
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'revokedAt', 'revokedBy', 'revocationReason'])
@@ -685,7 +702,7 @@ service cloud.firestore {
       allow get: if isAdmin() || certificateOwner();
       allow list: if false;
       allow create, update: if isAdmin()
-        && signatory in ['chairperson', 'secretary']
+        && signatory in ['chairperson', 'secretary', 'auditor', 'cfo']
         && request.resource.data.keys().hasOnly(['signatureData', 'signatoryName', 'signatoryTitle', 'sourceDocumentVersion', 'extractedAt'])
         && request.resource.data.keys().hasAll(['signatureData', 'signatoryName', 'signatoryTitle', 'sourceDocumentVersion', 'extractedAt'])
         && request.resource.data.signatureData is string
@@ -694,7 +711,9 @@ service cloud.firestore {
         && request.resource.data.sourceDocumentVersion == 'Ezervest Rules of Engagement Version 1.0'
         && request.resource.data.extractedAt == request.time
         && ((signatory == 'chairperson' && request.resource.data.signatoryTitle == 'CHAIRPERSON' && request.resource.data.signatoryName == 'MUGANYIZI HOSEA')
-          || (signatory == 'secretary' && request.resource.data.signatoryTitle == 'SECRETARY'));
+          || (signatory == 'secretary' && request.resource.data.signatoryTitle == 'SECRETARY')
+          || (signatory == 'auditor' && request.resource.data.signatoryTitle == 'AUDITOR')
+          || (signatory == 'cfo' && request.resource.data.signatoryTitle == 'CHIEF FINANCIAL OFFICER'));
       allow delete: if isAdmin();
     }
 
@@ -1641,6 +1660,47 @@ service cloud.firestore {
         && request.resource.data.readAt == request.time
         && ((resource.data.from != resource.data.memberUid && resource.data.memberUid == request.auth.uid)
           || (resource.data.from == resource.data.memberUid && holds(resource.data.office)));
+    }
+
+    // A member's permission for the Administrator to edit their account. It exists only while the request is open.
+    match /accountEditRequests/{uid} {
+      allow read: if signedIn() && (uid == request.auth.uid || isAdmin());
+      allow create, update: if active() && uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['uid', 'name', 'note', 'createdAt'])
+        && request.resource.data.keys().hasAll(['uid', 'name', 'note', 'createdAt'])
+        && request.resource.data.uid == uid && request.resource.data.name == mname()
+        && request.resource.data.note is string && request.resource.data.note.size() <= 300
+        && request.resource.data.createdAt == request.time;
+      allow delete: if isAdmin() || (signedIn() && uid == request.auth.uid);
+    }
+    // What the Administrator changed, with the earlier values. Append only.
+    match /accountEditLog/{id} {
+      allow read: if signedIn() && (isAdmin() || resource.data.uid == request.auth.uid);
+      allow create: if isAdmin()
+        && request.resource.data.by == request.auth.uid
+        && request.resource.data.at == request.time
+        && exists(/databases/$(database)/documents/accountEditRequests/$(request.resource.data.uid));
+      allow update: if false;
+      allow delete: if isAdmin(); // only when the member and all their records are deleted
+    }
+    // Badge totals (one badge per share bought). Written only by the CFO or Administrator so nobody can award themselves.
+    match /badgeBoard/{uid} {
+      allow read: if signedIn() && (uid == request.auth.uid || isAdmin() || (active() && role() in ['cfo', 'secretary', 'auditor', 'cio']));
+      allow create, update: if (isAdmin() || isCfo())
+        && request.resource.data.keys().hasOnly(['name', 'badges', 'updatedAt'])
+        && request.resource.data.badges is int && request.resource.data.badges >= 0
+        && request.resource.data.name is string
+        && request.resource.data.updatedAt == request.time;
+      allow delete: if isAdmin();
+    }
+    // How many Membership experiences the member has opened.
+    match /experienceOpened/{uid} {
+      allow read: if signedIn() && (uid == request.auth.uid || isAdmin());
+      allow create, update: if signedIn() && uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['opened', 'updatedAt'])
+        && request.resource.data.opened is int && request.resource.data.opened >= 0
+        && request.resource.data.updatedAt == request.time;
+      allow delete: if isAdmin() || (signedIn() && uid == request.auth.uid);
     }
 
     match /{document=**} {

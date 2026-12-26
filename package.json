@@ -4,7 +4,7 @@
   "description": "Ezervest member portal: Firebase rules tests (no runtime dependencies).",
   "scripts": {
     "test": "firebase emulators:exec --only firestore,storage \"mocha *.test.js --timeout 20000\"",
-    "check": "node tools/push-check.js && node tools/ticks-check.js && node tools/secview-check.js && node tools/chat-check.js && node tools/date-check.js"
+    "check": "node tools/push-check.js && node tools/ticks-check.js && node tools/secview-check.js && node tools/chat-check.js && node tools/date-check.js && node tools/reminders-check.js"
   },
   "devDependencies": {
     "@firebase/rules-unit-testing": "^3.0.4",

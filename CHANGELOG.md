@@ -1,5 +1,16 @@
 # Changelog
 
+## v29.33 (2026-12-26) - Phone reminders, badges follow shares
+- A sold or transferred share now takes its badge with it.
+- Members can turn phone reminders on or off from the share reminder card. A free GitHub Actions job (`share-reminders.yml`) sends them and lists them under Notifications. Setup: `REMINDERS_SETUP.md`.
+
+## v29.32 (2026-12-26) - Account edits on request, more signatures, share badges
+- A member can ask the Administrator to edit their account (My account). While the request is open the Administrator can change personal details, signature and next of kin; each save is logged and closes the request.
+- Membership certificates: Chairperson, Auditor, Secretary. Shareholding certificates: CFO, Auditor, Chairperson. Older certificates still open; issue them again to add the new signatures.
+- One badge per share bought, shown in the top bar, with Membership experiences, a reminder of the amount remaining for the next share, and a "Badge leaders" list for officers.
+- A quick second tap on the menu no longer reloads the portal.
+- **Publish `firestore.rules`** (required).
+
 ## v29.31 (2026-12-26) - Smaller network icons with names
 - "Pay from" heading and names added. Optional icons/net-mtn.png and icons/net-airtel.png replace the current artwork when present.
 
