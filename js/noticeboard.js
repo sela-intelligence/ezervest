@@ -99,7 +99,7 @@ function nbReminders(){
   const prev=ym(new Date(now.getFullYear(),now.getMonth()-1,1)),att=mine.filter(e=>e.type==='attendance'&&e.date&&(e.date.startsWith(ym(now))||e.date.startsWith(prev))),
    fines=mine.filter(e=>e.type==='fine'&&e.status!=='rejected'),
    miss=att.filter(e=>{const w=attWord(e);return w!=='present'&&w!=='excused'&&!apos.some(a=>a.uid===U.uid&&a.eventId===e.meetingId&&a.status==='accepted')&&!fines.some(f=>f.date&&f.date.slice(0,7)===e.date.slice(0,7))}).sort((a,b)=>b.date.localeCompare(a.date))[0];
-  if(miss)push({id:'rem-fine-'+miss.id,kind:'fine',label:'REMINDER · FINES',title:'Absence recorded on '+nbFmt(new Date(miss.date+'T12:00:00')),body:'No accepted apology is on file for this meeting.\n- If a fine applies, the CFO will record it\n- You can then pay through NowPay\nQuestions? Ask the CFO.',action:['Ask a question','aud']});
+  if(miss)push({id:'rem-fine-'+miss.id,kind:'fine',label:'REMINDER · FINES',title:'Absence recorded on '+nbFmt(new Date(miss.date+'T12:00:00')),body:'No accepted apology is on file for this meeting.\n- If a fine applies, the CFO will record it\n- You can then pay through NowPay\nQuestions? Ask the CFO.',action:['Ask a question','askOffice']});
  }catch(_){}
  /* Meeting in the next 7 days */
  const nx=events.filter(e=>e.start&&e.start.toDate&&e.start.toDate()>now).sort((a,b)=>a.start.toDate()-b.start.toDate())[0];

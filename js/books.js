@@ -12,13 +12,37 @@ function bookWatch(){
   e=>{bookItems=[];bookStop=null;bookErr=String(e&&e.code||'unknown error');console.warn('library',bookErr);if(tab==='lib')render()});
 }
 function bookRetry(){bookKey='';render()}
+let libTab='books',libAddOpen=false,libLinked=new URLSearchParams(location.search).get('book')||'',libScrolled=false;
+/* Short summaries in our own words. A summary saved on the book by the Administrator replaces these. */
+const BOOK_SUMMARIES={
+ 'the-final-quest':'The Final Quest by Rick Joyner recounts a series of visions of a great spiritual battle between good and evil. It urges believers to guard against pride, stay humble, extend grace and persevere, keeping in mind that each life will be weighed by how well it loved.',
+ 'the-psychology-of-money':'The Psychology of Money by Morgan Housel shows that doing well with money depends more on behaviour than on intelligence. Patience, saving, leaving room for error and letting compounding work over time matter more than chasing quick returns.'};
+const bookSummary=b=>b.summary||BOOK_SUMMARIES[b.id]||(b.title||b.id)+(b.author?' by '+b.author:'');
+function bookShare(id){
+ const b=(bookItems||[]).find(x=>x.id===id);if(!b)return;
+ const link='https://sela-intelligence.github.io/ezervest/portal.html?book='+encodeURIComponent(id)+'#lib';
+ const text=bookSummary(b)+'\n\n'+link+'\n\n*#Ezervest*\n*#BuildingGenerationalWealth*';
+ if(navigator.share)navigator.share({text}).catch(e=>{if(e.name!=='AbortError')waShare(text)});else waShare(text);
+}
+async function bookEditSummary(id){
+ const b=(bookItems||[]).find(x=>x.id===id);if(!b)return;
+ const t=prompt('Summary shown when this book is shared:',b.summary||BOOK_SUMMARIES[id]||'');if(t===null)return;
+ try{await bookDoc(id).update({summary:t.trim().slice(0,600)});bookSay('Summary saved.')}catch(e){bookSay('Could not save: '+(e&&e.code||e))}
+}
+function bookList(){
+ if(bookErr)return `<div class="lb-empty"><p>The books could not be loaded (${esc(bookErr)}).</p><button type="button" class="lb-btn" onclick="bookRetry()">Try again</button></div>`;
+ if(!bookItems)return '<p class="lb-empty">Loading books…</p>';
+ const q=libq.toLowerCase(),L=bookItems.filter(b=>((b.title||b.id)+' '+(b.author||'')).toLowerCase().includes(q));
+ if(!L.length)return `<p class="lb-empty">${q?'No books match your search.':'Nothing has been added yet.'}</p>`;
+ return `<ul class="lb-shelf">${L.map(b=>`<li class="lb-book${b.id===libLinked?' lb-hit':''}" id="bk-${esc(b.id)}"><div class="lb-stage" aria-hidden="true"><div class="lb-cover${b.url?' lb-link':''}"><span>${esc(b.title||b.id)}</span><i></i><small>${esc(b.author||'')}</small></div></div>
+ <div class="lb-info"><h3>${esc(b.title||b.id)}</h3><p>${esc(b.author||'')}</p><p class="lb-kind">${b.url?'Web link':'PDF'}</p>
+ <div class="lb-acts">${b.url?`<a class="lb-btn" href="${esc(b.url)}" target="_blank" rel="noopener">Open link</a>`:`<button type="button" class="lb-btn" onclick="bookRead('${esc(b.id)}')">Read</button><button type="button" class="lb-btn lb-alt" onclick="bookDownload('${esc(b.id)}')">Download</button>`}<button type="button" class="lb-btn lb-alt" onclick="bookShare('${esc(b.id)}')">Share</button>${bookAdmin()?`<button type="button" class="lb-quiet" onclick="bookEditSummary('${esc(b.id)}')">Edit summary</button><button type="button" class="lb-quiet" onclick="bookRemove('${esc(b.id)}')">Remove</button>`:''}</div></div></li>`).join('')}</ul>`;
+}
 function bookShelf(){
  bookWatch();
- const rows=(bookItems||[]).map(b=>`<div style="margin:12px 0"><b>${esc(b.title||b.id)}</b><p class="sub">${esc(b.author||'')}${b.url?'':' · PDF'}</p>
- ${b.url?`<a href="${esc(b.url)}" target="_blank" rel="noopener">Open link</a>`:`<button type="button" class="p" onclick="bookRead('${esc(b.id)}')">Read</button> <button type="button" class="p" onclick="bookDownload('${esc(b.id)}')">Download</button>`}
- ${bookAdmin()?` <button type="button" onclick="bookRemove('${esc(b.id)}')">Remove</button>`:''}</div>`).join('');
- return `<div class="card"><h2>Books and guides</h2>${bookErr?`<p class="sub">The books could not be loaded (${esc(bookErr)}).</p><button type="button" class="p" onclick="bookRetry()">Try again</button>`:bookItems?rows||'<p class="sub">Nothing has been added yet.</p>':'<p class="sub">Loading…</p>'}
- ${bookAdmin()?`<h3>Add an item</h3><p><input id="book-title" placeholder="Title" maxlength="150"></p><p><input id="book-author" placeholder="Author or source" maxlength="100"></p><p><input id="book-url" placeholder="Web link (leave empty for a PDF)"></p><p><input id="book-file" type="file" accept="application/pdf" aria-label="PDF file"></p><button type="button" class="p" onclick="bookAdd()">Add to library</button>`:''}<p id="book-msg" role="status">${esc(bookMsg)}</p></div>`;
+ if(libLinked&&!libScrolled&&bookItems){libScrolled=true;libTab='books';setTimeout(()=>{const e=document.getElementById('bk-'+libLinked);if(e)e.scrollIntoView({block:'center'})},300)}
+ return `<div id="lb-books">${bookList()}</div>
+ ${bookAdmin()?`<details class="lb-add"${libAddOpen?' open':''} ontoggle="libAddOpen=this.open"><summary>Add a book or guide</summary><div class="lb-form"><input id="book-title" placeholder="Title" aria-label="Title" maxlength="150"><input id="book-author" placeholder="Author or source" aria-label="Author or source" maxlength="100"><textarea id="book-summary" placeholder="Short summary for sharing, in your own words" aria-label="Summary" maxlength="600" rows="4"></textarea><input id="book-url" placeholder="Web link (leave empty for a PDF)" aria-label="Web link"><input id="book-file" type="file" accept="application/pdf" aria-label="PDF file"><button type="button" class="lb-btn" onclick="bookAdd()">Add to library</button></div></details>`:''}<p id="book-msg" class="lb-msg" role="status">${esc(bookMsg)}</p>`;
 }
 function bookSay(t){bookMsg=t;const e=document.getElementById('book-msg');if(e)e.textContent=t}
 const bookDoc=id=>db.collection('bookFiles').doc(id);
@@ -31,7 +55,7 @@ async function bookAdd(){
  if(!url&&(!file||file.type!=='application/pdf'||file.size>5*1024*1024)){bookSay('Choose a PDF of 5 MB or less, or enter a web link.');return}
  bookSay('Saving…');
  try{
-  const info={title,author,updatedAt:TS()};
+  const info={title,author,summary:val('book-summary'),updatedAt:TS()};
   if(url)info.url=url;
   else{const all=new Uint8Array(await file.arrayBuffer()),parts=Math.ceil(all.length/BOOK_PART);
    for(let i=0;i<parts;i++)await bookDoc(id).collection('parts').doc(String(i)).set({data:firebase.firestore.Blob.fromUint8Array(all.slice(i*BOOK_PART,(i+1)*BOOK_PART))});
@@ -77,7 +101,7 @@ async function bookRead(id){
   const first=(await pdf.getPage(1)).getViewport({scale:1});
   bookClose();bookSay('');
   const m=document.createElement('div');m.id='bookModal';
-  m.style.cssText='position:fixed;inset:0;z-index:2147482000;background:#2b2f38;overflow:auto;padding:8px';
+  m.style.cssText='position:fixed;inset:0;z-index:2147482000;background:#071F4D;overflow:auto;padding:8px';
   m.watch=new IntersectionObserver(seen=>seen.forEach(async x=>{
    const box=x.target;if(!x.isIntersecting){box.textContent='';box.dataset.on='';return}
    if(box.dataset.on)return;box.dataset.on='1';
