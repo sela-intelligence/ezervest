@@ -1,0 +1,69 @@
+/* Knowledge library. Brand navy, gold and their tints only. */
+html body #app#app#app#app#app#app#app#app#app .lb{max-width:1040px;margin:0 auto;color:#071F4D}
+html body #app#app#app#app#app#app#app#app#app .lb *{box-sizing:border-box}
+html body #app#app#app#app#app#app#app#app#app .lb [hidden]{display:none!important}
+html body #app#app#app#app#app#app#app#app#app .lb .lb-head{display:block;background:#062B72;border:0;border-bottom:4px solid #E0A830;border-radius:16px;padding:24px 20px}
+html body #app#app#app#app#app#app#app#app#app .lb .lb-head h2{margin:0;color:#fff!important;font:600 28px/1.2 Georgia,serif!important}
+html body #app#app#app#app#app#app#app#app#app .lb .lb-head p{margin:6px 0 16px;color:#E6EDFB!important;font-size:14px}
+html body #app#app#app#app#app#app#app#app#app .lb input{width:100%;margin:0;padding:12px 14px;border:1px solid #C9D6F2!important;border-radius:10px;background:#fff!important;color:#071F4D!important;font-size:16px}
+html body #app#app#app#app#app#app#app#app#app .lb .lb-tabs{display:flex;gap:20px;margin:14px 0 18px;border-bottom:1px solid #C9D6F2}
+html body #app#app#app#app#app#app#app#app#app .lb .lb-tabs button{background:none!important;border:0!important;border-bottom:3px solid transparent!important;border-radius:0!important;box-shadow:none!important;padding:10px 0!important;color:#0D3990!important;font-weight:600}
+html body #app#app#app#app#app#app#app#app#app .lb .lb-tabs button[aria-pressed=true]{border-bottom-color:#E0A830!important;color:#062B72!important;font-weight:800}
+html body #app#app#app#app#app#app#app#app#app .lb .lb-shelf{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:14px}
+html body #app#app#app#app#app#app#app#app#app .lb .lb-book{display:flex;gap:16px;margin:0;padding:16px;background:#fff;border:1px solid #E6EDFB;border-radius:12px}
+html body #app#app#app#app#app#app#app#app#app .lb .lb-cover{flex:0 0 88px;height:128px;padding:12px 8px 8px 12px;overflow:hidden;border-radius:3px 8px 8px 3px;background:#062B72;border-left:5px solid #E0A830}
+html body #app#app#app#app#app#app#app#app#app .lb .lb-cover span{color:#fff!important;font:600 12px/1.3 Georgia,serif;display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+html body #app#app#app#app#app#app#app#app#app .lb .lb-cover.lb-link{background:#FBF0D3;border-left-color:#062B72}
+html body #app#app#app#app#app#app#app#app#app .lb .lb-cover.lb-link span{color:#062B72!important}
+html body #app#app#app#app#app#app#app#app#app .lb .lb-info{min-width:0;flex:1;display:flex;flex-direction:column}
+html body #app#app#app#app#app#app#app#app#app .lb .lb-info h3{margin:0;color:#062B72!important;font:700 16px/1.3 Georgia,serif!important;overflow-wrap:anywhere}
+html body #app#app#app#app#app#app#app#app#app .lb .lb-info p{margin:4px 0 0;color:#071F4D!important;font-size:13px}
+html body #app#app#app#app#app#app#app#app#app .lb .lb-info .lb-kind{color:#0D3990!important;font-size:12px}
+html body #app#app#app#app#app#app#app#app#app .lb .lb-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:10px}
+html body #app#app#app#app#app#app#app#app#app .lb .lb-btn{display:inline-block;width:auto;margin:0;padding:9px 14px!important;border:1px solid #062B72!important;border-radius:8px;background:#062B72!important;color:#fff!important;font-size:13px;font-weight:700;text-decoration:none}
+html body #app#app#app#app#app#app#app#app#app .lb .lb-btn.lb-alt{background:#fff!important;color:#062B72!important}
+html body #app#app#app#app#app#app#app#app#app .lb .lb-quiet{background:none!important;border:0!important;box-shadow:none!important;color:#0D3990!important;text-decoration:underline;font-size:12px}
+html body #app#app#app#app#app#app#app#app#app .lb details{background:#fff;border:1px solid #E6EDFB;border-radius:12px;margin:12px 0;padding:0 16px}
+html body #app#app#app#app#app#app#app#app#app .lb summary{cursor:pointer;padding:15px 0;color:#062B72!important;font-weight:700}
+html body #app#app#app#app#app#app#app#app#app .lb .lb-notes summary span{font-family:Georgia,serif}
+html body #app#app#app#app#app#app#app#app#app .lb .lb-notes summary small{float:right;margin-left:8px;color:#0D3990!important;font-weight:400}
+html body #app#app#app#app#app#app#app#app#app .lb article{border-top:1px solid #E6EDFB;padding:12px 0}
+html body #app#app#app#app#app#app#app#app#app .lb article b{color:#062B72!important;font-size:13px}
+html body #app#app#app#app#app#app#app#app#app .lb article p{margin:4px 0 0;color:#071F4D!important;font-size:14px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+html body #app#app#app#app#app#app#app#app#app .lb .lb-form{display:grid;gap:8px;padding-bottom:16px}
+html body #app#app#app#app#app#app#app#app#app .lb .lb-empty{background:#F3F6FD;border-radius:12px;padding:24px;text-align:center;color:#062B72!important}
+html body #app#app#app#app#app#app#app#app#app .lb .lb-msg{color:#062B72!important;font-size:13px}
+html body #app#app#app#app#app#app#app#app#app .lb :is(button,a,input,summary):focus-visible{outline:3px solid #E0A830!important;outline-offset:2px}
+/* Gallery layer */
+html body #app#app#app#app#app#app#app#app#app .lb{padding-bottom:110px}
+html body #app#app#app#app#app#app#app#app#app .lb .lb-head{position:relative;overflow:hidden;isolation:isolate;border:1px solid #1B4DB3;border-radius:28px;padding:34px 20px 20px;background:radial-gradient(circle at 85% 0,#1B4DB3,transparent 55%),linear-gradient(160deg,#062B72,#031440 75%)!important;box-shadow:0 18px 40px -18px #062B72}
+html body #app#app#app#app#app#app#app#app#app .lb .lb-head::before{content:"";position:absolute;z-index:-1;right:-70px;top:-70px;width:230px;height:230px;border-radius:50%;border:26px solid #ffffff12;box-shadow:0 0 0 22px #ffffff08}
+html body #app#app#app#app#app#app#app#app#app .lb .lb-head::after{content:"";position:absolute;left:20px;top:0;width:72px;height:5px;border-radius:0 0 6px 6px;background:linear-gradient(90deg,#C89021,#F3CB6A);box-shadow:0 0 18px #E0A830}
+html body #app#app#app#app#app#app#app#app#app .lb .lb-head h2{font:800 34px/1.05 Inter,system-ui,sans-serif!important;letter-spacing:-.035em;max-width:8em}
+html body #app#app#app#app#app#app#app#app#app .lb .lb-head p{margin:10px 0 22px;max-width:30em}
+html body #app#app#app#app#app#app#app#app#app .lb .lb-head input{background:#ffffff14!important;border:1px solid #ffffff3d!important;border-radius:99px;color:#fff!important;padding:14px 20px}
+html body #app#app#app#app#app#app#app#app#app .lb .lb-head input::placeholder{color:#C9D6F2}
+html body #app#app#app#app#app#app#app#app#app .lb .lb-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:5px;border:1px solid #E1E9F7;border-radius:99px;background:#fff;box-shadow:0 10px 24px -18px #062B72;margin:16px 0 22px}
+html body #app#app#app#app#app#app#app#app#app .lb .lb-tabs button{border-radius:99px!important;border:0!important;padding:11px 8px!important}
+html body #app#app#app#app#app#app#app#app#app .lb .lb-tabs button[aria-pressed=true]{background:#062B72!important;color:#fff!important;box-shadow:inset 0 -3px 0 #E0A830!important}
+html body #app#app#app#app#app#app#app#app#app .lb .lb-shelf{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:26px 14px}
+html body #app#app#app#app#app#app#app#app#app .lb .lb-book{flex-direction:column;gap:12px;padding:0;background:none;border:0}
+html body #app#app#app#app#app#app#app#app#app .lb .lb-stage{perspective:700px;padding:22px 14px 18px;border-radius:22px;background:radial-gradient(ellipse at 50% 92%,#8FA9E0,transparent 58%),linear-gradient(#fff,#E1E9F7);border:1px solid #E1E9F7}
+html body #app#app#app#app#app#app#app#app#app .lb .lb-cover{position:relative;display:flex;flex-direction:column;justify-content:space-between;height:auto;aspect-ratio:2/3;max-width:150px;margin:auto;padding:14px 10px 12px 14px;border:0;border-radius:4px 10px 10px 4px;background:linear-gradient(90deg,#031440 0 7px,#ffffff30 7px 8px,transparent 8px),linear-gradient(150deg,#1B4DB3,#062B72 55%,#031440);transform:rotateY(-16deg);box-shadow:10px 14px 22px -8px #03144099;transition:transform .35s}
+html body #app#app#app#app#app#app#app#app#app .lb .lb-book:hover .lb-cover,html body #app#app#app#app#app#app#app#app#app .lb .lb-book:focus-within .lb-cover{transform:rotateY(0) translateY(-6px)}
+html body #app#app#app#app#app#app#app#app#app .lb .lb-cover.lb-link{background:linear-gradient(90deg,#C89021 0 7px,transparent 7px),linear-gradient(150deg,#FEF8E8,#F3CB6A)}
+html body #app#app#app#app#app#app#app#app#app .lb .lb-cover span{font:800 15px/1.2 Inter,system-ui,sans-serif;letter-spacing:-.02em;-webkit-line-clamp:5}
+html body #app#app#app#app#app#app#app#app#app .lb .lb-cover i{display:block;width:60%;height:5px;margin:auto 0 8px;border-radius:0 5px 5px 0;background:#E0A830}
+html body #app#app#app#app#app#app#app#app#app .lb .lb-cover.lb-link i{background:#062B72}
+html body #app#app#app#app#app#app#app#app#app .lb .lb-cover small{color:#E1E9F7!important;font-size:10px;line-height:1.3}
+html body #app#app#app#app#app#app#app#app#app .lb .lb-cover.lb-link small{color:#062B72!important}
+html body #app#app#app#app#app#app#app#app#app .lb .lb-info h3{font:700 15px/1.3 Inter,system-ui,sans-serif!important;letter-spacing:-.01em}
+html body #app#app#app#app#app#app#app#app#app .lb .lb-acts{flex-direction:column;align-items:stretch;gap:6px}
+html body #app#app#app#app#app#app#app#app#app .lb .lb-btn{border-radius:99px;text-align:center}
+html body #app#app#app#app#app#app#app#app#app .lb .lb-btn.lb-alt{border-color:#C9D6F2!important}
+html body #app#app#app#app#app#app#app#app#app .lb details{border-radius:20px;box-shadow:0 12px 28px -22px #062B72}
+html body #app#app#app#app#app#app#app#app#app .lb .lb-notes{border-left:4px solid #E0A830}
+html body #app#app#app#app#app#app#app#app#app .lb .lb-notes summary span{font-family:Inter,system-ui,sans-serif}
+@media (prefers-reduced-motion:reduce){html body #app#app#app#app#app#app#app#app#app .lb .lb-cover{transition:none}}
+html body #app#app#app#app#app#app#app#app#app .lb .lb-hit .lb-stage{outline:3px solid #E0A830}
+html body #app#app#app#app#app#app#app#app#app .lb textarea{width:100%;padding:12px;border:1px solid #C9D6F2;border-radius:10px;background:#fff;color:#071F4D;font:inherit}
