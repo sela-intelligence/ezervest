@@ -43,24 +43,23 @@ describe('Community rules', () => {
 
   const M = (from, to, body, extra) => ({ from, fromName: from.toUpperCase(), to, toName: to.toUpperCase(), body, createdAt: serverTimestamp(), ...extra });
   it('member can send a private message to an active member', async () => assertSucceeds(addDoc(collection(db('ann'), 'messages'), M('ann', 'bob', 'hello'))));
-  // Voice notes and attachments (kind + file fields; file itself in Storage under message-files/{sender uid}/)
-  const URL1 = 'https://firebasestorage.googleapis.com/v0/b/demo/o/message-files%2Fann%2Fa.webm?alt=media&token=t';
-  const F = (kind, extra) => ({ kind, fileUrl: URL1, filePath: 'message-files/ann/a.webm', fileName: 'Voice message.webm', fileType: 'audio/webm', fileSize: 5000, ...extra });
+  // Voice notes and attachments (kind + file fields; the file itself is kept in the database under msgFiles/{id})
+  const F = (kind, extra) => ({ kind, fileUrl: 'db:abc123', filePath: 'msgFiles/abc123', fileName: 'Voice message.webm', fileType: 'audio/webm', fileSize: 5000, ...extra });
   it('member can send a voice note (empty text allowed) and a file with a caption', async () => {
     await assertSucceeds(addDoc(collection(db('ann'), 'messages'), M('ann', 'bob', '', { ...F('audio'), duration: 12 })));
-    await assertSucceeds(addDoc(collection(db('ann'), 'messages'), M('ann', 'bob', 'see attached', F('file', { fileName: 'a.pdf', fileType: 'application/pdf', filePath: 'message-files/ann/a.pdf' }))));
+    await assertSucceeds(addDoc(collection(db('ann'), 'messages'), M('ann', 'bob', 'see attached', F('file', { fileName: 'a.pdf', fileType: 'application/pdf', fileUrl: 'db:def456', filePath: 'msgFiles/def456' }))));
   });
   it('rejects bad attachment messages', async () => {
     const add = x => addDoc(collection(db('ann'), 'messages'), x);
     await assertFails(add(M('ann', 'bob', '', {})));                                                              // empty and no attachment
     await assertFails(add(M('ann', 'bob', 'x', { kind: 'file' })));                                               // kind without file fields
     await assertFails(add(M('ann', 'bob', '', F('video'))));                                                      // unknown kind
-    await assertFails(add(M('ann', 'bob', '', F('audio', { fileUrl: 'https://evil.example/a.webm' }))));          // link outside Storage
-    await assertFails(add(M('ann', 'bob', '', F('audio', { filePath: 'message-files/bob/a.webm' }))));            // someone else's folder
+    await assertFails(add(M('ann', 'bob', '', F('audio', { fileUrl: 'https://evil.example/a.webm' }))));          // link outside the database
+    await assertFails(add(M('ann', 'bob', '', F('audio', { filePath: 'msgFiles/other999' }))));            // path does not match the link
     await assertFails(add(M('ann', 'bob', '', F('audio', { fileSize: 10485761 }))));                              // over 10 MB
     await assertFails(add(M('ann', 'bob', '', F('file', { duration: 5 }))));                                      // duration only on audio
     await assertFails(add(M('ann', 'bob', '', F('audio', { duration: 601 }))));                                   // longer than 10 minutes
-    await assertFails(add(M('ann', 'bob', '', { fileUrl: URL1 })));                                               // file fields without kind
+    await assertFails(add(M('ann', 'bob', '', { fileUrl: 'db:abc123' })));                                               // file fields without kind
     await assertFails(add(M('ann', 'bob', '', F('audio', { extra: 'x' }))));                                      // unknown key
   });
   it('rejects messages to self, to pending members or auditors, as someone else, empty or too long', async () => {
