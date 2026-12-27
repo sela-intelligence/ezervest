@@ -58,7 +58,7 @@ describe('Second approval, look-alike IDs, audit and bank history', () => {
     return b.commit(); };
 
   it('a look-alike of a used ID is refused', async () => {
-    await env.withSecurityRulesDisabled(async ctx => { for (const id of ['k1', 'k2']) await setDoc(doc(ctx.firestore(), 'nowPayJourneys', id), { uid: 'mem1', amount: 5000 }); });
+    await env.withSecurityRulesDisabled(async ctx => { const d = ctx.firestore(); for (const id of ['k1', 'k2']) await setDoc(doc(d, 'nowPayJourneys', id), { uid: 'mem1', amount: 5000 }); });
     await assertSucceeds(claim(as('mem1'), 'k1', 'mem1', '12345678901'));
     await assertFails(claim(as('mem1'), 'k2', 'mem1', '123456-78901'));
   });
