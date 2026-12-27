@@ -262,7 +262,7 @@ const nowPayLoad=async()=>{
    nowPayOfficer()?db.collection('nowPayJourneys').get():db.collection('nowPayJourneys').where('uid','==',U.uid).get()
   ]);
   nowPayBank=bs.exists?bs.data():null;
-  nowPayRows=rs.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>{const x=a.createdAt&&a.createdAt.toMillis?a.createdAt.toMillis():0,y=b.createdAt&&b.createdAt.toMillis?b.createdAt.toMillis():0;return y-x});
+  nowPayRows=rs.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>{const x=a.createdAt&&a.createdAt.toMillis?a.createdAt.toMillis():0,y=b.createdAt&&b.createdAt.toMillis?b.createdAt.toMillis():0;return y-x});nowPayBackfillClaims(nowPayRows);
   nowPayLoaded=true;
   await nowPayReconcile(nowPayRows);
  }catch(e){console.warn('NowPay records could not be loaded:',e);nowPayLoaded=true;nowPayError='Some NowPay information could not be loaded. Check your connection and try again.';}
@@ -286,7 +286,7 @@ function nowPayPage(){
  const bankAdmin=officer?`<section class="np-admin-card"><div class="np-section-head"><div><span class="np-eyebrow">FINANCE CONTROL</span><h3>Bank account details</h3><p>Manage the account members see when they tap Pay.</p></div><span class="np-admin-badge">${me.role==='cfo'?'CFO':'Administrator'}</span></div><form class="np-bank-form" onsubmit="nowPaySaveBank(event)"><label>Bank name<input id="npBankName" maxlength="100" required value="${esc(((_o)=>_o==null?void 0:_o.bankName)(bank)||'')}"></label><label>Account name<input id="npAccountName" maxlength="120" required value="${esc(((_o)=>_o==null?void 0:_o.accountName)(bank)||'')}"></label><label>Account number<input id="npAccountNumber" maxlength="50" required value="${esc(((_o)=>_o==null?void 0:_o.accountNumber)(bank)||'')}"></label><label>Branch (optional)<input id="npBranch" maxlength="100" value="${esc(((_o)=>_o==null?void 0:_o.branch)(bank)||'')}"></label><label class="np-full">Payment instructions (optional)<textarea id="npInstructions" maxlength="500" rows="3">${esc(((_o)=>_o==null?void 0:_o.instructions)(bank)||'')}</textarea></label><div class="np-full np-form-actions"><button type="submit" class="np-save-button" ${nowPayBusy?'disabled':''}>Save bank details</button><span id="npBankMessage" role="status"></span></div></form></section>`:'';
  nowPayIndex();
  const onNet=!(nowPayStage==='instructions')&&!(nowPayStage==='txn'&&nowPayJourney);
- return `<div class="np-page">${nowPaySearchCard()}${nowPayError?`<div class="np-alert">${esc(nowPayError)} <button type="button" onclick="nowPayLoaded=false;nowPayLoad()">Retry</button></div>`:''}${nowPayBusy&&!nowPayLoaded?'<div class="np-loading">Loading NowPay…</div>':''}${onNet?nowPayOpenBanner():''}${(nowPayStage==='txn'&&nowPayJourney)?nowPayTxnScreen():(nowPayStage==='instructions'?instructionScreen:networkScreen)}${bankAdmin}${history}</div>`;
+ return `<div class="np-page">${nowPaySearchCard()}${nowPayError?`<div class="np-alert">${esc(nowPayError)} <button type="button" onclick="nowPayLoaded=false;nowPayLoad()">Retry</button></div>`:''}${nowPayBusy&&!nowPayLoaded?'<div class="np-loading">Loading NowPay…</div>':''}${onNet?nowPayOpenBanner():''}${(nowPayStage==='txn'&&nowPayJourney)?nowPayTxnScreen():(nowPayStage==='instructions'?instructionScreen:networkScreen)}${bankAdmin}${bankHistoryCard()}${history}</div>`;
 }
 function nowPayShowError(m){const e=$('npPayError');if(e){e.textContent=m;e.style.display=m?'block':'none'}else if(m)alert(m)}
 /* Pay button: records the member's declared payment as PENDING (never confirmed), then opens the phone dialer.
@@ -318,16 +318,17 @@ async function nowPayProceed(dial,amount){
  if(nowPayJourney&&!nowPayJourney.transactionId&&nowPayJourney.category===nowPayKind&&nowPayJourney.amount===amount){window.location.href=dial;return;}
  if(nowPayBusy)return;nowPayBusy=true;
  try{
-  const record={uid:U.uid,memberName:me.name||'Ezervest Member',memberEmail:U.email||'',category:nowPayKind,amount,currency:'UGX',status:'awaiting_bank_payment',createdAt:TS(),bankDetailsSnapshot:{bankName:nowPayBank.bankName||'',accountName:nowPayBank.accountName||'',accountNumber:nowPayBank.accountNumber||'',branch:nowPayBank.branch||'',instructions:nowPayBank.instructions||''}};
+  const record={uid:U.uid,memberName:me.name,memberEmail:U.email||'',category:nowPayKind,amount,currency:'UGX',status:'awaiting_bank_payment',createdAt:TS(),bankDetailsSnapshot:{bankName:nowPayBank.bankName||'',accountName:nowPayBank.accountName||'',accountNumber:nowPayBank.accountNumber||'',branch:nowPayBank.branch||'',instructions:nowPayBank.instructions||''}};
   const ref=await db.collection('nowPayJourneys').add(record);nowPayJourney={id:ref.id,...record};nowPayAmount=String(amount);nowPayTxnDraft='';nowPayTxnMsg='';nowPayWelcomeBack=false;nowPayRows.unshift(nowPayJourney);nowPayBusy=false;render();
   window.location.href=dial;
- }catch(e){console.error('NowPay journey submission failed:',e);nowPayBusy=false;nowPayShowError(e.code==='permission-denied'?'Your account is not authorised to record this payment.':'Could not record your payment. Check your connection and tap Pay again.');}
+ }catch(e){console.error('NowPay journey submission failed:',e);nowPayBusy=false;nowPayShowError(e.code==='permission-denied'?'The payment was not accepted. Reload the page to get the latest bank details, then try again.':'Could not record your payment. Check your connection and tap Pay again.');}
 }
 
 /* ---- MEMBER: transaction ID from the mobile money / mobile banking message ---- */
 /* Takes whatever the member pasted (a bare ID, "Transaction ID: XYZ", or a whole message) and returns the ID in capitals with no spaces. */
-const nowPayNormTxn=v=>{const raw=String(v||'').trim(),m=raw.match(/(?:financial\s*transaction\s*id|transaction\s*id|trans\.?\s*id|txn\s*id|tid|ref(?:erence)?(?:\s*(?:no|number|id))?)\s*[:#=\-]?\s*([A-Za-z0-9][A-Za-z0-9._-]{4,39})/i);return (m?m[1]:raw).replace(/\s+/g,'').replace(/[._-]+$/,'').toUpperCase()};
-const nowPayTxnValid=t=>/^[A-Z0-9._-]{6,40}$/.test(t)&&/[A-Z0-9]/.test(t);
+const nowPayNormTxn=v=>{const raw=String(v||'').trim(),m=raw.match(/(?:^|[^A-Za-z0-9])(?:financial\s*transaction\s*id|transaction\s*id|trans\.?\s*id|txn\s*id|tid|ref(?:erence)?(?:\s*(?:no|number|id))?)(?![A-Za-z0-9])\s*[:#=\-]?\s*([A-Za-z0-9][A-Za-z0-9._-]{4,39})/i);return (m?m[1]:raw).replace(/\s+/g,'').replace(/[._-]+$/,'').toUpperCase()};
+const nowPayTxnKey=t=>String(t||'').replace(/[._-]/g,'');
+const nowPayTxnValid=t=>/^[A-Z0-9._-]{6,40}$/.test(t)&&nowPayTxnKey(t).length>=6;
 const nowPayCatName=c=>LB[c]||c||'Payment';
 function nowPayTxnShow(m){nowPayTxnMsg=m||'';const e=$('npTxnMsg');if(e){e.textContent=nowPayTxnMsg;e.style.display=nowPayTxnMsg?'block':'none'}}
 function nowPayTxnBlock(num){
@@ -351,7 +352,7 @@ async function nowPaySaveTxn(){
  nowPayTxnBusy=true;nowPayTxnShow('');
  try{
   const b=db.batch();
-  b.set(db.collection('nowPayTxnIds').doc(id),{uid:U.uid,journeyId:j.id,transactionId:id,createdAt:TS()});
+  b.set(db.collection('nowPayTxnIds').doc(nowPayTxnKey(id)),{uid:U.uid,journeyId:j.id,transactionId:nowPayTxnKey(id),createdAt:TS()});
   b.update(db.collection('nowPayJourneys').doc(j.id),{transactionId:id,transactionIdAt:TS()});
   await b.commit();
   j.transactionId=id;const row=nowPayRows.find(r=>r.id===j.id);if(row)row.transactionId=id;
@@ -437,7 +438,7 @@ async function nowPayFindRun(){
   if(s.docs.length)await nowPayFindShow(s.docs.map(d=>({id:d.id,...d.data()})),id);
   else{
    let matches=[];
-   if(id.length>=4){const all=await db.collection('nowPayJourneys').get();matches=all.docs.map(d=>({id:d.id,...d.data()})).filter(j=>j.transactionId&&(j.transactionId.includes(id)||id.includes(j.transactionId))).slice(0,5)}
+   if(id.length>=4){const all=await db.collection('nowPayJourneys').get();matches=all.docs.map(d=>({id:d.id,...d.data()})).filter(j=>j.transactionId&&(nowPayTxnKey(j.transactionId).includes(nowPayTxnKey(id))||nowPayTxnKey(id).includes(nowPayTxnKey(j.transactionId)))).slice(0,5)}
    const keep=[];for(const j of matches){try{const es=await db.collection('entries').doc(nowPayEntryId(j.id)).get();if(es.exists&&es.data().status==='rejected')continue}catch(_){}keep.push(j)}matches=keep;
    nowPayFind=matches.length?{kind:'similar',q:id,matches}:{kind:'none',q:id};
   }
@@ -473,7 +474,10 @@ async function nowPaySaveBank(e){
  const bankName=$('npBankName').value.trim(),accountName=$('npAccountName').value.trim(),accountNumber=$('npAccountNumber').value.trim(),branch=$('npBranch').value.trim(),instructions=$('npInstructions').value.trim(),msg=$('npBankMessage');
  if(!bankName||!accountName||!accountNumber){msg.textContent='Complete the bank, account name and account number.';return;}
  const btn=e.submitter;if(btn){btn.disabled=true;btn.textContent='Saving…';}
- try{await db.collection('nowPaySettings').doc('bankAccount').set({bankName,accountName,accountNumber,branch,instructions,updatedBy:U.uid,updatedAt:TS()});nowPayBank={bankName,accountName,accountNumber,branch,instructions};nowPayBankChanged=false;msg.textContent='Bank details saved successfully.';msg.className='np-success';}
+ try{const ref=db.collection('nowPaySettings').doc('bankAccount'),old=(await ref.get()).data()||{},h=db.collection('bankAccountHistory').doc(),b=db.batch();
+  b.set(h,{bankName,accountName,accountNumber,previousBankName:old.bankName||'',previousAccountName:old.accountName||'',previousAccountNumber:old.accountNumber||'',changedBy:U.uid,changedAt:TS()});
+  b.set(ref,{bankName,accountName,accountNumber,branch,instructions,updatedBy:U.uid,updatedAt:TS(),changeId:h.id});
+  await b.commit();await nowPayTellOfficers(accountNumber);nowPayBank={bankName,accountName,accountNumber,branch,instructions};nowPayBankChanged=false;msg.textContent='Bank details saved successfully.';msg.className='np-success';}
  catch(err){console.error('NowPay bank details save failed:',err);msg.textContent='Could not save bank details. Check your permissions and try again.';msg.className='np-error';}
  finally{if(btn){btn.disabled=false;btn.textContent='Save bank details';}}
 }

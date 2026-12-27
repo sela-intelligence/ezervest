@@ -480,10 +480,10 @@ async function saveGr(){
  if(errs.length)return note('lgm',errs.join(' · '));if(!out.length)return note('lgm','Nothing to save.');
  const saveBtn=document.querySelector('button[onclick="saveGr()"]');if(saveBtn){saveBtn.disabled=true;saveBtn.textContent='Saving records…'}
  try{
-  const pendingNotices=[];
+  const pendingNotices=[],held={};
   for(let k=0;k<out.length;k+=150){
    const b=db.batch(),grp={};
-   out.slice(k,k+150).forEach(({x,v})=>{if(!isCfo())throw new Error('Only the CFO can record financial entries.');const own=x.u===U.uid,d={uid:x.u,type:x.t,date:x.d,status:(own||x.t==='saving')?'pending':'approved',createdBy:U.uid,createdAt:TS()};if(x.t==='share')d.shares=v;else d.amount=v;if(x.r.trim())d.detail=x.r.trim().slice(0,300);const eref=db.collection('entries').doc();b.set(eref,d);auditSet(b,'create','create','entries',eref.id,(LB[x.t]||x.t)+' '+(x.t==='share'?v+' share(s)':NF(v))+' for '+((members[x.u]||{}).name||x.u)+' dated '+x.d);if(!own)(grp[x.u]=grp[x.u]||[]).push(LB[x.t]+' '+(x.t==='share'?v+' share(s)':NF(v)))});
+   out.slice(k,k+150).forEach(({x,v})=>{if(!isCfo())throw new Error('Only the CFO can record financial entries.');const own=x.u===U.uid,hk=x.u+'|'+x.d,split=isSplit(x.u,x.d,x.t,v,held[hk]||0);if(SPLIT_TYPES.includes(x.t))held[hk]=(held[hk]||0)+v;const d={uid:x.u,type:x.t,date:x.d,status:(own||x.t==='saving'||isLarge(x.t,v)||split)?'pending':'approved',createdBy:U.uid,createdAt:TS()};if(x.t==='share')d.shares=v;else d.amount=v;if(x.r.trim())d.detail=x.r.trim().slice(0,300);const eref=db.collection('entries').doc();b.set(eref,d);auditSet(b,'create','create','entries',eref.id,(LB[x.t]||x.t)+' '+(x.t==='share'?v+' share(s)':NF(v))+' for '+((members[x.u]||{}).name||x.u)+' dated '+x.d);if(!own)(grp[x.u]=grp[x.u]||[]).push(LB[x.t]+' '+(x.t==='share'?v+' share(s)':NF(v)))});
    Object.entries(grp).forEach(([u,l])=>pendingNotices.push({uid:u,title:'New record'+(l.length>1?'s':'')+' on your account',body:('Recorded by the CFO: '+l.join('; ')).slice(0,390),read:false,createdAt:TS()}));
    await b.commit();
   }
@@ -553,8 +553,8 @@ async function transferPreviousFund(id){
  if(!isCfo())return;const x=previousFundsCache.find(v=>v.id===id&&v.status==='held');if(!x)return alert('This holding record is no longer active.');
  const active=Object.values(members).filter(m=>m.status==='active').sort(byName);if(!active.length)return alert('There are no activated member accounts to receive these funds.');
  const choices=active.map((m,i)=>`${i+1}. ${m.name}${m.membershipNumber?' · '+m.membershipNumber:''}`).join('\n');const pick=prompt('Select the activated member account by number.\n'+choices);if(pick===null)return;const m=active[Number(pick)-1];if(!m)return alert('Select a valid member number.');
- const confirmText=`Move the held funds for ${x.memberName} to ${m.name}?\nSavings: ${NF(x.savingsAmount||0)}\nSubscriptions: ${NF(x.subscriptionAmount||0)}\nThis creates approved entries in the selected member portal.`;if(!confirm(confirmText))return;
- const batch=db.batch(),created=[];[['saving',Number(x.savingsAmount)||0],['subscription',Number(x.subscriptionAmount)||0]].forEach(([type,amount])=>{if(amount<=0)return;const ref=db.collection('entries').doc();created.push({id:ref.id,type,amount});batch.set(ref,{uid:m.id,type,date:x.recordDate||previousFundsToday(),status:'approved',createdBy:U.uid,createdAt:TS(),amount,detail:('Transferred from previous-member holding register · '+x.memberName).slice(0,300)});const ar=db.collection('financialAudit').doc('create_'+ref.id);batch.set(ar,{action:'create',collection:'entries',recordId:ref.id,actorUid:U.uid,actorRole:'cfo',summary:'Transferred previous-member '+type+' funds for '+x.memberName+' into '+m.name+' account.',createdAt:TS()});});
+ const confirmText=`Move the held funds for ${x.memberName} to ${m.name}?\nSavings: ${NF(x.savingsAmount||0)}\nSubscriptions: ${NF(x.subscriptionAmount||0)}\nThis creates entries in the selected member portal. Amounts above UGX 500,000 wait for approval.`;if(!confirm(confirmText))return;
+ const batch=db.batch(),created=[];let moved=0;const day=x.recordDate||previousFundsToday();[['saving',Number(x.savingsAmount)||0],['subscription',Number(x.subscriptionAmount)||0]].forEach(([type,amount])=>{if(amount<=0)return;const ref=db.collection('entries').doc();created.push({id:ref.id,type,amount});batch.set(ref,{uid:m.id,type,date:x.recordDate||previousFundsToday(),status:(isLarge(type,amount)||isSplit(m.id,day,type,amount,moved))?'pending':'approved',createdBy:U.uid,createdAt:TS(),amount,detail:('Transferred from previous-member holding register · '+x.memberName).slice(0,300)});moved+=amount;const ar=db.collection('financialAudit').doc('create_'+ref.id);batch.set(ar,{action:'create',collection:'entries',recordId:ref.id,actorUid:U.uid,actorRole:'cfo',summary:'Transferred previous-member '+type+' funds for '+x.memberName+' into '+m.name+' account.',createdAt:TS()});});
  if(!created.length)return alert('There are no funds to transfer.');
  batch.update(db.collection('previousMemberFunds').doc(id),{status:'transferred',transferredToUid:m.id,transferredToName:m.name,transferredAt:TS(),updatedBy:U.uid,updatedAt:TS(),createdEntryIds:created.map(v=>v.id)});
  await previousFundsAudit(batch,'transfer',id,'Transferred previous-member funds for '+x.memberName+' into '+m.name+'.',{memberUid:m.id,entryIds:created.map(v=>v.id)});
@@ -644,6 +644,8 @@ async function cfoEditMemberRecord(id){
  const reason=prompt('Why is this record being corrected? This explanation will be permanently recorded.');
  if(reason===null)return;
  if(reason.trim().length<5)return alert('Please provide a reason of at least 5 characters.');
+ if(value>old&&isLarge(e.type,value)&&!(await secondOk(id,e.uid,e.type,value,e.lastEditedAt||e.createdAt)))return;
+ if(isLarge(e.type,old-value)&&!(await secondOk('cut_'+id,e.uid,e.type,value,e.lastEditedAt||e.createdAt,true)))return;
  const entryRef=db.collection('entries').doc(id),auditRef=db.collection('financialAudit').doc('edit_'+id+'_'+db.collection('financialAudit').doc().id);
  const device=await cfoDeviceDetails(),beforeValue=share?old+' share unit(s)':NF(old),afterValue=share?value+' share unit(s)':NF(value);
  const patch={[field]:value,lastEditedBy:U.uid,lastEditedAt:TS(),lastEditedDevice:device.deviceLabel+' · '+device.browser+' · '+device.platform,lastEditAuditId:auditRef.id};
@@ -687,6 +689,7 @@ async function deleteMemberRecord(id){
   const reason=prompt('Reason for deleting (at least 5 characters). It is kept in the audit trail and sent to the member:');
   if(reason===null)return;
   const r=reason.trim();if(r.length<5)return alert('Please give a reason of at least 5 characters.');
+  for(const x of all){if(!(await secondOk('del_'+x.id,x.uid,x.type,x.type==='share'?x.shares:x.amount)))return}
   const b=db.batch();
   all.forEach(x=>{
    const xv=x.type==='share'?(Number(x.shares)||0)+' share(s)':NF(x.amount);
@@ -710,4 +713,4 @@ async function deleteMemberRecord(id){
  }catch(err){console.error('CFO record delete failed:',err);alert(err.code==='permission-denied'?'Not allowed: Firestore refused the delete. Confirm the latest firestore.rules (CFO delete + audit) are published.':'Could not delete: '+(err.message||err))}
 }
 async function revEntry(id){if(!isCfo())return alert('Only the CFO can reverse a financial record.');const e=allA.find(x=>x.id===id);if(!e)return;if(allA.some(x=>x.reverses===id))return alert('This entry was already reversed.');const r=prompt('Reason for reversal:');if(r===null)return;
-try{const d={uid:e.uid,type:e.type,date:e.date,status:e.uid===U.uid?'pending':'approved',createdBy:U.uid,createdAt:TS(),reverses:id,detail:('Reversal: '+r).slice(0,300)};if(e.type==='share')d.shares=-e.shares;else d.amount=-e.amount;const rref=db.collection('entries').doc(),b=db.batch();b.set(rref,d);auditSet(b,'create','reverse','entries',rref.id,'Reversal of '+id+': '+r.slice(0,150));await b.commit();await refresh();render()}catch(x){alert(x.message)}}
+try{const d={uid:e.uid,type:e.type,date:e.date,status:e.uid===U.uid?'pending':'approved',createdBy:U.uid,createdAt:TS(),reverses:id,detail:('Reversal: '+r).slice(0,300)};if(e.type==='share')d.shares=-e.shares;else d.amount=-e.amount;const size=e.type==='share'?e.shares:e.amount,large=isLarge(e.type,Math.abs(size)),rref=large?db.collection('entries').doc('rvx'+id.replace(/[^A-Za-z0-9]/g,'')):db.collection('entries').doc(),b=db.batch();if(large&&!(await secondOk(rref.id,e.uid,e.type,size)))return;b.set(rref,d);auditSet(b,'create','reverse','entries',rref.id,'Reversal of '+id+': '+r.slice(0,150));await b.commit();await refresh();render()}catch(x){alert(x.message)}}

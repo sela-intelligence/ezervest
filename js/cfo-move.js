@@ -32,8 +32,8 @@ function cfoMoveOpen(id){
 
 async function cfoMoveMoney(id,to,amount,why){
  if(!isCfo())throw new Error('Only the CFO can move money.');
- const col=db.collection('entries'),srcRef=col.doc(id),newRef=col.doc(),shareRef=col.doc(),
-  editRef=db.collection('financialAudit').doc('edit_'+id+'_'+db.collection('financialAudit').doc().id),
+ const col=db.collection('entries'),srcRef=col.doc(id),moveKey=db.collection('financialAudit').doc().id,newRef=col.doc('mv'+moveKey),shareRef=col.doc('auto'+newRef.id),
+  editRef=db.collection('financialAudit').doc('edit_'+id+'_'+moveKey),
   device=await cfoDeviceDetails(),uid=(await srcRef.get()).data().uid,balRef=db.collection('shareConversionBalances').doc(uid),
   history=(await col.where('uid','==',uid).where('status','==','approved').get()).docs.map(d=>d.data());
  const total=t=>history.filter(x=>x.type===t).reduce((s,x)=>s+(Number(x.amount)||0),0),
@@ -49,13 +49,13 @@ async function cfoMoveMoney(id,to,amount,why){
    if(bal.exists)balance=left;
   }else if(to==='saving'){
    const have=(bal.exists?Number(bal.data().balance)||0:total('saving')-shares*SAVING_SHARE_PRICE)+amount;
-   units=Math.max(0,Math.floor(have/SAVING_SHARE_PRICE));balance=have-units*SAVING_SHARE_PRICE;shares+=units;
+   units=Math.max(0,Math.floor(have/SAVING_SHARE_PRICE));if(units>16&&units*SAVING_SHARE_PRICE>amount+SAVING_SHARE_PRICE)units=0;/* converts at the next savings approval */balance=have-units*SAVING_SHARE_PRICE;shares+=units;
   }
   tx.update(srcRef,{amount:Number(e.amount)-amount,lastEditedBy:U.uid,lastEditedAt:TS(),lastEditedDevice:device.deviceLabel+' · '+device.browser+' · '+device.platform,lastEditAuditId:editRef.id});
   tx.set(editRef,{action:'edit',collection:'entries',recordId:id,memberUid:uid,actorUid:U.uid,actorRole:'cfo',summary:('Moved '+NF(amount)+' from '+label+' for '+name+'. Reason: '+why).slice(0,300),beforeValue:LB[e.type]+' '+NF(e.amount),afterValue:LB[e.type]+' '+NF(Number(e.amount)-amount),deviceLabel:device.deviceLabel,deviceModel:device.deviceModel||'',browser:device.browser,platform:device.platform,userAgent:device.userAgent,isMobile:device.isMobile,createdAt:TS()});
   const add=(ref,data,summary)=>{tx.set(ref,{uid,date:e.date,status:'approved',createdBy:U.uid,createdAt:TS(),...data});tx.set(db.collection('financialAudit').doc('create_'+ref.id),{action:'create',collection:'entries',recordId:ref.id,memberUid:uid,actorUid:U.uid,actorRole:'cfo',summary:summary.slice(0,300),createdAt:TS()})};
-  add(newRef,{type:to,amount,detail:('Moved from '+LB[e.type]+': '+why).slice(0,300)},'Moved '+NF(amount)+' from '+label+' for '+name+' (source '+id+')');
-  if(units)add(shareRef,{type:'share',shares:units,detail:AUTO_SAVING_SHARE_PREFIX+newRef.id},units+' share(s) converted from savings moved for '+name);
+  add(newRef,{type:to,amount,movedFromEntry:id,detail:('Moved from '+LB[e.type]+': '+why).slice(0,300)},'Moved '+NF(amount)+' from '+label+' for '+name+' (source '+id+')');
+  if(units)add(shareRef,{type:'share',shares:units,fromEntry:newRef.id,detail:AUTO_SAVING_SHARE_PREFIX+newRef.id},units+' share(s) converted from savings moved for '+name);
   if(balance!==null)tx.set(balRef,{uid,balance,totalShares:Math.round(shares),updatedBy:U.uid,updatedAt:TS()});
   tx.set(db.collection('notices').doc(),{uid,title:'Financial record updated',body:('The CFO moved '+NF(amount)+' from your '+LB[e.type]+' to your '+LB[to]+'. Reason: '+why+'.').slice(0,390),read:false,createdAt:TS()});
  });

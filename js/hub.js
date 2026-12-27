@@ -135,7 +135,7 @@ function adminActionsPage(){
  if(!d.fl.length)clear.push('Formal reviews');
  const n=todo.length+(d.fl.length?1:0);
  const review=d.fl.length?`<h3 class="ac2-h">Possible formal review</h3>`+hbCard('No saving for two months','Check for accepted explanations first.',d.fl.map(m=>hbRow(esc(m.name),'',canRev?`<button type="button" class="hb-btn p" onclick="openRev('${m.id}')">Open review</button>`:'')).join(''),d.fl.length,'warn'):'';
- return `<div class="hb-page ac2">${hbBack('OFFICER WORKSPACE','Action centre',n?n+(n===1?' item needs':' items need')+' your attention.':'You are all caught up.')}
+ return secondApprovalCard()+`<div class="hb-page ac2">${hbBack('OFFICER WORKSPACE','Action centre',n?n+(n===1?' item needs':' items need')+' your attention.':'You are all caught up.')}
 ${todo.length?`<h3 class="ac2-h">Priority</h3>${todo.join('')}`:''}
 ${review}
 ${clear.length?`<h3 class="ac2-h">All clear</h3><div class="ac2-ok">${clear.map(t=>`<div><i aria-hidden="true">✓</i>${t}</div>`).join('')}</div>`:''}</div>`;
