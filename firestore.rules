@@ -127,6 +127,37 @@ service cloud.firestore {
     // the same batch, by an append-only financialAudit document.
     // ---------------------------------------------------------------
     function isCfo() { return active() && role() == 'cfo'; }
+    // SECOND APPROVAL: money above UGX 500,000 (or more than 16 shares) needs the Administrator as well as the CFO.
+    function overLimit(d) {
+      return (d.type == 'share' && math.abs(d.get('shares', 0)) > 16)
+        || (d.type != 'share' && math.abs(d.get('amount', 0)) > 500000);
+    }
+    function confirmed(rid, d) {
+      let p = /databases/$(database)/documents/secondApprovals/$(rid);
+      return exists(p) && get(p).data.status == 'approved'
+        && get(p).data.uid == d.uid && get(p).data.type == d.type
+        && get(p).data.value == math.abs(d.type == 'share' ? d.shares : d.amount)
+        && get(p).data.approvedBy != get(p).data.requestedBy;
+    }
+    // A move between categories is not new money: one new record per audited reduction of the source record.
+    function movedRecord(rid, d) {
+      let src = /databases/$(database)/documents/entries/$(d.movedFromEntry);
+      let parts = getAfter(src).data.lastEditAuditId.split('_');
+      return d.type in ['saving', 'subscription', 'fine'] && d.amount > 0 && get(src).data.uid == d.uid
+        && get(src).data.status == 'approved' && get(src).data.type in ['saving', 'subscription', 'fine'] && !('reverses' in get(src).data)
+        && getAfter(src).data.lastEditAuditId != get(src).data.get('lastEditAuditId', '')
+        && get(src).data.amount - getAfter(src).data.amount >= d.amount
+        && rid == 'mv' + parts[parts.size() - 1];
+    }
+    // Shares converted automatically from a saving that is approved in this same write: one per saving, no more than it pays for.
+    function convertedShares(rid, d) {
+      let src = /databases/$(database)/documents/entries/$(d.fromEntry);
+      return d.type == 'share' && d.shares > 0 && rid == 'auto' + d.fromEntry
+        && getAfter(src).data.uid == d.uid && getAfter(src).data.type == 'saving' && getAfter(src).data.status == 'approved'
+        && (!exists(src) || get(src).data.status == 'pending')
+        && d.shares * 30000 <= getAfter(src).data.amount + 30000;
+    }
+
     function auditAfter(kind, rid) {
       return existsAfter(/databases/$(database)/documents/financialAudit/$(kind + '_' + rid));
     }
@@ -137,8 +168,13 @@ service cloud.firestore {
       allow read: if signedIn() && (isAdmin() || active());
       allow create, update: if (isAdmin() || isCfo())
         && settingId == 'bankAccount'
-        && request.resource.data.keys().hasAll(['bankName', 'accountName', 'accountNumber', 'branch', 'instructions', 'updatedBy', 'updatedAt'])
-        && request.resource.data.keys().hasOnly(['bankName', 'accountName', 'accountNumber', 'branch', 'instructions', 'updatedBy', 'updatedAt'])
+        && request.resource.data.keys().hasAll(['bankName', 'accountName', 'accountNumber', 'branch', 'instructions', 'updatedBy', 'updatedAt', 'changeId'])
+        && request.resource.data.keys().hasOnly(['bankName', 'accountName', 'accountNumber', 'branch', 'instructions', 'updatedBy', 'updatedAt', 'changeId'])
+        && !exists(/databases/$(database)/documents/bankAccountHistory/$(request.resource.data.changeId))
+        && getAfter(/databases/$(database)/documents/bankAccountHistory/$(request.resource.data.changeId)).data.changedBy == request.auth.uid
+        && getAfter(/databases/$(database)/documents/bankAccountHistory/$(request.resource.data.changeId)).data.accountNumber == request.resource.data.accountNumber
+        && getAfter(/databases/$(database)/documents/bankAccountHistory/$(request.resource.data.changeId)).data.accountName == request.resource.data.accountName
+        && getAfter(/databases/$(database)/documents/bankAccountHistory/$(request.resource.data.changeId)).data.bankName == request.resource.data.bankName
         && request.resource.data.bankName is string && request.resource.data.bankName.size() >= 2 && request.resource.data.bankName.size() <= 100
         && request.resource.data.accountName is string && request.resource.data.accountName.size() >= 2 && request.resource.data.accountName.size() <= 120
         && request.resource.data.accountNumber is string && request.resource.data.accountNumber.size() >= 4 && request.resource.data.accountNumber.size() <= 50
@@ -146,7 +182,51 @@ service cloud.firestore {
         && request.resource.data.instructions is string && request.resource.data.instructions.size() <= 500
         && request.resource.data.updatedBy == request.auth.uid
         && request.resource.data.updatedAt == request.time;
-      allow delete: if isAdmin() || isCfo();
+      allow delete: if false;
+    }
+
+    // Every change of the payment account is kept; nobody can edit or delete the history.
+    match /bankAccountHistory/{id} {
+      allow read: if isAdmin() || (active() && role() in ['cfo', 'auditor']);
+      allow create: if (isAdmin() || isCfo())
+        && request.resource.data.keys().hasAll(['bankName', 'accountName', 'accountNumber', 'previousBankName', 'previousAccountName', 'previousAccountNumber', 'changedBy', 'changedAt'])
+        && request.resource.data.keys().hasOnly(['bankName', 'accountName', 'accountNumber', 'previousBankName', 'previousAccountName', 'previousAccountNumber', 'changedBy', 'changedAt'])
+        && request.resource.data.changedBy == request.auth.uid
+        && request.resource.data.changedAt == request.time
+        && request.resource.data.previousAccountNumber == (exists(/databases/$(database)/documents/nowPaySettings/bankAccount)
+             ? get(/databases/$(database)/documents/nowPaySettings/bankAccount).data.accountNumber : '');
+      allow update, delete: if false;
+    }
+
+    // The CFO asks; the Administrator (a different person) answers.
+    match /secondApprovals/{id} {
+      allow read: if isAdmin() || (active() && role() in ['cfo', 'auditor']);
+      allow create, update: if isCfo()
+        && request.resource.data.keys().hasAll(['uid', 'type', 'value', 'status', 'requestedBy', 'requestedAt'])
+        && request.resource.data.keys().hasOnly(['uid', 'type', 'value', 'status', 'requestedBy', 'requestedAt'])
+        && request.resource.data.status == 'requested'
+        && request.resource.data.value is number && request.resource.data.value >= 0
+        && request.resource.data.requestedBy == request.auth.uid
+        && request.resource.data.requestedAt == request.time;
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'approvedBy', 'approvedAt'])
+        && request.resource.data.status in ['approved', 'declined']
+        && request.resource.data.approvedBy == request.auth.uid
+        && request.resource.data.approvedBy != resource.data.requestedBy
+        && request.resource.data.approvedAt == request.time;
+      allow delete: if false;
+    }
+
+    // One bank statement reference can confirm one payment only.
+    match /bankRefs/{refId} {
+      allow read: if isAdmin() || (active() && role() in ['cfo', 'auditor']);
+      allow create: if isCfo()
+        && refId.matches('^[A-Z0-9]{4,40}$')
+        && request.resource.data.keys().hasOnly(['entryId', 'createdBy', 'createdAt'])
+        && request.resource.data.entryId is string
+        && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.createdAt == request.time;
+      allow update, delete: if false;
     }
 
     match /nowPayJourneys/{journeyId} {
@@ -163,7 +243,12 @@ service cloud.firestore {
         && request.resource.data.status == 'awaiting_bank_payment'
         && request.resource.data.createdAt == request.time
         && request.resource.data.bankDetailsSnapshot is map
-        && request.resource.data.bankDetailsSnapshot.keys().hasOnly(['bankName', 'accountName', 'accountNumber', 'branch', 'instructions']);
+        && request.resource.data.bankDetailsSnapshot.keys().hasOnly(['bankName', 'accountName', 'accountNumber', 'branch', 'instructions'])
+        && request.resource.data.memberName == get(mref()).data.name
+        && request.resource.data.memberEmail == request.auth.token.email
+        && request.resource.data.bankDetailsSnapshot.accountNumber == get(/databases/$(database)/documents/nowPaySettings/bankAccount).data.accountNumber
+        && request.resource.data.bankDetailsSnapshot.accountName == get(/databases/$(database)/documents/nowPaySettings/bankAccount).data.accountName
+        && request.resource.data.bankDetailsSnapshot.bankName == get(/databases/$(database)/documents/nowPaySettings/bankAccount).data.bankName;
       // The owning member may attach the mobile-money Transaction ID exactly once; it can never be edited afterwards.
       // The ID is claimed in nowPayTxnIds in the same batch (getAfter), which keeps every ID unique.
       allow update: if active()
@@ -174,25 +259,38 @@ service cloud.firestore {
         && request.resource.data.transactionId.matches('^[A-Z0-9._-]{6,40}$')
         && request.resource.data.transactionId.matches('.*[A-Z0-9].*')
         && request.resource.data.transactionIdAt == request.time
-        && getAfter(/databases/$(database)/documents/nowPayTxnIds/$(request.resource.data.transactionId)).data.journeyId == journeyId
-        && getAfter(/databases/$(database)/documents/nowPayTxnIds/$(request.resource.data.transactionId)).data.uid == request.auth.uid;
+        && request.resource.data.transactionId.replace('[._-]', '').size() >= 6
+        && getAfter(/databases/$(database)/documents/nowPayTxnIds/$(request.resource.data.transactionId.replace('[._-]', ''))).data.journeyId == journeyId
+        && getAfter(/databases/$(database)/documents/nowPayTxnIds/$(request.resource.data.transactionId.replace('[._-]', ''))).data.uid == request.auth.uid;
+      // The Administrator can release a mistyped or rejected Transaction ID, never one already approved.
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['transactionId', 'transactionIdAt'])
+        && !('transactionId' in request.resource.data)
+        && (!exists(/databases/$(database)/documents/entries/$('np' + journeyId))
+            || get(/databases/$(database)/documents/entries/$('np' + journeyId)).data.status != 'approved');
       allow delete: if isAdmin();
     }
 
-    // NOWPAY transaction IDs: one document per ID (document id = the ID), create-only, so an ID can be claimed once.
-    // Clients never read it; the CFO searches nowPayJourneys.
+    // NOWPAY transaction IDs: the document id is the ID without dots, dashes or underscores, so look-alikes collide.
     match /nowPayTxnIds/{txnId} {
       allow read: if isAdmin();
       allow create: if active()
         && request.resource.data.keys().hasAll(['uid', 'journeyId', 'transactionId', 'createdAt'])
         && request.resource.data.keys().hasOnly(['uid', 'journeyId', 'transactionId', 'createdAt'])
-        && request.resource.data.uid == request.auth.uid
         && request.resource.data.transactionId == txnId
-        && txnId.matches('^[A-Z0-9._-]{6,40}$')
-        && txnId.matches('.*[A-Z0-9].*')
+        && txnId.matches('^[A-Z0-9]{6,40}$')
         && request.resource.data.journeyId is string
-        && get(/databases/$(database)/documents/nowPayJourneys/$(request.resource.data.journeyId)).data.uid == request.auth.uid
-        && request.resource.data.createdAt == request.time;
+        && request.resource.data.createdAt == request.time
+        && get(/databases/$(database)/documents/nowPayJourneys/$(request.resource.data.journeyId)).data.uid == request.resource.data.uid
+        && (
+          // The member claims an ID only in the same save that attaches it to their own request.
+          (request.resource.data.uid == request.auth.uid
+            && !('transactionId' in get(/databases/$(database)/documents/nowPayJourneys/$(request.resource.data.journeyId)).data)
+            && getAfter(/databases/$(database)/documents/nowPayJourneys/$(request.resource.data.journeyId)).data.transactionId.replace('[._-]', '') == txnId)
+          // Officers add the claim for IDs saved before this rule.
+          || ((isAdmin() || isCfo())
+            && get(/databases/$(database)/documents/nowPayJourneys/$(request.resource.data.journeyId)).data.transactionId.replace('[._-]', '') == txnId)
+        );
       allow update: if false;
       allow delete: if isAdmin();
     }
@@ -202,7 +300,7 @@ service cloud.firestore {
         || (active() && role() in ['cfo', 'secretary', 'auditor', 'cio']));
       allow create: if active()
         && request.resource.data.keys().hasAll(['uid', 'type', 'date', 'status', 'createdBy', 'createdAt'])
-        && request.resource.data.keys().hasOnly(['uid', 'type', 'date', 'amount', 'shares', 'detail', 'link', 'reverses', 'status', 'createdBy', 'createdAt', 'meetingId', 'recordedBy', 'recordedAt'])
+        && request.resource.data.keys().hasOnly(['uid', 'type', 'date', 'amount', 'shares', 'detail', 'link', 'reverses', 'status', 'createdBy', 'createdAt', 'meetingId', 'recordedBy', 'recordedAt', 'movedFromEntry', 'fromEntry'])
         && request.resource.data.createdBy == request.auth.uid
         && request.resource.data.createdAt == request.time
         && request.resource.data.uid is string
@@ -222,7 +320,14 @@ service cloud.firestore {
             && (request.resource.data.type != 'share'
                 || (request.resource.data.shares is number && request.resource.data.shares != 0
                     && (request.resource.data.shares > 0 || 'reverses' in request.resource.data)))
-            && auditAfter('create', id))
+            && auditAfter('create', id)
+            // A NowPay record always starts as pending, so it cannot skip the bank reference.
+            && (request.resource.data.status == 'pending' || !id.matches('^np.+')
+                || !exists(/databases/$(database)/documents/nowPayJourneys/$(id[2:id.size()])))
+            && (request.resource.data.status == 'pending' || !overLimit(request.resource.data)
+                || (!exists(/databases/$(database)/documents/financialAudit/$('create_' + id)) && confirmed(id, request.resource.data))
+                || ('movedFromEntry' in request.resource.data && movedRecord(id, request.resource.data))
+                || ('fromEntry' in request.resource.data && convertedShares(id, request.resource.data))))
           // Secretary: attendance only (non-financial participation record).
           || (role() == 'secretary' && request.resource.data.type == 'attendance'
             && request.resource.data.status == 'approved'
@@ -238,7 +343,7 @@ service cloud.firestore {
       allow update: if active() && (
         // Approval / rejection of a pending record.
         (resource.data.status == 'pending'
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'reviewedBy', 'reviewedAt', 'reviewNote'])
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'reviewedBy', 'reviewedAt', 'reviewNote', 'bankRef'])
           && request.resource.data.status in ['approved', 'rejected']
           && request.resource.data.reviewedBy == request.auth.uid
           && request.resource.data.reviewedAt == request.time
@@ -246,7 +351,11 @@ service cloud.firestore {
           && (
             // CFO is the sole financial approver (may approve own entries; audit-logged).
             (role() == 'cfo' && resource.data.type in money()
-              && ((request.resource.data.status == 'approved' && auditAfter('approve', id))
+              && ((request.resource.data.status == 'approved' && auditAfter('approve', id)
+                   && (!overLimit(resource.data)
+                       || (!exists(/databases/$(database)/documents/financialAudit/$('approve_' + id)) && confirmed(id, resource.data)))
+                   && (!id.matches('^np.*')
+                       || getAfter(/databases/$(database)/documents/bankRefs/$(request.resource.data.bankRef)).data.entryId == id))
                   || (request.resource.data.status == 'rejected' && auditAfter('reject', id))))
             || (role() == 'secretary' && resource.data.type in ['attendance', 'reading']
               && resource.data.createdBy != request.auth.uid)))
@@ -276,7 +385,22 @@ service cloud.firestore {
                  'amount', 'lastEditedBy', 'lastEditedAt', 'lastEditedDevice', 'lastEditAuditId'
                ])
                && request.resource.data.amount is number && request.resource.data.amount >= 0))
-          && existsAfter(/databases/$(database)/documents/financialAudit/$(request.resource.data.lastEditAuditId)))
+          && !exists(/databases/$(database)/documents/financialAudit/$(request.resource.data.lastEditAuditId))
+          && getAfter(/databases/$(database)/documents/financialAudit/$(request.resource.data.lastEditAuditId)).data.recordId == id
+          // Raising a record above the limit needs the Administrator too.
+          && (!overLimit(request.resource.data)
+              || (resource.data.type == 'share' ? request.resource.data.shares <= resource.data.shares
+                                                : request.resource.data.amount <= resource.data.amount)
+              // An approval given before the last edit cannot be used again.
+              || (confirmed(id, request.resource.data)
+                  && get(/databases/$(database)/documents/secondApprovals/$(id)).data.approvedAt
+                     > resource.data.get('lastEditedAt', resource.data.createdAt)))
+          // Cutting more than the limit off a record needs the Administrator.
+          && ((resource.data.type == 'share' ? resource.data.shares - request.resource.data.shares <= 16
+                                             : resource.data.amount - request.resource.data.amount <= 500000)
+              || (confirmed('cut_' + id, request.resource.data)
+                  && get(/databases/$(database)/documents/secondApprovals/$('cut_' + id)).data.approvedAt
+                     > resource.data.get('lastEditedAt', resource.data.createdAt))))
       );
       // Administrator: move a member's records to the member's new registration (js/admin.js adminMoveRecords).
       // Only the owner changes; where it came from, who moved it and when are stamped on the record.
@@ -291,7 +415,8 @@ service cloud.firestore {
       allow delete: if isAdmin()   // Administrator: removal of a member and all their records (memberDeletions)
         || (isCfo()
           && resource.data.type in ['saving', 'share', 'subscription']
-          && auditAfter('delete', id));
+          && auditAfter('delete', id)
+          && (!overLimit(resource.data) || confirmed('del_' + id, resource.data)));
     }
 
 

@@ -5,7 +5,8 @@ These items change governance, legal or security posture, so they were deliberat
 ## 1. Maker-checker on financial entries
 The Financial Management Manual says payment initiation, approval, recording and reconciliation should be separated where practicable.
 The current "single-CFO model" lets the CFO create *and* approve their own entries (audit-logged).
-Options: (a) keep, and rely on the Auditor reviewing `financialAudit`; (b) require approval by a second officer (Treasurer/Auditor/Chair) for entries above a UGX threshold;
+Decided 27 December 2026: (b), UGX 500,000, approved by the Administrator.
+Options considered: (a) keep, and rely on the Auditor reviewing `financialAudit`; (b) require approval by a second officer (Treasurer/Auditor/Chair) for entries above a UGX threshold;
 (c) require a second approver for every entry. (b) or (c) needs a rules change plus tests.
 
 ## 2. Single hardcoded administrator

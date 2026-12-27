@@ -1,5 +1,15 @@
 # Changelog
 
+## v29.49 (2026-12-27) - Payment safeguards
+- CFO records above UGX 500,000 (or more than 16 shares) need the Administrator's approval as well.
+- NowPay approval asks for the statement amount and a bank reference that can be used once.
+- Transaction IDs that differ only by dots, dashes or underscores now count as the same; an ID cannot be claimed without a payment. The Administrator can release a mistyped one.
+- Bank account changes are recorded, shown on NowPay and notified to officers.
+- Edits to amounts need a new audit record.
+- Large reversals, deletions and reductions also need the Administrator.
+- Smaller records for one member and one date that add up to more than UGX 500,000 are held for approval in the app and listed for the Administrator.
+- **Publish `firestore.rules`** together with the website (required).
+
 ## v29.48 (2026-12-26) - Free file sending
 - Chat attachments (up to 5 MB) are saved in the database instead of Storage. **Publish `firestore.rules`** (required).
 
