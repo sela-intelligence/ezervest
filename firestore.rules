@@ -15,14 +15,14 @@ service cloud.firestore {
     function officerRead() { return isAdmin() || (active() && role() in ['secretary', 'auditor', 'cio']); }
     function chair() { return isAdmin() || (active() && role() == 'secretary'); }
     // OFFICES held in addition to a role (js/offices.js). Only the Administrator writes offices/{key}.
-    function officeKeys() { return ['chair', 'vice', 'invcom', 'research', 'assets', 'ventures', 'portfolio', 'innovation', 'hr', 'reception', 'relationship']; }
+    function officeKeys() { return ['chair', 'invcom', 'research', 'assets', 'ventures', 'hr', 'calls']; }
     function sits(o) {
       return o in officeKeys() && active() && exists(/databases/$(database)/documents/offices/$(o))
         && request.auth.uid in get(/databases/$(database)/documents/offices/$(o)).data.holders;
     }
-    function investOffices() { return ['invcom', 'research', 'assets', 'ventures', 'portfolio', 'innovation']; }
+    function investOffices() { return ['invcom', 'research', 'assets', 'ventures']; }
     function sitsInvest() {
-      return sits('invcom') || sits('research') || sits('assets') || sits('ventures') || sits('portfolio') || sits('innovation');
+      return sits('invcom') || sits('research') || sits('assets') || sits('ventures');
     }
     function money() { return ['saving', 'subscription', 'share', 'fine', 'dividend']; }
     function verifiedMember() {
@@ -101,7 +101,7 @@ service cloud.firestore {
       allow read: if signedIn() && (uid == request.auth.uid || isAdmin()
         || (active() && role() in ['cfo', 'secretary', 'auditor', 'cio']));
       // The Relationship Officer sees only people still waiting to join.
-      allow read: if signedIn() && resource.data.status == 'pending' && sits('relationship');
+      allow read: if signedIn() && resource.data.status == 'pending' && sits('hr');
       allow create: if signedIn() && uid == request.auth.uid
         && request.resource.data.keys().hasOnly(['name', 'email', 'lockPeriod', 'role', 'status', 'createdAt'])
         && request.resource.data.keys().hasAll(['name', 'email', 'lockPeriod', 'role', 'status', 'createdAt'])
@@ -1970,6 +1970,39 @@ service cloud.firestore {
         && request.resource.data.status == 'queued';
     }
 
+    // Welcome House call centre (js/callcentre.js).
+    function callHead() {
+      return sits('hr') && exists(/databases/$(database)/documents/callCentre/config)
+        && get(/databases/$(database)/documents/callCentre/config).data.headUid == request.auth.uid;
+    }
+    match /callCentre/{id} {
+      allow read: if active() || isAdmin();
+      allow write: if isAdmin() && id == 'config';
+    }
+    match /callContacts/{uid} {
+      allow read: if isAdmin() || callHead();
+      allow write: if isAdmin();
+    }
+    match /callSheets/{id} {
+      allow read: if callHead()
+        || (sits('calls') && resource.data.callerUid == request.auth.uid)
+        || (resource.data.status == 'shared' && (sits('chair') || (active() && role() == 'auditor')));
+      allow create: if callHead() && request.resource.data.status == 'open'
+        && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.type in ['meeting', 'savings', 'friendship']
+        && request.resource.data.rows.size() <= 500
+        && request.resource.data.callerUid in get(/databases/$(database)/documents/offices/calls).data.holders;
+      // The caller records responses until the deadline, then submits.
+      allow update: if sits('calls') && resource.data.callerUid == request.auth.uid && resource.data.status == 'open'
+        && ((request.time < resource.data.dueAt && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['responses']))
+          || (request.resource.data.status == 'submitted' && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'submittedAt'])));
+      // The Head shares a submitted record, or extends an open one.
+      allow update: if callHead()
+        && ((resource.data.status == 'submitted' && request.resource.data.status == 'shared'
+              && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'sharedAt']))
+          || (resource.data.status == 'open' && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['dueAt'])));
+    }
+
     match /offices/{key} {
       allow read: if active() || isAdmin();
       allow create, update: if isAdmin() && key in officeKeys()
@@ -1983,7 +2016,7 @@ service cloud.firestore {
     match /officeApprovals/{id} {
       allow read: if active() || isAdmin();
       allow create: if request.resource.data.keys().hasOnly(['kind', 'refId', 'office', 'by', 'byName', 'createdAt'])
-        && request.resource.data.office in ['chair', 'vice'] && sits(request.resource.data.office)
+        && request.resource.data.office in ['chair'] && sits(request.resource.data.office)
         && request.resource.data.kind in ['resolution', 'minutes']
         && id == request.resource.data.kind + '_' + request.resource.data.refId
         && (request.resource.data.kind == 'resolution'
@@ -2012,7 +2045,7 @@ service cloud.firestore {
       allow read: if isAdmin() || (active() && resource.data.by == request.auth.uid);
       allow create: if request.resource.data.keys().hasOnly(['type', 'office', 'uid', 'name', 'note', 'by', 'byName', 'status', 'createdAt'])
         && ((request.resource.data.type == 'appoint' && sits('hr') && request.resource.data.office in officeKeys())
-          || (request.resource.data.type == 'activate' && sits('relationship') && request.resource.data.office == ''))
+          || (request.resource.data.type == 'activate' && sits('hr') && request.resource.data.office == ''))
         && request.resource.data.uid is string && request.resource.data.name is string && request.resource.data.name.size() <= 120
         && request.resource.data.note is string && request.resource.data.note.size() <= 300
         && request.resource.data.by == request.auth.uid && request.resource.data.byName == mname()
