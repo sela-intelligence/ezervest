@@ -15,14 +15,17 @@ service cloud.firestore {
     function officerRead() { return isAdmin() || (active() && role() in ['secretary', 'auditor', 'cio']); }
     function chair() { return isAdmin() || (active() && role() == 'secretary'); }
     // OFFICES held in addition to a role (js/offices.js). Only the Administrator writes offices/{key}.
-    function officeKeys() { return ['chair', 'invcom', 'research', 'assets', 'ventures', 'hr', 'calls']; }
+    function officeKeys() { return ['chair', 'vice', 'research', 'assets', 'ventures', 'hr', 'calls']; }
     function sits(o) {
-      return o in officeKeys() && active() && exists(/databases/$(database)/documents/offices/$(o))
+      return o in officeKeys() && active() && role() != 'auditor' && exists(/databases/$(database)/documents/offices/$(o))
         && request.auth.uid in get(/databases/$(database)/documents/offices/$(o)).data.holders;
     }
-    function investOffices() { return ['invcom', 'research', 'assets', 'ventures']; }
+    function investOffices() { return ['research', 'assets', 'ventures']; }
     function sitsInvest() {
-      return sits('invcom') || sits('research') || sits('assets') || sits('ventures');
+      return sits('research') || sits('assets') || sits('ventures');
+    }
+    function chairName() {
+      return get(/databases/$(database)/documents/members/$(get(/databases/$(database)/documents/offices/chair).data.holders[0])).data.name;
     }
     function money() { return ['saving', 'subscription', 'share', 'fine', 'dividend']; }
     function verifiedMember() {
@@ -212,7 +215,7 @@ service cloud.firestore {
 
     // The CFO asks; the Administrator (a different person) answers.
     match /secondApprovals/{id} {
-      allow read: if isAdmin() || (active() && role() in ['cfo', 'auditor']);
+      allow read: if isAdmin() || sits('chair') || sits('vice') || (active() && role() in ['cfo', 'auditor']);
       allow create, update: if isCfo()
         && request.resource.data.keys().hasAll(['uid', 'type', 'value', 'status', 'requestedBy', 'requestedAt'])
         && request.resource.data.keys().hasOnly(['uid', 'type', 'value', 'status', 'requestedBy', 'requestedAt'])
@@ -220,7 +223,7 @@ service cloud.firestore {
         && request.resource.data.value is number && request.resource.data.value >= 0
         && request.resource.data.requestedBy == request.auth.uid
         && request.resource.data.requestedAt == request.time;
-      allow update: if isAdmin()
+      allow update: if (isAdmin() || ((sits('chair') || sits('vice')) && resource.data.uid != request.auth.uid && resource.data.status == 'requested'))
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'approvedBy', 'approvedAt'])
         && request.resource.data.status in ['approved', 'declined']
         && request.resource.data.approvedBy == request.auth.uid
@@ -824,7 +827,7 @@ service cloud.firestore {
         && request.resource.data.issuedBy == request.auth.uid
         && request.resource.data.issuedAt == request.time
         // Every certificate carries the Chairperson and Auditor; membership adds the Secretary, shareholding the CFO.
-        && request.resource.data.chairName == 'MUGANYIZI HOSEA'
+        && request.resource.data.chairName == chairName()
         && request.resource.data.auditorName is string
         && existsAfter(/databases/$(database)/documents/certificateSignatures/$(code)/signatures/chairperson)
         && existsAfter(/databases/$(database)/documents/certificateSignatures/$(code)/signatures/auditor)
@@ -866,7 +869,7 @@ service cloud.firestore {
         && request.resource.data.signatureData.matches('^data:image/(png|jpeg);base64,[A-Za-z0-9+/=]+$')
         && request.resource.data.sourceDocumentVersion == 'Ezervest Rules of Engagement Version 1.0'
         && request.resource.data.extractedAt == request.time
-        && ((signatory == 'chairperson' && request.resource.data.signatoryTitle == 'CHAIRPERSON' && request.resource.data.signatoryName == 'MUGANYIZI HOSEA')
+        && ((signatory == 'chairperson' && request.resource.data.signatoryTitle == 'CHAIRPERSON' && request.resource.data.signatoryName == chairName())
           || (signatory == 'secretary' && request.resource.data.signatoryTitle == 'SECRETARY')
           || (signatory == 'auditor' && request.resource.data.signatoryTitle == 'AUDITOR')
           || (signatory == 'cfo' && request.resource.data.signatoryTitle == 'CHIEF FINANCIAL OFFICER'));
@@ -1212,7 +1215,7 @@ service cloud.firestore {
         && request.resource.data.get('funding', 0) is number && request.resource.data.get('funding', 0) >= 0
         && request.resource.data.get('fundingUse', '') is string && request.resource.data.get('fundingUse', '').size() <= 700
         && request.resource.data.get('contribution', '') is string && request.resource.data.get('contribution', '').size() <= 700;
-      allow update: if (isAdmin() || (active() && role() == 'cio'))
+      allow update: if (isAdmin() || (active() && role() == 'cio' && resource.data.uid != request.auth.uid))
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'officerNote', 'reviewedBy', 'reviewedByName', 'reviewedAt'])
         && request.resource.data.status in ['submitted', 'under-review', 'shortlisted', 'declined', 'moved-to-pipeline']
         && request.resource.data.get('officerNote', '') is string && request.resource.data.get('officerNote', '').size() <= 1000
@@ -1246,9 +1249,13 @@ service cloud.firestore {
         && request.resource.data.recommendation is string && request.resource.data.recommendation.size() <= 1200
         && request.resource.data.status in ['research', 'due-diligence', 'committee-review', 'member-approval', 'approved', 'declined', 'closed']
         && request.resource.data.createdBy == request.auth.uid && request.resource.data.createdAt == request.time && request.resource.data.updatedAt == request.time
-        && (isAdmin() || request.resource.data.status in ['research', 'due-diligence', 'committee-review', 'member-approval']);
+        && (isAdmin() || request.resource.data.status in ['research', 'due-diligence', 'committee-review', 'member-approval'])
+        && request.resource.data.status != 'approved';
       allow update: if (isAdmin() || (active() && role() == 'cio' && resource.data.createdBy == request.auth.uid))
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['sector', 'amount', 'expectedReturn', 'risk', 'diligence', 'recommendation', 'status', 'updatedAt'])
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['sector', 'amount', 'expectedReturn', 'risk', 'diligence', 'recommendation', 'status', 'updatedAt', 'pollId'])
+        && (request.resource.data.status != 'approved' || resource.data.status == 'approved'
+          || (get(/databases/$(database)/documents/polls/$(request.resource.data.pollId)).data.status == 'closed'
+            && get(/databases/$(database)/documents/polls/$(request.resource.data.pollId)).data.result.outcome == 'passed'))
         && request.resource.data.updatedAt == request.time
         && (isAdmin() || request.resource.data.status in ['research', 'due-diligence', 'committee-review', 'member-approval']);
       allow delete: if false;
@@ -1864,7 +1871,9 @@ service cloud.firestore {
 
     // Ask an office (js/office-chat.js): a private thread between one member and one office.
     match /officeMessages/{id} {
-      function holds(o) { return (o == 'admin' && isAdmin()) || (o != 'admin' && active() && role() == o) || sits(o); }
+      function holds(o) { return (o == 'admin' && isAdmin()) || (o != 'admin' && active() && role() == o) || sits(o)
+        || (o in ['reception', 'relationship'] && sits('hr')) || (o == 'portfolio' && sits('research'))
+        || (o == 'innovation' && sits('ventures')) || (o == 'invcom' && active() && role() == 'cio'); }
       allow read: if signedIn() && (resource.data.memberUid == request.auth.uid || holds(resource.data.office));
       allow create: if signedIn()
         && request.resource.data.keys().hasOnly(['office', 'memberUid', 'memberName', 'from', 'fromName', 'body', 'createdAt'])
@@ -1986,11 +1995,12 @@ service cloud.firestore {
     match /callSheets/{id} {
       allow read: if callHead()
         || (sits('calls') && resource.data.callerUid == request.auth.uid)
-        || (resource.data.status == 'shared' && (sits('chair') || (active() && role() == 'auditor')));
+        || (resource.data.status == 'shared' && (sits('chair') || sits('vice') || (active() && role() == 'auditor')));
       allow create: if callHead() && request.resource.data.status == 'open'
         && request.resource.data.createdBy == request.auth.uid
         && request.resource.data.type in ['meeting', 'savings', 'friendship']
         && request.resource.data.rows.size() <= 500
+        && request.resource.data.callerUid != request.auth.uid
         && request.resource.data.callerUid in get(/databases/$(database)/documents/offices/calls).data.holders;
       // The caller records responses until the deadline, then submits.
       allow update: if sits('calls') && resource.data.callerUid == request.auth.uid && resource.data.status == 'open'
@@ -2021,7 +2031,7 @@ service cloud.firestore {
       allow read: if active() || isAdmin();
       allow create, update: if isAdmin() && key in officeKeys()
         && request.resource.data.keys().hasOnly(['holders', 'names', 'updatedAt'])
-        && request.resource.data.holders is list && request.resource.data.holders.size() <= 10
+        && request.resource.data.holders is list && request.resource.data.holders.size() <= (key in ['chair', 'vice'] ? 1 : 10)
         && request.resource.data.names is list && request.resource.data.names.size() == request.resource.data.holders.size()
         && request.resource.data.updatedAt == request.time;
       allow delete: if isAdmin();
@@ -2030,7 +2040,7 @@ service cloud.firestore {
     match /officeApprovals/{id} {
       allow read: if active() || isAdmin();
       allow create: if request.resource.data.keys().hasOnly(['kind', 'refId', 'office', 'by', 'byName', 'createdAt'])
-        && request.resource.data.office in ['chair'] && sits(request.resource.data.office)
+        && request.resource.data.office in ['chair', 'vice'] && sits(request.resource.data.office)
         && request.resource.data.kind in ['resolution', 'minutes']
         && id == request.resource.data.kind + '_' + request.resource.data.refId
         && (request.resource.data.kind == 'resolution'
@@ -2067,6 +2077,34 @@ service cloud.firestore {
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'decidedAt'])
         && request.resource.data.status in ['confirmed', 'declined'];
       allow delete: if isAdmin();
+    }
+
+    // Officer forms and member data consent (js/forms.js).
+    function officer() {
+      return active() && (role() != 'member' || sits('chair') || sits('vice') || sits('hr') || sits('calls') || sitsInvest());
+    }
+    function formsReader() { return isAdmin() || sits('chair') || sits('vice') || (active() && role() == 'auditor'); }
+    match /officerForms/{id} {
+      allow read: if formsReader() || (active() && (resource.data.by == request.auth.uid || resource.data.toUid == request.auth.uid));
+      allow create: if officer()
+        && request.resource.data.keys().hasOnly(['type', 'text', 'toUid', 'by', 'byName', 'status', 'createdAt'])
+        && request.resource.data.type in ['report', 'conflict', 'handover']
+        && request.resource.data.text is string && request.resource.data.text.size() <= 2000
+        && request.resource.data.toUid is string && request.resource.data.toUid != request.auth.uid
+        && request.resource.data.by == request.auth.uid && request.resource.data.byName == mname()
+        && request.resource.data.status == 'open' && request.resource.data.createdAt == request.time;
+      allow update: if active() && resource.data.toUid == request.auth.uid && resource.data.status == 'open'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'reply'])
+        && request.resource.data.status in ['accepted', 'incomplete']
+        && request.resource.data.reply is string && request.resource.data.reply.size() <= 500;
+      allow delete: if false;
+    }
+    match /dataConsent/{uid} {
+      allow read: if isAdmin() || (active() && (uid == request.auth.uid || role() == 'auditor'));
+      allow create, update: if active() && uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['agreed', 'name', 'version', 'updatedAt'])
+        && request.resource.data.agreed is bool && request.resource.data.name == mname()
+        && request.resource.data.version == 1 && request.resource.data.updatedAt == request.time;
     }
 
     match /{document=**} {

@@ -1,5 +1,34 @@
 # Changelog
 
+## v29.59 (2026-12-28) - Role Description
+- Shown only to officers and office holders. No rules change.
+
+## v29.58 (2026-12-28) - Menu
+- Role Description, Call centre, Office applications and Forms and consent are ordinary menu rows under "More".
+- Call centre shows only to callers, the Welcome House, the Chair, Vice and Auditor; Office applications is hidden from the Administrator.
+- The call list phone update moved to Offices and appointments. No rules change.
+
+## v29.57 (2026-12-28) - Sign-in layout
+- The password box is normal size again (the Office applications panel used the same ID).
+- The Forms and consent panel no longer shares an ID with the reading activity menu. No rules change.
+
+## v29.56 (2026-12-28) - Forms, consent and approvals
+- Officers see messages sent to merged offices.
+- Certificates take the Chairperson from Offices and appointments.
+- Forms and consent: monthly report, conflict declaration, handover, member data consent.
+- The Chairperson or Vice Chairperson can give the second payment approval.
+- An investment is marked approved only with a closed poll that passed.
+- **Publish `firestore.rules`** (required).
+
+## v29.55 (2026-12-28) - Office alignment
+- Separate Chairperson and Vice Chairperson, one holder each. **Re-appoint the Vice Chairperson.**
+- InvestaRoom is led by the CIO only. The Auditor holds no other office.
+- The CIO cannot review their own proposal; the HR Manager cannot assign calls to themselves.
+- The Administrator can appoint from an application when no one can interview it.
+- Messages to merged offices show again for members.
+- HR no longer proposes appointments (unused code removed).
+- **Publish `firestore.rules`** (required).
+
 ## v29.54 (2026-12-28) - New offices
 - Chairperson, Vice Chairperson, Investment Committee (Research and Due Diligence, Real Estate and Assets, Business Ventures, Portfolio Monitoring and Risk, Ezer Innovation Hub), Human Resource Manager, Receptionist and Relationship Officer.
 - The Administrator appoints people under Menu > Offices and appointments. A person's existing role does not change.
