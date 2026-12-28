@@ -2003,6 +2003,20 @@ service cloud.firestore {
           || (resource.data.status == 'open' && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['dueAt'])));
     }
 
+    // Office applications (js/applications.js).
+    match /officeApplications/{id} {
+      allow read: if isAdmin() || callHead() || (active() && resource.data.uid == request.auth.uid);
+      allow create: if active() && request.resource.data.uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['office', 'uid', 'name', 'reason', 'status', 'createdAt'])
+        && request.resource.data.office in officeKeys().concat(['secretary', 'cfo', 'auditor', 'cio'])
+        && request.resource.data.name == mname() && request.resource.data.status == 'applied'
+        && request.resource.data.reason is string && request.resource.data.reason.size() <= 1000;
+      allow update: if callHead() && resource.data.status == 'applied' && resource.data.uid != request.auth.uid
+        && request.resource.data.status == 'interviewed' && request.resource.data.interviewerUid == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'verdict', 'interviewNotes', 'interviewerUid', 'interviewerName', 'interviewedAt']);
+      allow update: if isAdmin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'decidedAt']);
+    }
+
     match /offices/{key} {
       allow read: if active() || isAdmin();
       allow create, update: if isAdmin() && key in officeKeys()
@@ -2044,8 +2058,7 @@ service cloud.firestore {
     match /officeRequests/{id} {
       allow read: if isAdmin() || (active() && resource.data.by == request.auth.uid);
       allow create: if request.resource.data.keys().hasOnly(['type', 'office', 'uid', 'name', 'note', 'by', 'byName', 'status', 'createdAt'])
-        && ((request.resource.data.type == 'appoint' && sits('hr') && request.resource.data.office in officeKeys())
-          || (request.resource.data.type == 'activate' && sits('hr') && request.resource.data.office == ''))
+        && ((request.resource.data.type == 'activate' && sits('hr') && request.resource.data.office == ''))
         && request.resource.data.uid is string && request.resource.data.name is string && request.resource.data.name.size() <= 120
         && request.resource.data.note is string && request.resource.data.note.size() <= 300
         && request.resource.data.by == request.auth.uid && request.resource.data.byName == mname()
