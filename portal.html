@@ -23,8 +23,7 @@
 @keyframes ezBeam{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
 @media(prefers-reduced-motion:reduce){.ez-beam:after{animation:none;width:100%}#ezIntro{transition:none}}
 </style><script>(function(){var o=document.getElementById("ezIntro"),app=document.getElementById("app");if(!o)return;var t0=Date.now(),done=false;
-var slow=setTimeout(function(){document.getElementById("ezStep").textContent="Still connecting. Check your data or Wi-Fi."},6000);
-function close(){if(done)return;done=true;clearTimeout(slow);watch.disconnect();setTimeout(function(){o.className="out";setTimeout(function(){if(o.parentNode)o.parentNode.removeChild(o)},260)},Math.max(0,400-(Date.now()-t0)))}
+function close(){if(done)return;done=true;watch.disconnect();setTimeout(function(){o.className="out";setTimeout(function(){if(o.parentNode)o.parentNode.removeChild(o)},260)},Math.max(0,400-(Date.now()-t0)))}
 var watch=new MutationObserver(function(){if(!app.querySelector(".ezf")&&!window.__ezHold)close()});watch.observe(app,{childList:true,subtree:true});
 setTimeout(close,15000)})();</script><script>
 window.__ezervestStartupError = function (message) {
@@ -34,7 +33,7 @@ window.__ezervestStartupError = function (message) {
 
   var app = document.getElementById('app'); if (!app) return; var io = document.getElementById('ezIntro'); if (io && io.parentNode) io.parentNode.removeChild(io);
   var safe = String(message || 'Startup did not complete').replace(/[&<>"']/g, function (c) { return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]); });
-  app.innerHTML = '<section style="max-width:620px;margin:28px auto;padding:22px;border:1px solid #e6c66f;border-radius:14px;background:#fff;color:#102a55;font:15px/1.55 Arial,sans-serif"><h2 style="margin:0 0 8px;color:#062b72">Still loading Ezervest</h2><p style="margin:0 0 12px">Please check your internet connection, then tap Reload.</p><button type="button" onclick="location.reload()" style="margin-top:16px;padding:11px 16px;border:0;border-radius:9px;background:#0d3990;color:#fff;font-weight:700">Reload portal</button></section>';
+  app.innerHTML = '<section style="max-width:620px;margin:28px auto;padding:22px;border:1px solid #e6c66f;border-radius:14px;background:#fff;color:#102a55;font:15px/1.55 Arial,sans-serif"><h2 style="margin:0 0 8px;color:#062b72">Still loading Ezervest</h2><p style="margin:0 0 12px">This is taking longer than usual. Tap Reload to try again.</p><button type="button" onclick="location.reload()" style="margin-top:16px;padding:11px 16px;border:0;border-radius:9px;background:#0d3990;color:#fff;font-weight:700">Reload portal</button></section>';
 };
 window.addEventListener('error', function(e) { if(window.__ezervestBootReady)return; if(e&&e.target&&/exceljs|fonts\.googleapis|\.css(\?|$)/.test(e.target.src||e.target.href||''))return; if(e&&e.target&&(e.target.src||e.target.href)) window.__ezervestStartupError('A required file could not be loaded: '+(e.target.src||e.target.href)); else if(e&&e.message) window.__ezervestStartupError(e.message); }, true);
 window.addEventListener('unhandledrejection', function(e) { var r=e&&e.reason; window.__ezervestStartupError(r&&r.message?r.message:'A startup request failed'); });
@@ -80,11 +79,11 @@ window.addEventListener('unhandledrejection', function(e) { var r=e&&e.reason; w
 
 <script src="js/history.js?v=50d"></script>
 <script src="js/nowpay.js?v=65df"></script>
-<script src="js/offline.js?v=39d"></script><script src="js/office-chat.js?v=m1"></script><script src="js/badges.js?v=13"></script><script src="js/account-edit.js?v=11"></script><link rel="stylesheet" href="css/badges.css?v=12"><script src="js/offices.js?v=30"></script>
+<script src="js/offline.js?v=39d"></script><script src="js/office-chat.js?v=m1"></script><script src="js/badges.js?v=13"></script><script src="js/account-edit.js?v=11"></script><link rel="stylesheet" href="css/badges.css?v=12"><script src="js/offices.js?v=31"></script>
 
 <link rel="stylesheet" href="brand.css?v=68d">
 <link rel="stylesheet" href="css/community.css?v=64d">
 <link rel="stylesheet" href="css/noticeboard.css?v=54d"><link rel="stylesheet" href="css/noticeboard-polish.css?v=35d"><link rel="stylesheet" href="css/system.css?v=36d"><link rel="stylesheet" href="css/office.css?v=38d"><link rel="stylesheet" href="css/workspace.css?v=36d"><link rel="stylesheet" href="css/signature.css?v=49"><link rel="stylesheet" href="css/office-2100.css?v=46"><link rel="stylesheet" href="css/member-office.css?v=35"><link rel="stylesheet" href="css/modern.css?v=57"><link rel="stylesheet" href="css/member-home.css?v=70"><link rel="stylesheet" href="css/office-chat.css?v=37"><link rel="stylesheet" href="css/contrast-fixes.css?v=38"><link rel="stylesheet" href="css/money.css?v=44"><link rel="stylesheet" href="css/chat-modern.css?v=35"><link rel="stylesheet" href="css/office-glance.css?v=34"><link rel="stylesheet" href="css/even-panels.css?v=35"><link rel="stylesheet" href="css/library.css?v=6"><link rel="stylesheet" href="css/offices.css?v=3">
-<script>window.setTimeout(function(){if(window.__ezervestBootReady)return;var d=!window.firebase?'The Firebase service (gstatic.com) did not load. Check your data or Wi-Fi, then reload.':'The sign-in screen did not initialise. A required startup script may be unavailable.';if(window.__ezervestStartupError)window.__ezervestStartupError(d);},40000);</script>
-<script src="js/office-2100.js?v=37"></script><script src="js/roles.js?v=36"></script><script src="js/callcentre.js?v=32"></script><script src="js/applications.js?v=32"></script><script src="js/office-home.js?v=2"></script><script src="js/forge.js?v=3"></script><script src="js/forms.js?v=32"></script>
+<script>window.setTimeout(function(){if(window.__ezervestBootReady)return;var d=!window.firebase?'The Firebase service (gstatic.com) did not load. Reload to try again.':'The sign-in screen did not initialise. A required startup script may be unavailable.';if(window.__ezervestStartupError)window.__ezervestStartupError(d);},40000);</script>
+<script src="js/office-2100.js?v=37"></script><script src="js/roles.js?v=38"></script><script src="js/callcentre.js?v=32"></script><script src="js/applications.js?v=32"></script><script src="js/office-home.js?v=2"></script><script src="js/forge.js?v=4"></script><script src="js/forms.js?v=32"></script>
 </body></html>
