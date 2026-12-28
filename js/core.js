@@ -8,8 +8,7 @@ function jumpTop(){const h=document.documentElement,b=document.body,p=h.style.sc
 /* CORE: login/boot view, data refresh, navigation, page routing (render), menu and bottom bar.
    DANGER ZONE: every role uses these functions. Edit only when you really mean to change ALL workspaces. */
 
-function authView(){show(`<div class="auth-shell"><aside class="auth-brand"><a class="gw-back" href="index.html">← Website</a><p class="auth-kicker">EZERVEST · DIGITAL TWIN</p><h1>Building generational wealth, together.</h1><p class="auth-lead">Your membership, contributions and governance records — secure, transparent and always at hand.</p><ul class="auth-motto"><li>Read</li><li>Attend</li><li>Save</li><li>Invest</li><li>Grow</li></ul></aside><div class="card auth-card"><h2>Member portal</h2><p class="sub">Sign in with the email you used for the ROE form.
-New? <a href="roe.html">Complete the ROE first</a>.</p><form id="af"><label class="auth-label" for="ae">Email address</label><input id="ae" type="email" placeholder="you@example.com" autocomplete="email" required><label class="auth-label" for="ap">Password</label><input id="ap" type="password" placeholder="Your password" autocomplete="current-password" required><button class="p w" style="margin-top:14px">Sign in</button></form><button class="l" id="rs" type="button">Forgot password?</button><div id="am" class="msg"></div></div></div>`);
+function authView(){$('who').innerHTML='<a class="auth-site" href="index.html"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.7 5.6 3.7 9s-1.2 6.4-3.7 9c-2.5-2.6-3.7-5.6-3.7-9S9.5 5.6 12 3z"/></svg>Website</a>';show(`<div class="auth-shell"><aside class="auth-brand"><h1>Building generational wealth, together.</h1><p class="auth-lead">Your membership, money and governance records in one secure place.</p><ul class="auth-motto"><li>Read</li><li>Attend</li><li>Save</li><li>Invest</li><li>Grow</li></ul></aside><div class="card auth-card"><h2>Sign in</h2><p class="sub">Use the email from your ROE form. New? <a href="roe.html">Complete the ROE first</a>.</p><form id="af"><label class="auth-label" for="ae">Email address</label><input id="ae" type="email" placeholder="you@example.com" autocomplete="email" required><label class="auth-label" for="ap">Password</label><input id="ap" type="password" placeholder="Your password" autocomplete="current-password" required><button class="p w" style="margin-top:14px">Sign in</button></form><button class="l" id="rs" type="button">Forgot password?</button><div id="am" class="msg"></div></div></div>`);
 $('af').onsubmit=async e=>{e.preventDefault();try{await auth.signInWithEmailAndPassword($('ae').value.trim().toLowerCase(),$('ap').value)}catch(x){note('am','Email or password is incorrect.')}};
 $('rs').onclick=async()=>{try{await auth.sendPasswordResetEmail($('ae').value.trim());note('am','Reset email sent.',1)}catch(x){note('am','Enter your email first.')}}}
 
@@ -139,6 +138,17 @@ function toggleWorkspaceDrawer(force){
  if(workspaceDrawerOpen){const first=side&&side.querySelector('.workspace-nav-item');if(first)setTimeout(()=>first.focus({preventScroll:true}),30);}
 }
 
+/* A redraw (new data arriving) builds a fresh, closed menu. Put it back the way the person left it, so it never
+   vanishes on its own and never leaves the page locked against scrolling. */
+function ezKeepDrawer(navTop){
+ const side=$('workspaceSidebar'),back=$('workspaceBackdrop'),trigger=$('workspaceMenuTrigger'),open=!!(workspaceDrawerOpen&&side);
+ workspaceDrawerOpen=open;document.body.classList.toggle('workspace-drawer-open',open);
+ if(!open)return;
+ [side,back].forEach(e=>{if(!e)return;e.style.transition='none';e.classList.add('is-open');e.setAttribute('aria-hidden','false');void e.offsetWidth;e.style.transition=''});
+ if(trigger)trigger.setAttribute('aria-expanded','true');
+ const nav=side.querySelector('.workspace-nav');if(nav)nav.scrollTop=navTop||0;
+}
+
 function canAccessTab(next){
  if(next==='menu')return true;
  if(next==='nowpay')return true;/* every member and every officer (including the Auditor) pays through NowPay */
@@ -220,7 +230,7 @@ function compactNavigationGroups(groups){
  return groups.map(g=>({...g,label:(labels[me.role]||{})[g.label]||g.label,items:g.items.filter(x=>allowed.has(x[0]))})).filter(g=>g.items.length);
 }
 
-function sidebarMarkup(groups){return `<aside class="portal-sidebar workspace-drawer" id="workspaceSidebar" aria-label="Main menu" aria-hidden="true"><div class="sidebar-user"><div class="avatar">${esc((me.name||'E').trim().charAt(0).toUpperCase())}</div><div><b>${esc(me.name||U.email||'Leader')}</b><small>${esc(me.role||'Member')} workspace</small></div></div><nav class="workspace-nav" aria-label="Administrative workspace navigation">${groups.map(g=>`<div class="workspace-nav-group"><div class="workspace-nav-label">${g.label}</div>${g.items.map(x=>`<a href="#${x[0]}" class="workspace-nav-item ${tab===x[0]?'active':''}" aria-current="${tab===x[0]?'page':'false'}" onclick="if(ezPlain(event)){goTab('${x[0]}');return false}"><span class="workspace-nav-icon">${x[2]}</span><span>${x[1]}</span></a>`).join('')}</div>${g.items.some(x=>x[0]==='experience')?'<button type="button" class="drawer-signout" onclick="auth.signOut()">Sign Out</button>':''}`).join('')}</nav><div class="workspace-sidebar-foot">Authorised access · ${esc((me.role||'').toUpperCase())}<br>Ezervest Digital Twin</div></aside>`;}
+function sidebarMarkup(groups){return `<aside class="portal-sidebar workspace-drawer" id="workspaceSidebar" aria-label="Main menu" aria-hidden="true"><div class="sidebar-user"><div class="avatar">${esc((me.name||'E').trim().charAt(0).toUpperCase())}</div><div><b>${esc(me.name||U.email||'Leader')}</b><small>${esc(me.role||'Member')} workspace</small></div></div><nav class="workspace-nav" aria-label="Administrative workspace navigation">${groups.map(g=>`<div class="workspace-nav-group"><div class="workspace-nav-label">${g.label}</div>${g.items.map(x=>`<a href="#${x[0]}" class="workspace-nav-item ${tab===x[0]?'active':''}" aria-current="${tab===x[0]?'page':'false'}" onclick="if(ezPlain(event)){goTab('${x[0]}');return false}"><span class="workspace-nav-icon">${x[2]}</span><span>${x[1]}</span></a>`).join('')}</div>`).join('')}<button type="button" class="drawer-signout" onclick="auth.signOut()">Sign Out</button><footer class="drawer-foot"><div class="fl"><span>Authorised access · ${esc((me.role||'').toUpperCase())}</span></div><p class="cr">Ezervest Digital Twin</p></footer></nav></aside>`;}
 
 function decorateIcons(){
  document.querySelectorAll('#app '+GI_SEL).forEach(el=>{
@@ -245,6 +255,7 @@ function ezScrub(){
 const EZ_MEMBER_PAGES=new Set(['experience','home','twin','ovMoney','ovProgress','ovServices','menu','nowpay','stm','rec','dcs','vote','resView','com','lib','voice','ppl','inb','cal','minutes','yr','myCerts','proDev','prof']);
 function render(){
  ezScrub();
+ const oldNav=document.querySelector('#workspaceSidebar .workspace-nav'),navTop=oldNav?oldNav.scrollTop:0;
  const isLeader=OFF(),groups=isLeader?roleWorkspaceGroups():[
   {label:'MEMBER',items:[['home','Overview','⌂'],['twin','My Twin','❖'],['nowpay','NowPay','₦'],['stm','My money','▤'],['inv','Investments','◈'],['shr','Shares','◇'],['rec','Transactions','⇄']]},
   {label:'INSTITUTION',items:[['dcs','Governance','▣'],['vote','Voting & motions','✓'],['resView','Resolutions & actions','§'],['com','Community','◎'],['lib','Knowledge library','▤'],['voice','Voice','◖'],['ppl','Member directory','♙']]},
@@ -257,18 +268,19 @@ function render(){
  // CORRECTED PERMISSION: NowPay is available to ordinary members, CFOs and Admins.
  const permitted=['askOffice','askThread','officeInbox','officeThread'].includes(tab)?true:tab==='nowpay'?true:tab==='aud'?true:(isLeader?(OVERVIEW_TABS.has(tab)||groups.some(g=>g.items.some(x=>x[0]===tab))):MEMBER_ONLY_TABS.has(tab));
 
- const content=tab==='menu'?menuPage(navGroups):(permitted?((routes[tab]||home)()):`<div class="workspace-page">${workspacePageIntro('ACCESS CONTROL','Page unavailable','This page is not included in the permissions assigned to your role. Use the navigation to open an authorised member feature.')}<div class="workspace-empty">Access to this destination is not available for your account.</div></div>`);
+ const content=tab==='menu'?menuPage(navGroups):tab.startsWith('of_')?officeDeskPage(tab.slice(3)):(permitted?((routes[tab]||home)()):`<div class="workspace-page">${workspacePageIntro('ACCESS CONTROL','Page unavailable','This page is not included in the permissions assigned to your role. Use the navigation to open an authorised member feature.')}<div class="workspace-empty">Access to this destination is not available for your account.</div></div>`);
  show(`<div class="portal-layout"><section class="portal-main"><div class="portal-topbar"><div class="portal-brand"><img src="logo.jpg" alt="Ezervest"><span class="portal-brand-copy"><b>Ezervest</b><small>Digital Twin</small></span></div><div class="top-user header-actions">${typeof topMsgBtn==='function'?topMsgBtn():''}<button type="button" class="menu-toggle" aria-label="Open menu" id="workspaceMenuTrigger" aria-expanded="false" aria-controls="workspaceSidebar" onclick="toggleWorkspaceDrawer(true)"><span class="hamb">☰</span></button></div></div><div class="portal-content">${content}</div></section><div class="workspace-drawer-backdrop" id="workspaceBackdrop" aria-hidden="true" onclick="toggleWorkspaceDrawer(false)"></div>${sidebarMarkup(navGroups)}${bottomNav()}</div>`);
  /* Officer workspace pages get the shared office design (css/office.css); member pages do not. */
  if(isLeader&&!EZ_MEMBER_PAGES.has(tab))document.querySelector('.portal-content').classList.add('office');
  if($('ft'))ftc();if($('rmt'))rm();
  decorateIcons();
+ ezKeepDrawer(navTop);
  if(tab==='checkin'&&typeof ckRecalc==='function')ckRecalc();
 }
 
 function menuPage(groups){
  const sections=groups.map(g=>`<section class="menu-page-section"><div class="menu-page-section-head"><span>${g.label}</span></div><div class="menu-page-grid">${g.items.map(t=>`<a href="#${t[0]}" class="menu-page-item" onclick="if(ezPlain(event)){goTab('${t[0]}');return false}"><span class="menu-page-icon">${t[2]}</span><span class="menu-page-copy"><b>${t[1]}</b></span></a>`).join('')}</div></section>`).join('');
- return `<section class="menu-page">${sections}</section>`;
+ return `<section class="menu-page">${sections}<button type="button" class="drawer-signout" onclick="auth.signOut()">Sign Out</button></section>`;
 }
 
 function bottomNav(){if(!me)return '';const items=OFF()?BOTTOM_NAV.concat([['dash','Office','<rect x="3.5" y="7" width="17" height="12.5" rx="2.2"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7"/><path d="M3.5 12.5h17"/>']]):BOTTOM_NAV;return `<nav class="bottom-nav" style="grid-template-columns:repeat(${items.length},minmax(0,1fr))" aria-label="${OFF()?'Member pages and office':'Member pages'}">${items.map(x=>`<a href="#${x[0]}" class="bottom-nav-item${tab===x[0]?' is-active':''}"${tab===x[0]?' aria-current="page"':''} onclick="if(ezPlain(event)){goTab('${x[0]}');return false}"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${x[2]}</svg><span>${x[1]}</span></a>`).join('')}</nav>`}

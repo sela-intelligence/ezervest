@@ -1,10 +1,15 @@
 /* Ask an office: a member chooses an office and chats with it; whoever holds that office replies.
    Collection officeMessages (see firestore.rules). Addressed to the office, not a person, so a change of officer loses nothing. */
 const OC_OFFICES={cfo:['Finance Office','Savings, payments, subscriptions, fines, statements'],secretary:['Secretary’s Office','Meetings, attendance, minutes, membership records'],cio:['Investment Office','Investments, proposals and the portfolio'],auditor:['Audit Office','Concerns about records, accountability and fairness'],admin:['Administration','Account access, certificates and portal help']};
-let ocFilter='all',ocQuery='',ocMine=[],ocDesk=[],ocUn=[],ocKey='',ocOffice='',ocMember='',ocDraft={},ocError='';
+let ocFilter='all',ocQuery='',ocMine=[],ocDesk=[],ocUn=[],ocKey='',ocOffice='',ocMember='',ocDraft={},ocError='',ocDeskBy={},ocDeskOffice='';
+/* The offices this person answers for: their role's desk, plus any office they are appointed to (js/offices.js). */
+const ocRoleDesks=['cfo','secretary','cio','auditor','admin'],
+ ocDesks=()=>[...(ocRoleDesks.includes(me.role)?[me.role]:[]),...(typeof ofHeld==='function'?ofHeld():[])];
+function ocUseDesk(){const d=ocDesks();if(!d.includes(ocDeskOffice))ocDeskOffice=d[0]||'';ocDesk=ocDeskBy[ocDeskOffice]||[]}
+function ocSetDesk(o){ocDeskOffice=o;ocUseDesk()}
 const ocTime=m=>m.createdAt&&m.createdAt.toMillis?m.createdAt.toMillis():Date.now(),
  ocSort=a=>[...a].sort((x,y)=>ocTime(x)-ocTime(y)),
- ocIsOfficer=()=>Object.keys(OC_OFFICES).includes(me.role),
+ ocIsOfficer=()=>ocDesks().length>0,
  ocUnread=o=>ocMine.filter(m=>m.office===o&&m.from!==U.uid&&!m.readAt).length,
  ocDeskThreads=()=>{const by={};ocSort(ocDesk).forEach(m=>{(by[m.memberUid]=by[m.memberUid]||{id:m.memberUid,name:m.memberName,list:[]}).list.push(m)});
   return Object.values(by).map(t=>({...t,last:t.list[t.list.length-1]})).sort((a,b)=>ocTime(b.last)-ocTime(a.last))},
@@ -22,13 +27,14 @@ const OC_CLOSED='Our Offices are open Monday to Friday, 9:00 am to 5:00 pm. Your
 function ocAway(list){const m=list[list.length-1];return m&&m.from===U.uid&&!ocOpenAt(ocTime(m))&&!ocOpenAt(Date.now())?`<p class="oc-away" role="status">${OC_CLOSED}</p>`:''}
 
 function ocWatch(){
- if(!U||!me)return;const key=U.uid+':'+me.role;if(key===ocKey)return;
- ocUn.forEach(u=>{try{u()}catch(e){}});ocUn=[];ocKey=key;ocMine=[];ocDesk=[];ocError='';
+ if(!U||!me)return;const desks=ocDesks(),key=U.uid+':'+me.role+':'+desks.join();if(key===ocKey){ocUseDesk();return}
+ ocUn.forEach(u=>{try{u()}catch(e){}});ocUn=[];ocKey=key;ocMine=[];ocDesk=[];ocDeskBy={};ocError='';if(typeof ofUnreadDesk==='object')ofUnreadDesk={};
  const listen=(field,value,set)=>ocUn.push(db.collection('officeMessages').where(field,'==',value).onSnapshot(
   s=>{set(s.docs.map(d=>({id:d.id,...d.data()})));ocError='';ocRedraw()},
   e=>{ocError='Office messages are not available yet. Please try again later.';console.warn('officeMessages',e&&e.code||e);ocRedraw()}));
  listen('memberUid',U.uid,v=>ocMine=v);
- if(ocIsOfficer())listen('office',me.role,v=>ocDesk=v);
+ desks.forEach(o=>listen('office',o,v=>{ocDeskBy[o]=v;if(typeof ofUnreadDesk==='object')ofUnreadDesk[o]=v.filter(m=>m.from===m.memberUid&&!m.readAt).length;ocUseDesk();if(typeof tab!=='undefined'&&tab==='of_'+o)render()}));
+ ocUseDesk();
 }
 /* Redraw only the live parts, so a half-typed message is never lost. */
 function ocRedraw(){
@@ -53,7 +59,7 @@ function ocRow(open,initial,name,last,preview,unread,mine){
 }
 const ocMatch=t=>t.toLowerCase().includes(ocQuery.trim().toLowerCase());
 function ocOfficeList(){
- const rows=Object.entries(OC_OFFICES).filter(([k])=>k!==me.role).map(([k,v])=>{const all=ocSort(ocMine.filter(m=>m.office===k));return {k,v,all,last:all[all.length-1],n:ocUnread(k)}})
+ const rows=Object.entries(OC_OFFICES).filter(([k])=>!ocDesks().includes(k)&&(typeof OF_LIST==='undefined'||!OF_LIST[k]||ofHolders(k).length||ocMine.some(m=>m.office===k))).map(([k,v])=>{const all=ocSort(ocMine.filter(m=>m.office===k));return {k,v,all,last:all[all.length-1],n:ocUnread(k)}})
   .filter(r=>(ocFilter==='all'||r.n)&&ocMatch(r.v[0]+' '+r.all.map(m=>m.body).join(' ')))
   .sort((a,b)=>(b.last?ocTime(b.last):0)-(a.last?ocTime(a.last):0));
  return rows.map(r=>ocRow(`ocOpen('${r.k}')`,r.v[0][0],r.v[0],r.last,r.last?r.last.body:r.v[1],r.n,r.last&&r.last.from===U.uid)).join('')||`<p class="oc-note">${ocFilter==='unread'?'No unread messages.':'No chats match your search.'}</p>`;
@@ -69,7 +75,8 @@ function ocListPage(title,back,desk){
  return `<div class="oc"><header class="oc-bar"><button type="button" class="oc-back" onclick="goTab('${back}')" aria-label="Back">${ocSvg('back')}</button><h1>${title}</h1></header><div class="oc-panel"><label class="oc-search">${ocSvg('search')}<input type="search" placeholder="Search chats" aria-label="Search chats" oninput="ocQuery=this.value;ocRedraw()"></label><div class="oc-chips" role="group" aria-label="Filter chats">${chip('all','All')}${chip('unread','Unread')}</div>${ocError?`<p class="oc-note">${ocError}</p>`:''}<div id="oclist" ${desk?'data-side="desk"':''} class="oc-list">${desk?ocDeskList():ocOfficeList()}</div></div></div>`;
 }
 function askOfficePage(){ocWatch();return ocListPage('Ask an office','home',false)}
-function officeInboxPage(){ocWatch();return ocIsOfficer()?ocListPage(OC_OFFICES[me.role][0],'dash',true):askOfficePage()}
+function officeInboxPage(){ocWatch();if(!ocIsOfficer())return askOfficePage();const d=ocDesks(),page=ocListPage(OC_OFFICES[ocDeskOffice][0],OFF()?'dash':'home',true);
+ return d.length<2?page:page.replace('<div class="oc-panel">',`<div class="oc-panel"><select class="oc-desk" aria-label="Office" onchange="ocSetDesk(this.value);render()">${d.map(o=>`<option value="${o}" ${o===ocDeskOffice?'selected':''}>${OC_OFFICES[o][0]}</option>`).join('')}</select>`)}
 function ocOpen(o){ocOffice=o;goTab('askThread')}
 function ocOpenMember(id){ocMember=id;goTab('officeThread')}
 function ocBubbles(desk){
@@ -104,7 +111,7 @@ async function ocSend(desk){
  if(!body){note('ocmsg','Write a message first.');return}
  const t=desk?ocDeskThreads().find(x=>x.id===ocMember):null;
  el.value='';ocType(el,key);
- try{await db.collection('officeMessages').add({office:desk?me.role:ocOffice,memberUid:desk?ocMember:U.uid,memberName:desk?t.name:me.name,from:U.uid,fromName:me.name||'Administrator',body:body.slice(0,500),createdAt:TS()})}
+ try{await db.collection('officeMessages').add({office:desk?ocDeskOffice:ocOffice,memberUid:desk?ocMember:U.uid,memberName:desk?t.name:me.name,from:U.uid,fromName:me.name||'Administrator',body:body.slice(0,500),createdAt:TS()})}
  catch(e){ocDraft[key]=body;if(el)el.value=body;note('ocmsg','Not sent. Check your connection and try again.')}
 }
 (function(){const r=render;render=function(){const x=r.apply(this,arguments);try{ocWatch();ocBadges()}catch(e){console.warn('office-chat',e)}return x}})();
