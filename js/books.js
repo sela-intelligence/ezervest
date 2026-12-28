@@ -7,7 +7,7 @@ let bookItems=null,bookKey='',bookStop=null,bookErr='';
 function bookWatch(){
  const key=U?U.uid:'';if(key===bookKey)return;
  if(bookStop)bookStop();bookStop=null;bookKey=key;bookItems=null;bookCache={};bookMsg='';bookErr='';if(!key)return;
- bookStop=db.collection('bookFiles').onSnapshot(s=>{bookItems=s.docs.map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>String(a.title||a.id).localeCompare(String(b.title||b.id)));if(tab==='lib')render()},
+ bookStop=db.collection('bookFiles').onSnapshot(s=>{bookItems=s.docs.map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>String(a.title||a.id).localeCompare(String(b.title||b.id)));if(tab==='lib')render();else if(window.c21LibraryChanged)c21LibraryChanged()},
   /* A failed load is not an empty library: say so, and let the person try again. */
   e=>{bookItems=[];bookStop=null;bookErr=String(e&&e.code||'unknown error');console.warn('library',bookErr);if(tab==='lib')render()});
 }
@@ -36,7 +36,7 @@ function bookList(){
  if(!L.length)return `<p class="lb-empty">${q?'No books match your search.':'Nothing has been added yet.'}</p>`;
  return `<ul class="lb-shelf">${L.map(b=>`<li class="lb-book${b.id===libLinked?' lb-hit':''}" id="bk-${esc(b.id)}"><div class="lb-stage" aria-hidden="true"><div class="lb-cover${b.url?' lb-link':''}"><span>${esc(b.title||b.id)}</span><i></i><small>${esc(b.author||'')}</small></div></div>
  <div class="lb-info"><h3>${esc(b.title||b.id)}</h3><p>${esc(b.author||'')}</p><p class="lb-kind">${b.url?'Web link':'PDF'}</p>
- <div class="lb-acts">${b.url?`<a class="lb-btn" href="${esc(b.url)}" target="_blank" rel="noopener">Open link</a>`:`<button type="button" class="lb-btn" onclick="bookRead('${esc(b.id)}')">Read</button><button type="button" class="lb-btn lb-alt" onclick="bookDownload('${esc(b.id)}')">Download</button>`}<button type="button" class="lb-btn lb-alt" onclick="bookShare('${esc(b.id)}')">Share</button>${bookAdmin()?`<button type="button" class="lb-quiet" onclick="bookEditSummary('${esc(b.id)}')">Edit summary</button><button type="button" class="lb-quiet" onclick="bookRemove('${esc(b.id)}')">Remove</button>`:''}</div></div></li>`).join('')}</ul>`;
+ <div class="lb-acts">${b.url?`<a class="lb-btn" href="${esc(b.url)}" target="_blank" rel="noopener">Open link</a>`:`<button type="button" class="lb-btn" onclick="bookRead('${esc(b.id)}')">Read</button><button type="button" class="lb-btn lb-alt" onclick="bookDownload('${esc(b.id)}')">Download</button>`}<button type="button" class="lb-btn lb-alt" onclick="bookShare('${esc(b.id)}')">Share</button>${window.c21Reflect&&cmCanPost()?`<button type="button" class="lb-btn lb-alt" onclick="c21Nominate('${esc(b.id)}')">Nominate</button><button type="button" class="lb-btn lb-alt" onclick="c21Reflect('${esc(b.id)}')">Reflect</button>`:''}${bookAdmin()?`<button type="button" class="lb-quiet" onclick="bookEditSummary('${esc(b.id)}')">Edit summary</button><button type="button" class="lb-quiet" onclick="bookRemove('${esc(b.id)}')">Remove</button>`:''}</div></div></li>`).join('')}</ul>`;
 }
 function bookShelf(){
  bookWatch();

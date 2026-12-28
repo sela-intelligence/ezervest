@@ -148,7 +148,7 @@ function cmHome(D,need){
  const twinIc=CM_TI.twin;
  const row=(ic,t,sub,n,go)=>`<button type="button" class="mx-line" onclick="${go}"><span class="mx-ico">${ic}</span><span class="mx-txt"><b>${t}</b><small>${sub}</small></span>${n?`<span class="mx-count">${Number(n)||'New'}</span>`:'<span class="mx-go" aria-hidden="true">›</span>'}</button>`,card=(t,rows)=>`<section class="mx-card"><h2>${t}</h2>${rows}</section>`;
  const book=D.win?'Reading: '+esc(D.win.p.title):D.my?'You have voted':D.rank.length?vcPlural(D.rank.length,'book')+' to vote on':'Suggest a book';
- const spaces=[soc&&['biz','Proposals',0,"cmSet('biz')"],['book','Book club',0,"cmSet('book')"],['refl','Reflections',D.al.refl,"cmSet('refl')"],['circ','Circles',D.al.circ,"cmSet('circ')"],['msg','Messages',D.al.msg,"cmSet('msg')"],['dir','Members',0,"goTab('ppl')"],['lit','Literacy',0,"cmSet('lit')"],['me','My activity',0,"cmSet('me')"]].filter(Boolean);
+ const spaces=[soc&&['biz','Proposals',0,"cmSet('biz')"],['book','Book club',D.al.refl,"cmSet('book')"],['circ','Circles',D.al.circ,"cmSet('circ')"],['msg','Messages',D.al.msg,"cmSet('msg')"],['dir','Members',0,"goTab('ppl')"],['lit','Literacy',0,"cmSet('lit')"],['me','My activity',0,"cmSet('me')"]].filter(Boolean);
  const xy=n=>{const a=n/spaces.length*2*Math.PI-Math.PI/2;return [(50+38*Math.cos(a)).toFixed(1),(49+38*Math.sin(a)).toFixed(1)]};
  const now=(k,t,sub,go)=>`<button type="button" class="cq-row" onclick="${go}"><span>${CM_TI[k]}</span><span><b>${t}</b><small>${sub}</small></span></button>`;
  const first=esc(String((typeof me!=='undefined'&&me&&me.name)||'').trim().split(/\s+/)[0]||''),month=ym(new Date());
@@ -580,7 +580,7 @@ function navBadges(){
 async function cmAlertPoll(){
  if(!U||!me||document.hidden||!cmCanMsg())return;
  try{await cmReload()}catch(e){return}
- if(typeof tab!=='undefined'&&tab==='com'&&cmTab==='refl')cmMarkRefl();
+ if(typeof tab!=='undefined'&&tab==='com'&&(cmTab==='refl'||cmTab==='book'))cmMarkRefl();
  cmBadgeSync();
  const a=document.activeElement;
  if(typeof tab!=='undefined'&&tab==='com'&&cmTab==='home'&&!(a&&/INPUT|TEXTAREA/.test(a.tagName)))render();
