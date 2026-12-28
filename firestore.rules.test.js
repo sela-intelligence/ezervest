@@ -309,3 +309,16 @@ describe('Administrator member removal', () => {
     for (const uid of ['mem1', 'cfo1', 'sec1', 'aud1', 'cio1']) await assertFails(deleteDoc(doc(db(uid), 'notices', 'rmN2')));
   });
 });
+
+describe('Office least privilege', () => {
+  const { getDocs, collection, query, where } = require('firebase/firestore');
+  const entries = uid => collection(db(uid), 'entries');
+  it('Secretary can list attendance, reading and fines, not all money records', async () => {
+    await assertSucceeds(getDocs(query(entries('sec1'), where('type', 'in', ['attendance', 'reading', 'fine']), where('status', '==', 'approved'))));
+    await assertFails(getDocs(query(entries('sec1'), where('status', '==', 'approved'))));
+  });
+  it('CIO cannot list member records; CFO and Auditor can', async () => {
+    await assertFails(getDocs(query(entries('cio1'), where('status', '==', 'approved'))));
+    for (const uid of ['cfo1', 'aud1']) await assertSucceeds(getDocs(query(entries(uid), where('status', '==', 'approved'))));
+  });
+});

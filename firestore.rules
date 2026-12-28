@@ -311,8 +311,10 @@ service cloud.firestore {
     }
 
     match /entries/{id} {
+      // Least privilege: the Secretary sees attendance, reading and fines only; the CIO sees no member's records.
       allow read: if signedIn() && (resource.data.uid == request.auth.uid || isAdmin()
-        || (active() && role() in ['cfo', 'secretary', 'auditor', 'cio']));
+        || (active() && role() in ['cfo', 'auditor'])
+        || (active() && role() == 'secretary' && resource.data.type in ['attendance', 'reading', 'fine']));
       allow create: if active()
         && request.resource.data.keys().hasAll(['uid', 'type', 'date', 'status', 'createdBy', 'createdAt'])
         && request.resource.data.keys().hasOnly(['uid', 'type', 'date', 'amount', 'shares', 'detail', 'link', 'reverses', 'status', 'createdBy', 'createdAt', 'meetingId', 'recordedBy', 'recordedAt', 'movedFromEntry', 'fromEntry'])
@@ -815,7 +817,7 @@ service cloud.firestore {
       // Public verification reads only the certificate record, never the private signature images.
       allow get: if true;
       allow list: if signedIn() && (resource.data.uid == request.auth.uid || isAdmin()
-        || (active() && role() in ['cfo', 'auditor', 'cio']));
+        || (active() && role() in ['cfo', 'auditor']));
       // Issuance is restricted to the verified administrative email account.
       allow create: if isAdmin()
         && code.size() == 12
@@ -1236,7 +1238,7 @@ service cloud.firestore {
     }
 
     match /investments/{id} {
-      allow read: if isAdmin() || (active() && role() in ['cio', 'cfo', 'secretary', 'auditor']);
+      allow read: if isAdmin() || (active() && role() in ['cio', 'cfo', 'auditor']);
       allow create: if (isAdmin() || (active() && role() == 'cio'))
         && request.resource.data.keys().hasAll(['title', 'sector', 'amount', 'expectedReturn', 'risk', 'diligence', 'recommendation', 'status', 'createdBy', 'createdByName', 'createdAt', 'updatedAt'])
         && request.resource.data.keys().hasOnly(['title', 'sector', 'amount', 'expectedReturn', 'risk', 'diligence', 'recommendation', 'status', 'createdBy', 'createdByName', 'createdAt', 'updatedAt'])
@@ -2105,6 +2107,67 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['agreed', 'name', 'version', 'updatedAt'])
         && request.resource.data.agreed is bool && request.resource.data.name == mname()
         && request.resource.data.version == 1 && request.resource.data.updatedAt == request.time;
+    }
+
+    // Ezer Forge programme. The ventures office publishes; a member's suggestion stays private to them, the Forge and the Administrator.
+    match /forgeStudies/{id} {
+      allow read: if active() || isAdmin();
+      allow create: if sits('ventures')
+        && request.resource.data.keys().hasOnly(['kind', 'title', 'company', 'problem', 'value', 'status', 'by', 'byName', 'createdAt'])
+        && request.resource.data.kind in ['study', 'challenge']
+        && request.resource.data.title is string && request.resource.data.title.size() <= 150
+        && request.resource.data.company is string && request.resource.data.company.size() <= 120
+        && request.resource.data.problem is string && request.resource.data.problem.size() <= 3000
+        && request.resource.data.value is string && request.resource.data.value.size() <= 3000
+        && request.resource.data.status == 'open' && request.resource.data.by == request.auth.uid
+        && request.resource.data.byName == mname() && request.resource.data.createdAt == request.time;
+      allow update: if sits('ventures')
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+        && request.resource.data.status in ['open', 'closed']
+        && !exists(/databases/$(database)/documents/forgeWinners/$(id));
+      allow delete: if isAdmin();
+    }
+    // Assessment: the ventures office scores ideas after a challenge closes, never its own.
+    match /forgeAssess/{id} {
+      allow read: if isAdmin() || sits('ventures') || (active() && resource.data.uid == request.auth.uid);
+      allow create, update: if sits('ventures') && request.resource.data.uid != request.auth.uid
+        && id == request.resource.data.studyId + '_' + request.resource.data.uid
+        && request.resource.data.keys().hasOnly(['studyId', 'uid', 'solves', 'feasible', 'viable', 'note', 'by', 'byName', 'at'])
+        && request.resource.data.solves in [1, 2, 3, 4, 5] && request.resource.data.feasible in [1, 2, 3, 4, 5]
+        && request.resource.data.viable in [1, 2, 3, 4, 5]
+        && request.resource.data.note is string && request.resource.data.note.size() <= 600
+        && request.resource.data.by == request.auth.uid && request.resource.data.at == request.time
+        && exists(/databases/$(database)/documents/forgeIdeas/$(id))
+        && get(/databases/$(database)/documents/forgeStudies/$(request.resource.data.studyId)).data.status == 'closed'
+        && !exists(/databases/$(database)/documents/forgeWinners/$(request.resource.data.studyId));
+      allow delete: if isAdmin();
+    }
+    // The chosen idea: one per challenge, copied from the assessed idea, visible to every member, never edited.
+    match /forgeWinners/{id} {
+      allow read: if active() || isAdmin();
+      allow create: if sits('ventures') && request.resource.data.uid != request.auth.uid
+        && request.resource.data.keys().hasOnly(['uid', 'name', 'title', 'idea', 'reason', 'by', 'createdAt'])
+        && request.resource.data.by == request.auth.uid && request.resource.data.createdAt == request.time
+        && exists(/databases/$(database)/documents/forgeAssess/$(id + '_' + request.resource.data.uid))
+        && get(/databases/$(database)/documents/forgeStudies/$(id)).data.status == 'closed'
+        && request.resource.data.title == get(/databases/$(database)/documents/forgeStudies/$(id)).data.title
+        && request.resource.data.name == get(/databases/$(database)/documents/forgeIdeas/$(id + '_' + request.resource.data.uid)).data.name
+        && request.resource.data.idea == get(/databases/$(database)/documents/forgeIdeas/$(id + '_' + request.resource.data.uid)).data.text
+        && request.resource.data.reason == get(/databases/$(database)/documents/forgeAssess/$(id + '_' + request.resource.data.uid)).data.note;
+      allow update: if false;
+      allow delete: if isAdmin();
+    }
+    match /forgeIdeas/{id} {
+      allow read: if isAdmin() || sits('ventures') || (active() && resource.data.uid == request.auth.uid);
+      allow create, update: if active() && request.resource.data.uid == request.auth.uid
+        && id == request.resource.data.studyId + '_' + request.auth.uid
+        && request.resource.data.keys().hasOnly(['studyId', 'uid', 'name', 'text', 'updatedAt'])
+        && request.resource.data.name == mname()
+        && request.resource.data.text is string && request.resource.data.text.size() <= 2000
+        && request.resource.data.updatedAt == request.time
+        && get(/databases/$(database)/documents/forgeStudies/$(request.resource.data.studyId)).data.kind == 'challenge'
+        && get(/databases/$(database)/documents/forgeStudies/$(request.resource.data.studyId)).data.status == 'open';
+      allow delete: if isAdmin();
     }
 
     match /{document=**} {
