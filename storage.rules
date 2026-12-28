@@ -24,7 +24,8 @@ service firebase.storage {
         && request.resource.contentType == 'application/pdf'
         && request.resource.size > 0
         && request.resource.size <= 15 * 1024 * 1024;
-      allow update, delete: if false;
+      allow update: if false;
+      allow delete: if isAdmin();
     }
 
     // Announcement photos: any active member (and the administrator) can see them; only the administrator or Secretary may add

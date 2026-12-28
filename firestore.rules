@@ -1009,7 +1009,7 @@ service cloud.firestore {
       allow update: if apMaker() && apValid(request.resource.data, pid)
         && request.resource.data.createdBy == resource.data.createdBy
         && request.resource.data.createdAt == resource.data.createdAt;
-      allow delete: if false;
+      allow delete: if isAdmin();
 
       match /answers/{uid} {
         allow read: if signedIn() && (uid == request.auth.uid || isAdmin()
@@ -1029,6 +1029,7 @@ service cloud.firestore {
     }
 
     match /attendanceSummaries/{id} {
+      allow delete: if isAdmin();
       allow read: if isAdmin() || (active() && role() in ['secretary', 'cfo', 'auditor', 'cio']);
       allow create, update: if apMaker()
         && request.resource.data.eventId == id
@@ -1166,7 +1167,8 @@ service cloud.firestore {
         && request.resource.data.originalName is string && request.resource.data.originalName.size() <= 150
         && request.resource.data.size is number && request.resource.data.size > 0 && request.resource.data.size <= 15728640
         && request.resource.data.createdBy == request.auth.uid && request.resource.data.createdAt == request.time;
-      allow update, delete: if false;
+      allow update: if false;
+      allow delete: if isAdmin();
     }
 
     // Business proposals: any active non-auditor member submits an idea (Business Model Canvas, simplified).
@@ -1272,6 +1274,47 @@ service cloud.firestore {
     // ---------------------------------------------------------------
     function secretaryWrite() { return isAdmin() || (active() && role() == 'secretary'); }
 
+    match /meetingRsvp/{id} {
+      allow delete: if isAdmin();
+      allow read: if active() || isAdmin();
+      allow create, update: if active()
+        && request.resource.data.keys().hasOnly(['eventId', 'uid', 'name', 'answer', 'at'])
+        && request.resource.data.uid == request.auth.uid
+        && id == request.resource.data.eventId + '_' + request.auth.uid
+        && exists(/databases/$(database)/documents/events/$(request.resource.data.eventId))
+        && request.resource.data.name == mname()
+        && request.resource.data.answer in ['yes', 'no']
+        && request.resource.data.at == request.time;
+    }
+    match /meetingTwin/{id} {
+      allow delete: if isAdmin();
+      function inMeeting(eid) {
+        let start = get(/databases/$(database)/documents/events/$(eid)).data.start;
+        return request.time >= start - duration.value(15, 'm') && request.time <= start + duration.value(3, 'h');
+      }
+      allow read: if active() || isAdmin();
+      allow create, update: if active()
+        && request.resource.data.keys().hasOnly(['eventId', 'uid', 'name', 'signal', 'note', 'n', 'at'])
+        && request.resource.data.uid == request.auth.uid
+        && id == request.resource.data.eventId + '_' + request.auth.uid
+        && inMeeting(request.resource.data.eventId)
+        && request.resource.data.name == mname()
+        && request.resource.data.signal in ['here', 'hand', 'agree', 'concern', 'idea']
+        && request.resource.data.note is string && request.resource.data.note.size() <= 200
+        && request.resource.data.n is int && request.resource.data.n >= 0 && request.resource.data.n <= 50
+        && request.resource.data.at == request.time;
+      allow update: if secretaryWrite()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['signal', 'at'])
+        && request.resource.data.signal == 'here';
+    }
+    match /meetingLive/{id} {
+      allow delete: if isAdmin();
+      allow read: if active() || isAdmin();
+      allow create, update: if secretaryWrite()
+        && request.resource.data.keys().hasOnly(['item', 'at'])
+        && request.resource.data.item is int
+        && request.resource.data.at == request.time;
+    }
     match /agendas/{id} {
       allow read: if active() || isAdmin();
       allow create: if secretaryWrite()
@@ -1292,7 +1335,7 @@ service cloud.firestore {
         && request.resource.data.status in ['draft', 'published']
         && (resource.data.status == 'draft' || request.resource.data.status == 'published')
         && request.resource.data.updatedAt == request.time;
-      allow delete: if false;
+      allow delete: if isAdmin();
     }
 
     match /resolutions/{id} {
