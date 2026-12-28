@@ -15,6 +15,9 @@ describe('Core data rules', () => {
       const d = ctx.firestore();
       for (const [uid, role] of [['cfo1','cfo'],['sec1','secretary'],['mem1','member'],['mem2','member'],['aud1','auditor'],['cio1','cio']])
         await setDoc(doc(d, 'members', uid), { name: uid, email: uid + '@x.org', role, status: 'active', lockPeriod: '2 years', createdAt: new Date() });
+      // The certificate rules read the Chairperson's name from the Chair office holder's member record.
+      await setDoc(doc(d, 'members', 'chair1'), { name: 'MUGANYIZI HOSEA', email: 'chair1@x.org', role: 'member', status: 'active', lockPeriod: '2 years', createdAt: new Date() });
+      await setDoc(doc(d, 'offices', 'chair'), { holders: ['chair1'], names: ['MUGANYIZI HOSEA'], updatedAt: new Date() });
       await setDoc(doc(d, 'sessions', 's1'), { title: 'S', date: '2026-12-01', status: 'open', createdBy: 'sec1', createdAt: new Date() });
       await setDoc(doc(d, 'motions', 'm1'), { session: 's1', title: 'M', description: '', threshold: 'majority', status: 'open', createdBy: 'sec1', createdAt: new Date() });
       await setDoc(doc(d, 'submissions', 'mem1'), { ownerUid: 'mem1', name: 'mem1 name', email: 'mem1@x.org' });
