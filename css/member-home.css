@@ -226,3 +226,19 @@ html body #app#app#app nav.bottom-nav .bottom-nav-item{position:relative}
 html body #app#app#app nav.bottom-nav .bottom-nav-item>.ez-nb{top:2px;right:auto;left:calc(50% + 6px);background:#E0A830;color:#062B72!important;box-shadow:0 0 0 2px #062B72}
 html body #app#app#app .mv-svc-item[data-ask]{position:relative}
 html body #app#app#app .mv-svc-item[data-ask]>.oc-dot{position:absolute;top:10px;right:12px}
+
+html body #app .menu-page>button.drawer-signout{width:100%;margin:6px 0 0}
+
+/* Menu: Sign Out and the website-style footer come after the last button, at the end of the scroll. */
+html body #app#app#app#app#app#app .workspace-drawer .workspace-nav{flex:1 1 auto;min-height:0;overflow-y:auto;display:flex;flex-direction:column;padding-bottom:0!important}
+html body #app#app#app#app#app#app .workspace-drawer .workspace-nav>*{flex:none}
+html body #app#app#app#app#app#app .workspace-drawer .workspace-nav>button.drawer-signout{width:100%;margin:4px 0 22px!important}
+html body #app#app#app#app#app#app .workspace-drawer .drawer-foot{margin:auto -12px 0;padding:34px 16px calc(18px + env(safe-area-inset-bottom,0px));background:#041A4B;border-radius:50% 50% 0 0/30px 30px 0 0;text-align:center}
+html body #app#app#app#app#app#app .drawer-foot .fl{display:flex;flex-direction:column;align-items:center;padding-bottom:10px;border-bottom:1px solid rgba(201,214,242,.2)}
+html body #app#app#app#app#app#app .drawer-foot .fl span{padding:4px 0;color:#F3CB6A!important;font:500 14px/1.3 Inter,system-ui,sans-serif;text-decoration:none}
+html body #app#app#app#app#app#app .drawer-foot .cr{margin:14px 0 0;color:#C9D6F2!important;font:400 12px/1.4 Inter,system-ui,sans-serif}
+/* A tapped or current menu button turns gold, with no box around it. */
+html body #app#app#app#app#app#app#app#app .workspace-drawer a.workspace-nav-item:is(*,.active,:hover,:active,:focus,:focus-visible){border-width:1px 0 0!important;border-style:solid!important;border-color:#EDF1F9 transparent transparent!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;outline:0!important;-webkit-tap-highlight-color:transparent}
+html body #app#app#app#app#app#app#app#app .workspace-drawer .workspace-nav-label+a.workspace-nav-item{border-top-color:transparent!important}
+html body #app#app#app#app#app#app#app#app .workspace-drawer a.workspace-nav-item:is(.active,:active,:focus-visible){color:#9A7412!important}
+html body #app#app#app#app#app#app#app#app .workspace-drawer a.workspace-nav-item:is(.active,:active,:focus-visible) .workspace-nav-icon{background:#E0A830!important;color:#041A4A!important}

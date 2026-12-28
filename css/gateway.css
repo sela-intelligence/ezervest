@@ -24,3 +24,19 @@ body.pg-roe,body.pg-gate{background:radial-gradient(1200px 500px at 50% -10%,#df
 .pg-roe .site-header .head>div{flex:1;min-width:0;text-align:left}
 .pg-roe .site-header .brand{font-size:22px;line-height:1.2;letter-spacing:.1em;margin:0}
 .pg-roe .site-header .tag{font-size:10.5px;letter-spacing:.08em;white-space:nowrap;margin:4px 0 0}
+
+/* Sign-in page: compact welcome so the form is on the first screen. */
+.auth-site{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 14px;border:1px solid #D5DEF0;border-radius:99px;background:#fff;color:#062B72;font:600 13px/1 Inter,system-ui,sans-serif;text-decoration:none;white-space:nowrap}
+body>header #who{margin-left:auto}
+.auth-shell .auth-brand:after{display:none}
+@media(max-width:820px){
+ .auth-shell{margin:12px!important}
+ .auth-shell .auth-brand{padding:22px 20px 20px!important}
+ .auth-shell .auth-brand h1{font-size:25px;line-height:1.18;margin:0 0 8px}
+ .auth-shell .auth-lead{font-size:14px;line-height:1.5;margin:0 0 14px}
+ .auth-shell .auth-motto{flex-wrap:nowrap;justify-content:space-between;gap:4px;margin:0}
+ .auth-shell .auth-motto li{padding:5px 0;flex:1;text-align:center;font-size:10px;letter-spacing:.06em}
+ .auth-shell .auth-card{margin:0 auto!important;max-width:100%!important;border:0!important;box-shadow:none!important;padding:22px 20px 18px!important}
+ .auth-shell .auth-card h2{font-size:24px!important}
+ .auth-shell .auth-card .sub{margin-bottom:16px}
+}
