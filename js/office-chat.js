@@ -32,8 +32,8 @@ function ocWatch(){
  const listen=(field,value,set)=>ocUn.push(db.collection('officeMessages').where(field,'==',value).onSnapshot(
   s=>{set(s.docs.map(d=>({id:d.id,...d.data()})));ocError='';ocRedraw()},
   e=>{ocError='Office messages are not available yet. Please try again later.';console.warn('officeMessages',e&&e.code||e);ocRedraw()}));
- listen('memberUid',U.uid,v=>ocMine=v);
- desks.forEach(o=>listen('office',o,v=>{ocDeskBy[o]=v;if(typeof ofUnreadDesk==='object')ofUnreadDesk[o]=v.filter(m=>m.from===m.memberUid&&!m.readAt).length;ocUseDesk();if(typeof tab!=='undefined'&&tab==='of_'+o)render()}));
+ listen('memberUid',U.uid,v=>ocMine=v.map(m=>({...m,office:(typeof OF_OLD==='object'&&OF_OLD[m.office])||m.office})));
+ desks.forEach(o=>{const parts={},keys=[o,...Object.entries(typeof OF_OLD==='object'?OF_OLD:{}).filter(e=>e[1]===o).map(e=>e[0])];keys.forEach(k=>listen('office',k,rows=>{parts[k]=rows;const v=Object.values(parts).flat();ocDeskBy[o]=v;if(typeof ofUnreadDesk==='object')ofUnreadDesk[o]=v.filter(m=>m.from===m.memberUid&&!m.readAt).length;ocUseDesk();if(typeof tab!=='undefined'&&tab==='of_'+o)render()}))});
  ocUseDesk();
 }
 /* Redraw only the live parts, so a half-typed message is never lost. */

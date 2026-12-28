@@ -10,7 +10,7 @@ const G=[
 ['The Treasury','Chief Financial Officer.',['Maintains financial records and member accounts','Keeps the Share Register'],'CFO Workspace and member messages.'],
 ['The Watchtower','Auditor.',['Reviews controls, records and compliance','Raises audit questions independently'],'Audit dashboard, Financial records, Audit questions.']]],
 ['InvestaRoom',[
-['InvestaRoom','Led by the Chief Investment Officer.',['Manages the investment pipeline and portfolio','Makes the final recommendation on proposals; members approve major investments','Reports on investments'],'Investment dashboard, pipeline, portfolio and proposals.','invcom'],
+['InvestaRoom','Led by the Chief Investment Officer.',['Manages the investment pipeline and portfolio','Makes the final recommendation on proposals; members approve major investments','Reports on investments'],'Investment dashboard, pipeline, portfolio and proposals.'],
 ['InsightLab','Research and risk desk.',['Checks proposals before investment','Tracks performance and risk afterwards'],'Reviews and recommends member proposals.','research'],
 ['LandWorks','Assets desk.',['Assesses land and property opportunities','Follows the condition and records of assets'],'Reviews and recommends member proposals.','assets'],
 ['Ezer Forge','Ventures and innovation desk.',['Develops member businesses and Ezervest ventures','Gathers and shapes new ideas'],'Reviews and recommends member proposals.','ventures']]],
@@ -40,6 +40,12 @@ window.showRoles=function(){
  d.innerHTML=`<header><h2 id="rdTitle">Role Description</h2><button type="button" onclick="this.closest('dialog').close()">Close</button></header><main>${G.map(([g,list])=>`<h3>${g}</h3>${list.map(([n,p,r,t,k])=>`<details><summary>${n}<small>${p}</small></summary><div><h4>Responsibilities</h4><ul>${r.map(x=>`<li>${x}</li>`).join('')}</ul><h4>In the portal</h4><p>${t}</p>${holders(k)}</div></details>`).join('')}`).join('')}<h3>Standards for every officer</h3><p>Act honestly and in members’ interests, protect confidential information, declare conflicts of interest, stay within approved limits, report on your work and hand over records fully when you leave.</p></main>`;
  d.showModal();d.scrollTop=0;
 };
+/* Extra menu rows, shared by the drawer and the full-page menu. Other scripts add [icon, label, function name, who sees it]. */
+window.EZ_MORE=[['▣','Role Description','showRoles',()=>me.role!=='member'||(typeof ofHeld==='function'&&ofHeld().length>0)]];
+const more=(wrap,row)=>`<${wrap==='drawer'?'div class="workspace-nav-group"><div class="workspace-nav-label">MORE</div>':'section class="menu-page-section"><div class="menu-page-section-head"><span>MORE</span></div><div class="menu-page-grid">'}${EZ_MORE.filter(x=>x[3]()).map(row).join('')}${wrap==='drawer'?'</div>':'</div></section>'}`;
+const signOut='<button type="button" class="drawer-signout"';
 const base=sidebarMarkup;
-sidebarMarkup=function(){return base.apply(this,arguments).replace('<nav class="workspace-nav"','<button type="button" class="drawer-roles" onclick="showRoles()">Role Description</button><nav class="workspace-nav"')};
+sidebarMarkup=function(){return base.apply(this,arguments).replace(signOut,more('drawer',x=>`<a href="#" class="workspace-nav-item" onclick="${x[2]}();return false"><span class="workspace-nav-icon">${x[0]}</span><span>${x[1]}</span></a>`)+signOut)};
+const page=menuPage;
+menuPage=function(){return page.apply(this,arguments).replace(signOut,more('page',x=>`<a href="#" class="menu-page-item" onclick="${x[2]}();return false"><span class="menu-page-icon">${x[0]}</span><span class="menu-page-copy"><b>${x[1]}</b></span></a>`)+signOut)};
 })();

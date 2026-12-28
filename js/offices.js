@@ -2,8 +2,8 @@
    These are held IN ADDITION to a person's role: offices/{key} lists the holders, and only the Administrator writes it.
    Nothing here changes members' roles or gives access to money records. See the matching blocks in firestore.rules. */
 const OF_LIST={
- chair:['The Helm','Leadership, meetings and follow-up of resolutions'],
- invcom:['InvestaRoom','Every part of Ezervest investment, led by the Chief Investment Officer'],
+ chair:['The Helm (Chairperson)','Leadership, meetings and follow-up of resolutions'],
+ vice:['The Helm (Vice Chairperson)','Supports the Chairperson and acts when authorised'],
  research:['InsightLab','Research, due diligence, performance and risk'],
  assets:['LandWorks','Land, property and other assets'],
  ventures:['Ezer Forge','Member businesses, Ezervest ventures and new ideas'],
@@ -11,9 +11,9 @@ const OF_LIST={
  calls:['The Call Room','Calling members and recording their responses']
 };
 /* Offices merged away: old records still name them. */
-const OF_OLD={vice:'chair',portfolio:'research',innovation:'ventures',reception:'hr',relationship:'hr'};
-const ofTitle=k=>(OF_LIST[k]||OF_LIST[OF_OLD[k]]||[k])[0];
-const OF_INVEST=['invcom','research','assets','ventures'];
+const OF_OLD={invcom:'cio',portfolio:'research',innovation:'ventures',reception:'hr',relationship:'hr'};
+const ofTitle=k=>(OF_LIST[k]||OF_LIST[OF_OLD[k]]||[k==='invcom'?'InvestaRoom':k])[0];
+const OF_INVEST=['research','assets','ventures'];
 let ofData={},ofCache={},ofUn=[],ofUser='',ofDraft={};
 
 const ofHolders=k=>(ofData[k]&&ofData[k].holders)||[];
@@ -99,19 +99,6 @@ function ofMyRequests(type){
  const rows=ofListen('mine_'+type,db.collection('officeRequests').where('by','==',U.uid)).filter(r=>r.type===type).sort((a,b)=>ofMs(b)-ofMs(a));
  return ofCard('Sent to the Administrator',rows.map(r=>`<div class="of-row"><div><b>${esc(r.name)}</b><small>${r.type==='appoint'?esc(ofTitle(r.office)):'Membership activation'}</small></div><span class="of-tag ${r.status}">${esc(r.status)}</span></div>`).join('')||ofEmpty('Nothing sent yet.'));
 }
-function ofHrCard(){
- const office=ofVal('hr_office'),who=ofVal('hr_who');
- return ofCard('Propose an appointment',`<select id="hr_office" aria-label="Office" onchange="ofDraft.hr_office=this.value"><option value="">Choose an office</option>${Object.entries(OF_LIST).map(([k,v])=>`<option value="${k}" ${office===k?'selected':''}>${v[0]}</option>`).join('')}</select><select id="hr_who" aria-label="Member" onchange="ofDraft.hr_who=this.value"><option value="">Choose a member</option>${roster.slice().sort((a,b)=>String(a.name).localeCompare(String(b.name))).map(r=>`<option value="${esc(r.id)}" ${who===r.id?'selected':''}>${esc(r.name)}</option>`).join('')}</select><textarea id="hr_note" maxlength="300" placeholder="Reason (optional)" oninput="ofDraft.hr_note=this.value">${esc(ofVal('hr_note'))}</textarea>${ofBtn('Send to Administrator','ofPropose()')}`)+ofMyRequests('appoint');
-}
-async function ofRequest(data){
- await db.collection('officeRequests').add({...data,by:U.uid,byName:me.name,status:'pending',createdAt:TS()});
-}
-async function ofPropose(){
- const office=$('hr_office').value,uid=$('hr_who').value,r=roster.find(x=>x.id===uid);
- if(!office||!r){alert('Choose an office and a member.');return}
- try{await ofRequest({type:'appoint',office,uid,name:r.name,note:$('hr_note').value.trim().slice(0,300)});ofDraft={};alert('Sent to the Administrator.');render()}
- catch(e){alert('Not sent. '+e.message)}
-}
 function ofRelationshipCard(){
  const pend=ofListen('pending',db.collection('members').where('status','==','pending'));
  const sent=ofListen('mine_activate',db.collection('officeRequests').where('by','==',U.uid));
@@ -127,13 +114,12 @@ function officeDeskPage(key){
  if(!o||!ofHeld().includes(key))return `<div class="workspace-page">${workspacePageIntro('OFFICES','Office','This page opens for the person appointed to the office.')}</div>`;
  const unread=(ofUnreadDesk[key]||0);
  let body=ofSummary()+ofBtn('Member messages'+(unread?` <em>${unread}</em>`:''),`ofMessages('${key}')`)+ofLinks();
- if(key==='chair')body+=ofApprovalsCard(key);
- if(key==='invcom')body+=ofCard('Offices in InvestaRoom',OF_INVEST.slice(1).map(k=>`<div class="of-row"><div><b>${OF_LIST[k][0]}</b><small>${esc(ofNames(k))}</small></div></div>`).join('')+'<div class="of-row"><div><b>Led by</b><small>Held by the Chief Investment Officer</small></div></div>');
+ if(key==='chair'||key==='vice')body+=ofApprovalsCard(key);
  if(OF_INVEST.includes(key))body+=ofProposalsCard(key);
  if(key==='calls')body+=ofBtn('Open my call sheets','ccOpen()');
  if(key==='hr'&&(ofListen('cchead',db.collection('callCentre'))[0]||{}).headUid===U.uid)body+=ofBtn('Interview applicants','apOpen()');
  if(key==='hr')body+=ofRelationshipCard();
- return `<div class="workspace-page of-page">${workspacePageIntro(OF_INVEST.includes(key)&&key!=='invcom'?'INVESTAROOM':'OFFICE',o[0],o[1]+'.')}${body}</div>`;
+ return `<div class="workspace-page of-page">${workspacePageIntro(OF_INVEST.includes(key)?'INVESTAROOM':'OFFICE',o[0],o[1]+'.')}${body}</div>`;
 }
 
 /* ---------- Administrator ---------- */
@@ -164,15 +150,17 @@ function ofManagePage(){
  if(me.role!=='admin')return `<div class="workspace-page">${workspacePageIntro('ACCESS CONTROL','Page unavailable','Only the Administrator appoints officers.')}</div>`;
  const reqs=ofListen('requests',db.collection('officeRequests')).filter(r=>r.status==='pending');
  const active=Object.values(members).filter(m=>m.status==='active').sort((a,b)=>String(a.name).localeCompare(String(b.name)));
- const card=k=>`<div class="card of-card${OF_INVEST.includes(k)&&k!=='invcom'?' of-sub':''}"><h3>${OF_LIST[k][0]}</h3>${ofHolders(k).map((u,i)=>`<div class="of-row"><div><b>${esc((ofData[k].names||[])[i]||'Member')}</b></div>${ofBtn('Remove',`ofRemove('${k}','${esc(u)}')`,true)}</div>`).join('')||ofEmpty('Not yet appointed.')}<div class="of-add"><select id="add_${k}" aria-label="Member to appoint"><option value="">Choose a member</option>${active.filter(m=>!ofHolders(k).includes(m.id)).map(m=>`<option value="${esc(m.id)}">${esc(m.name)}</option>`).join('')}</select>${ofBtn('Appoint',`ofAdd('${k}',document.getElementById('add_${k}').value)`)}</div></div>`;
+ const card=k=>`<div class="card of-card${OF_INVEST.includes(k)?' of-sub':''}"><h3>${OF_LIST[k][0]}</h3>${ofHolders(k).map((u,i)=>`<div class="of-row"><div><b>${esc((ofData[k].names||[])[i]||'Member')}</b></div>${ofBtn('Remove',`ofRemove('${k}','${esc(u)}')`,true)}</div>`).join('')||ofEmpty('Not yet appointed.')}<div class="of-add"><select id="add_${k}" aria-label="Member to appoint"><option value="">Choose a member</option>${active.filter(m=>m.role!=='auditor'&&!ofHolders(k).includes(m.id)).map(m=>`<option value="${esc(m.id)}">${esc(m.name)}</option>`).join('')}</select>${ofBtn('Appoint',`ofAdd('${k}',document.getElementById('add_${k}').value)`)}</div></div>`;
  const req=reqs.map(r=>`<div class="of-row"><div><b>${esc(r.name)}</b><small>${r.type==='appoint'?'Appoint as '+esc(ofTitle(r.office)):'Activate membership'} · from ${esc(r.byName)}${r.note?' · '+esc(r.note):''}</small></div><span class="of-acts">${ofBtn(r.type==='appoint'?'Confirm':'Review',`ofDecide('${r.id}',true)`)}${ofBtn(r.type==='appoint'?'Decline':'Close',`ofDecide('${r.id}',false)`,true)}</span></div>`).join('');
- return `<div class="workspace-page of-page">${workspacePageIntro('ADMINISTRATOR','Offices and appointments','Appoint the people who hold each office. Their existing role stays the same.')}${ofCard('Waiting for your confirmation',req||ofEmpty('Nothing is waiting.'))}${typeof apAdminCard==='function'?apAdminCard():''}${ofMainCards(active)}${Object.keys(OF_LIST).map(card).join('')}${ofHeadCard()}</div>`;
+ return `<div class="workspace-page of-page">${workspacePageIntro('ADMINISTRATOR','Offices and appointments','Appoint the people who hold each office. Their existing role stays the same.')}${ofCard('Waiting for your confirmation',req||ofEmpty('Nothing is waiting.'))}${typeof apAdminCard==='function'?apAdminCard():''}${ofMainCards(active)}${Object.keys(OF_LIST).map(card).join('')}${ofHeadCard()}${ofCard('Call list phone numbers',ofBtn('Update phone list','ccPhones()'))}</div>`;
 }
 async function ofSave(k,holders,names){await db.collection('offices').doc(k).set({holders,names,updatedAt:TS()})}
 async function ofAdd(k,uid){
  const m=members[uid];if(!m){alert('Choose a member.');return false}
  const h=ofHolders(k).slice(),n=((ofData[k]&&ofData[k].names)||[]).slice();
  if(h.includes(uid))return true;
+ if(m.role==='auditor'){alert('The Auditor stays independent and cannot hold another office.');return false}
+ if((k==='chair'||k==='vice')&&h.length){alert('Remove the current holder first.');return false}
  try{h.push(uid);n.push(m.name);await ofSave(k,h,n);return true}catch(e){alert('Not saved. '+e.message);return false}
 }
 async function ofRemove(k,uid){

@@ -12,7 +12,7 @@ async function secondOk(id,uid,type,value,since,force){
  const ref=db.collection('secondApprovals').doc(id),s=await ref.get(),a=s.exists?s.data():null;
  if(a&&a.uid===uid&&a.type===type&&a.value===value){
   if(a.status==='approved'&&(!since||(a.approvedAt&&a.approvedAt.toMillis()>since.toMillis())))return true;
-  if(a.status==='requested'){alert('Still waiting for the Administrator to approve '+secondAmount(type,value)+'.');return false}
+  if(a.status==='requested'){alert('Still waiting for the Administrator or Chairperson to approve '+secondAmount(type,value)+'.');return false}
   if(a.status==='declined'&&!confirm('The Administrator declined this request. Ask again?'))return false;
  }
  await ref.set({uid,type,value,status:'requested',requestedBy:U.uid,requestedAt:TS()});
@@ -68,7 +68,7 @@ function splitList(){
 function secondApprovalCard(){
  if(!me||!['admin','cfo'].includes(me.role))return '';
  setTimeout(secondApprovalLoad,0);
- return `<div class="card"><h3 style="margin-top:0">Second approvals</h3><p class="s">Records above ${NF(SECOND_LIMIT)} or ${SECOND_SHARES} shares need the CFO and the Administrator.</p><div id="secondList"><p class="s">Loading…</p></div>${splitList()}${me.role==='admin'?'<p><button type="button" onclick="nowPayReleaseId()">Release a Transaction ID</button></p>':''}</div>`;
+ return `<div class="card"><h3 style="margin-top:0">Second approvals</h3><p class="s">Records above ${NF(SECOND_LIMIT)} or ${SECOND_SHARES} shares need the CFO, and the Administrator, Chairperson or Vice Chairperson.</p><div id="secondList"><p class="s">Loading…</p></div>${splitList()}${me.role==='admin'?'<p><button type="button" onclick="nowPayReleaseId()">Release a Transaction ID</button></p>':''}</div>`;
 }
 async function secondApprovalLoad(){
  const host=$('secondList');if(!host)return;

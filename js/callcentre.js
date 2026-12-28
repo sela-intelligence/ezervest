@@ -6,7 +6,7 @@ friendship:['Friendship: check on members',['Doing well','Needs support','No ans
 const holds=k=>U&&ofHolders(k).includes(U.uid);
 let head={},sheets=[],contacts=[],box;
 const isHead=()=>holds('hr')&&head.headUid===U.uid;
-const may=()=>me&&(me.role==='admin'||me.role==='auditor'||holds('hr')||holds('calls')||holds('chair'));
+const may=()=>me&&me.role!=='admin'&&(me.role==='auditor'||holds('hr')||holds('calls')||holds('chair')||holds('vice'));
 const C=()=>db.collection('callSheets');
 const ms=t=>t&&t.toMillis?t.toMillis():0;
 const when=t=>ms(t)?new Date(ms(t)).toLocaleString('en-GB',{dateStyle:'medium',timeStyle:'short'}):'';
@@ -30,7 +30,7 @@ async function load(){
  if(isHead())q.push(C().get(),db.collection('callContacts').get());
  else{
   if(holds('calls'))q.push(C().where('callerUid','==',U.uid).get());
-  if(holds('chair')||me.role==='auditor')q.push(C().where('status','==','shared').get());
+  if(holds('chair')||holds('vice')||me.role==='auditor')q.push(C().where('status','==','shared').get());
  }
  const res=await Promise.all(q),all={};
  contacts=isHead()?res.pop().docs.map(d=>({uid:d.id,...d.data()})).sort((a,b)=>a.name.localeCompare(b.name)):[];
@@ -55,7 +55,7 @@ function card(s){
  return `<section><b>${T[s.type][0]}</b><div>${esc(s.callerName)} · due ${when(s.dueAt)} · ${s.status}${s.status==='open'&&Date.now()>ms(s.dueAt)?' (time is up)':''}</div><details id="d_${s.id}"><summary>${mine?'Start calling':'Open spreadsheet'} (${s.rows.length})</summary>${mine?queue(s):table(s)}</details>${mine&&(Date.now()>=ms(s.dueAt)||Object.keys(s.responses||{}).length>=s.rows.length)?btn('Submit to Head',`ccStatus('${s.id}','submitted')`):''}${h&&s.status==='submitted'?btn('Share with Chair and Auditor',`ccStatus('${s.id}','shared')`):''}${h&&s.status==='open'?btn('Give 24 more hours',`ccExtend('${s.id}')`):''}${mine?'':btn('Download Excel',`ccExcel('${s.id}')`)}</section>`;
 }
 function assignForm(){
- const who=ofHolders('calls').map((u,i)=>`<option value="${esc(u)}">${esc((ofData.calls.names||[])[i]||'Member')}</option>`).join('');
+ const who=ofHolders('calls').map((u,i)=>u===U.uid?'':`<option value="${esc(u)}">${esc((ofData.calls.names||[])[i]||'Member')}</option>`).join('');
  return `<section><b>Assign calls</b><select id="ccType" aria-label="Spreadsheet">${Object.entries(T).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('')}</select><select id="ccWho" aria-label="Caller">${who}</select><label>Finish by<input id="ccDue" type="datetime-local"></label><details><summary>Choose members to call (${contacts.length})</summary>${contacts.map(c=>`<label class="p"><input type="checkbox" class="ccm" value="${esc(c.uid)}">${esc(c.name)} · ${esc(c.phone)}</label>`).join('')||'<p>The Administrator has not loaded the phone list yet.</p>'}</details>${btn('Assign','ccAssign()')}</section>`;
 }
 function adminCard(){
@@ -135,6 +135,5 @@ bottomNav=function(){
  if(pending)a.insertAdjacentHTML('beforeend',`<em class="cc-nb" aria-label="${pending} pending call sheets">${pending}</em>`);
  return bar.outerHTML;
 };
-const base=sidebarMarkup;
-sidebarMarkup=function(){const h=base.apply(this,arguments);return may()?h.replace('<nav class="workspace-nav"','<button type="button" class="drawer-cc" onclick="ccOpen()">Call centre</button><nav class="workspace-nav"'):h};
+EZ_MORE.push(['♙','Call centre','ccOpen',may]);
 })();

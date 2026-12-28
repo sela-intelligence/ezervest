@@ -60,14 +60,14 @@ async function getSignedOfficialRoe(member,title){
  if(d.ownerUid!==member.id||normaliseOfficialName(d.name)!==normaliseOfficialName(member.name))throw new Error('The Rules of Engagement identity does not match the '+title+' member record.');
  if(d.documentVersion!=='Ezervest Rules of Engagement Version 1.0')throw new Error('The '+title+' Rules of Engagement document is not the approved version.');
  if(!sigOk(d.signatureData))throw new Error('The '+title+' Rules of Engagement document has no usable original signature image.');
- return {signatureData:d.signatureData,signatoryName:title==='CHAIRPERSON'?'MUGANYIZI HOSEA':member.name,signatoryTitle:title,sourceDocumentVersion:d.documentVersion,extractedAt:TS()};
+ return {signatureData:d.signatureData,signatoryName:member.name,signatoryTitle:title,sourceDocumentVersion:d.documentVersion,extractedAt:TS()};
 }
 /* Signatures each certificate carries, in the order printed. The Auditor is always in the middle. */
 const CERT_SIGNERS={membership:['chairperson','auditor','secretary'],shares:['cfo','auditor','chairperson']};
 const SIGNER_TITLE={chairperson:'CHAIRPERSON',secretary:'SECRETARY',auditor:'AUDITOR',cfo:'CHIEF FINANCIAL OFFICER'};
 function certOfficial(slot){
- const list=Object.values(members).filter(x=>x.status==='active'&&(slot==='chairperson'?normaliseOfficialName(x.name)==='MUGANYIZI HOSEA':x.role===slot));
- if(list.length!==1)throw new Error(slot==='chairperson'?'Could not uniquely identify the active Chairperson, MUGANYIZI HOSEA, in the member register.':'Could not identify exactly one active member with the '+slot.toUpperCase()+' role. Assign the role in Member management first.');
+ const list=Object.values(members).filter(x=>x.status==='active'&&(slot==='chairperson'?x.id===ofHolders('chair')[0]:x.role===slot));
+ if(list.length!==1)throw new Error(slot==='chairperson'?'Appoint an active Chairperson under Offices and appointments first.':'Could not identify exactly one active member with the '+slot.toUpperCase()+' role. Appoint them under Offices and appointments first.');
  return list[0];
 }
 async function issueCert(){
