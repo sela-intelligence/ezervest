@@ -14,6 +14,16 @@ service cloud.firestore {
     function sessionOf(sid) { return get(/databases/$(database)/documents/sessions/$(sid)).data; }
     function officerRead() { return isAdmin() || (active() && role() in ['secretary', 'auditor', 'cio']); }
     function chair() { return isAdmin() || (active() && role() == 'secretary'); }
+    // OFFICES held in addition to a role (js/offices.js). Only the Administrator writes offices/{key}.
+    function officeKeys() { return ['chair', 'vice', 'invcom', 'research', 'assets', 'ventures', 'portfolio', 'innovation', 'hr', 'reception', 'relationship']; }
+    function sits(o) {
+      return o in officeKeys() && active() && exists(/databases/$(database)/documents/offices/$(o))
+        && request.auth.uid in get(/databases/$(database)/documents/offices/$(o)).data.holders;
+    }
+    function investOffices() { return ['invcom', 'research', 'assets', 'ventures', 'portfolio', 'innovation']; }
+    function sitsInvest() {
+      return sits('invcom') || sits('research') || sits('assets') || sits('ventures') || sits('portfolio') || sits('innovation');
+    }
     function money() { return ['saving', 'subscription', 'share', 'fine', 'dividend']; }
     function verifiedMember() {
       return signedIn() && request.auth.token.email_verified == true;
@@ -90,6 +100,8 @@ service cloud.firestore {
     match /members/{uid} {
       allow read: if signedIn() && (uid == request.auth.uid || isAdmin()
         || (active() && role() in ['cfo', 'secretary', 'auditor', 'cio']));
+      // The Relationship Officer sees only people still waiting to join.
+      allow read: if signedIn() && resource.data.status == 'pending' && sits('relationship');
       allow create: if signedIn() && uid == request.auth.uid
         && request.resource.data.keys().hasOnly(['name', 'email', 'lockPeriod', 'role', 'status', 'createdAt'])
         && request.resource.data.keys().hasAll(['name', 'email', 'lockPeriod', 'role', 'status', 'createdAt'])
@@ -1175,7 +1187,7 @@ service cloud.firestore {
     // The Investment Officer (cio) and the Administrator read every proposal and record a review; the Auditor reads only.
     // A member reads only their own proposals. Content is immutable after submission; officers change only the review fields.
     match /businessProposals/{id} {
-      allow read: if isAdmin() || (active() && (role() in ['cio', 'auditor'] || resource.data.uid == request.auth.uid));
+      allow read: if isAdmin() || (active() && (role() in ['cio', 'auditor'] || resource.data.uid == request.auth.uid)) || sitsInvest();
       allow create: if activeNonAuditor()
         && request.resource.data.keys().hasOnly(['uid', 'name', 'title', 'summary', 'sector', 'stage', 'problem', 'customers', 'value', 'channels', 'relationships', 'revenue', 'costs', 'resources', 'activities', 'partnerships', 'funding', 'fundingUse', 'contribution', 'status', 'createdAt'])
         && request.resource.data.keys().hasAll(['uid', 'name', 'title', 'summary', 'problem', 'customers', 'value', 'revenue', 'status', 'createdAt'])
@@ -1852,12 +1864,12 @@ service cloud.firestore {
 
     // Ask an office (js/office-chat.js): a private thread between one member and one office.
     match /officeMessages/{id} {
-      function holds(o) { return (o == 'admin' && isAdmin()) || (o != 'admin' && active() && role() == o); }
+      function holds(o) { return (o == 'admin' && isAdmin()) || (o != 'admin' && active() && role() == o) || sits(o); }
       allow read: if signedIn() && (resource.data.memberUid == request.auth.uid || holds(resource.data.office));
       allow create: if signedIn()
         && request.resource.data.keys().hasOnly(['office', 'memberUid', 'memberName', 'from', 'fromName', 'body', 'createdAt'])
         && request.resource.data.keys().hasAll(['office', 'memberUid', 'memberName', 'from', 'fromName', 'body', 'createdAt'])
-        && request.resource.data.office in ['cfo', 'secretary', 'cio', 'auditor', 'admin']
+        && request.resource.data.office in ['cfo', 'secretary', 'cio', 'auditor', 'admin'].concat(officeKeys())
         && request.resource.data.from == request.auth.uid && request.resource.data.fromName == mname()
         && request.resource.data.createdAt == request.time
         && request.resource.data.body is string && request.resource.data.body.size() > 0 && request.resource.data.body.size() <= 500
@@ -1956,6 +1968,59 @@ service cloud.firestore {
         && request.resource.data.title is string && request.resource.data.title.size() <= 80
         && request.resource.data.body is string && request.resource.data.body.size() <= 240
         && request.resource.data.status == 'queued';
+    }
+
+    match /offices/{key} {
+      allow read: if active() || isAdmin();
+      allow create, update: if isAdmin() && key in officeKeys()
+        && request.resource.data.keys().hasOnly(['holders', 'names', 'updatedAt'])
+        && request.resource.data.holders is list && request.resource.data.holders.size() <= 10
+        && request.resource.data.names is list && request.resource.data.names.size() == request.resource.data.holders.size()
+        && request.resource.data.updatedAt == request.time;
+      allow delete: if isAdmin();
+    }
+    // Chairperson / Vice Chairperson approval of a resolution or set of minutes. Cannot be changed afterwards.
+    match /officeApprovals/{id} {
+      allow read: if active() || isAdmin();
+      allow create: if request.resource.data.keys().hasOnly(['kind', 'refId', 'office', 'by', 'byName', 'createdAt'])
+        && request.resource.data.office in ['chair', 'vice'] && sits(request.resource.data.office)
+        && request.resource.data.kind in ['resolution', 'minutes']
+        && id == request.resource.data.kind + '_' + request.resource.data.refId
+        && (request.resource.data.kind == 'resolution'
+          ? exists(/databases/$(database)/documents/resolutions/$(request.resource.data.refId))
+          : exists(/databases/$(database)/documents/minutes/$(request.resource.data.refId)))
+        && request.resource.data.by == request.auth.uid && request.resource.data.byName == mname()
+        && request.resource.data.createdAt == request.time;
+      allow update: if false;
+      allow delete: if isAdmin();
+    }
+    // Investment offices recommend proposals. Advice only: it moves no money and changes no proposal.
+    match /officeAdvice/{id} {
+      allow read: if isAdmin() || (active() && role() in ['cio', 'auditor']) || sitsInvest();
+      allow create, update: if request.resource.data.keys().hasOnly(['proposalId', 'office', 'verdict', 'note', 'by', 'byName', 'createdAt'])
+        && request.resource.data.office in investOffices() && sits(request.resource.data.office)
+        && id == request.resource.data.proposalId + '_' + request.resource.data.office
+        && request.resource.data.verdict in ['support', 'revise', 'decline']
+        && request.resource.data.note is string && request.resource.data.note.size() > 0 && request.resource.data.note.size() <= 600
+        && get(/databases/$(database)/documents/businessProposals/$(request.resource.data.proposalId)).data.uid != request.auth.uid
+        && request.resource.data.by == request.auth.uid && request.resource.data.byName == mname()
+        && request.resource.data.createdAt == request.time;
+      allow delete: if isAdmin();
+    }
+    // HR proposes appointments, the Relationship Officer recommends activations. The Administrator decides.
+    match /officeRequests/{id} {
+      allow read: if isAdmin() || (active() && resource.data.by == request.auth.uid);
+      allow create: if request.resource.data.keys().hasOnly(['type', 'office', 'uid', 'name', 'note', 'by', 'byName', 'status', 'createdAt'])
+        && ((request.resource.data.type == 'appoint' && sits('hr') && request.resource.data.office in officeKeys())
+          || (request.resource.data.type == 'activate' && sits('relationship') && request.resource.data.office == ''))
+        && request.resource.data.uid is string && request.resource.data.name is string && request.resource.data.name.size() <= 120
+        && request.resource.data.note is string && request.resource.data.note.size() <= 300
+        && request.resource.data.by == request.auth.uid && request.resource.data.byName == mname()
+        && request.resource.data.status == 'pending' && request.resource.data.createdAt == request.time;
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'decidedAt'])
+        && request.resource.data.status in ['confirmed', 'declined'];
+      allow delete: if isAdmin();
     }
 
     match /{document=**} {

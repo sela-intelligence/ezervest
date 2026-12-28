@@ -1,5 +1,28 @@
 # Changelog
 
+## v29.54 (2026-12-28) - New offices
+- Chairperson, Vice Chairperson, Investment Committee (Research and Due Diligence, Real Estate and Assets, Business Ventures, Portfolio Monitoring and Risk, Ezer Innovation Hub), Human Resource Manager, Receptionist and Relationship Officer.
+- The Administrator appoints people under Menu > Offices and appointments. A person's existing role does not change.
+- Each office has a page and member messages. Chair and Vice approve resolutions and minutes; investment offices recommend proposals; HR proposes appointments and the Relationship Officer recommends new members, both confirmed by the Administrator.
+- **Publish `firestore.rules`** (required).
+
+## v29.53 (2026-12-28) - Menu footer wording
+- The menu footer shows "Authorised access" with the role and "Ezervest Digital Twin" again, in the website footer design. No rules change.
+
+## v29.52 (2026-12-28) - Menu end and footer
+- Sign Out and the footer now appear after the last menu button, not fixed over the list.
+- A tapped or current menu button turns gold with no box around it.
+- The menu footer follows the website footer. No rules change.
+
+## v29.51 (2026-12-28) - Menu, scrolling and sign-in
+- The menu stays open when the page refreshes itself, and no longer leaves the page unable to scroll.
+- One Sign Out for every member and officer, directly above the menu footer.
+- Sign-in page: name shown once, Website link moved to the header, form visible on the first screen. No rules change.
+
+## v29.50 (2026-12-28) - Cleaner opening
+- One splash in place of two looks: the logo stays where the phone's own opening icon showed it, with the name at the bottom.
+- The splash now waits for member records, so UGX 0 and "due" no longer flash before the real figures. No rules change.
+
 ## v29.49 (2026-12-27) - Payment safeguards
 - CFO records above UGX 500,000 (or more than 16 shares) need the Administrator's approval as well.
 - NowPay approval asks for the statement amount and a bank reference that can be used once.
