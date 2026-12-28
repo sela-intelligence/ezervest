@@ -1,0 +1,270 @@
+/* COMMUNITY 2100: one design for every page under Community. Loaded last.
+   Navy #062B72 / #041A4A, gold #E0A830. The repeated #app raises these rules above the older style layers. */
+html body #app#app#app#app#app#app#app#app#app .c21{--n:#062B72;--d:#041A4A;--g:#E0A830;--line:#E1E8F5;--mute:#56688A;--soft:#EEF3FC;display:flex;flex-direction:column;gap:12px;max-width:560px;margin:0 auto;padding:0;color:var(--d);text-align:left;font-family:Inter,system-ui,sans-serif}
+html body #app#app#app#app#app#app#app#app#app .c21>div[role=region]{display:flex;flex-direction:column;gap:12px}
+html body #app#app#app#app#app#app#app#app#app .c21 :is(h2,h3,p,dl,dd,dt){margin:0}
+html body #app#app#app#app#app#app#app#app#app .c21 .msg:empty{display:none}
+html body #app#app#app#app#app#app#app#app#app .c21 button,html body #app#app#app#app#app#app#app#app#app .c21-msg .c21-nav button{font-family:inherit;cursor:pointer;box-shadow:none;width:auto;min-width:0;margin:0;transform:none;letter-spacing:0}
+html body #app#app#app#app#app#app#app#app#app .c21 button:disabled{cursor:default;opacity:.6}
+html body #app#app#app#app#app#app#app#app#app .c21 :is(button,a,input,textarea,select):focus-visible,html body #app#app#app#app#app#app#app#app#app .c21-nav button:focus-visible{outline:3px solid #E0A830;outline-offset:2px}
+html body #app#app#app#app#app#app#app#app#app .c21 svg{width:20px;height:20px;flex:none}
+
+/* top bar + space switcher */
+html body #app#app#app#app#app#app#app#app#app .c21-nav{margin:0 0 2px}
+html body #app#app#app#app#app#app#app#app#app .c21-bar{display:flex;justify-content:space-between;gap:10px}
+html body #app#app#app#app#app#app#app#app#app .c21-nav .c21-bar button{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:1px solid #E1E8F5;border-radius:14px;background:#fff!important;color:#062B72!important;-webkit-text-fill-color:#062B72;font:700 14px Inter,system-ui,sans-serif}
+html body #app#app#app#app#app#app#app#app#app .c21-nav svg{width:18px;height:18px}
+html body #app#app#app#app#app#app#app#app#app .c21-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:8px;padding:8px;border:1px solid #E1E8F5;border-radius:20px;background:#fff}
+html body #app#app#app#app#app#app#app#app#app .c21-grid[hidden]{display:none}
+html body #app#app#app#app#app#app#app#app#app .c21-nav .c21-grid button{display:flex;flex-direction:column;align-items:center;gap:6px;min-height:68px;padding:10px 2px;border:0;border-radius:14px;background:#fff!important;color:#041A4A!important;-webkit-text-fill-color:#041A4A;font:600 11.5px/1.2 Inter,system-ui,sans-serif;text-align:center}
+html body #app#app#app#app#app#app#app#app#app .c21-nav .c21-grid button[aria-current]{background:#062B72!important;color:#fff!important;-webkit-text-fill-color:#fff}
+
+/* header: the same on every page */
+html body #app#app#app#app#app#app#app#app#app .c21 .c21-hero{position:relative;overflow:hidden;margin:0;padding:22px 20px 20px;border:0;border-radius:24px;background:#041A4A;color:#fff}
+html body #app#app#app#app#app#app#app#app#app .c21 .c21-hero::after{content:"";position:absolute;left:20px;right:20px;top:0;height:3px;border-radius:0 0 3px 3px;background:linear-gradient(90deg,#E0A830,#E0A83000)}
+html body #app#app#app#app#app#app#app#app#app .c21 .c21-hero .c21-eye{font:700 11px/1.4 Inter,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#F0BC48;-webkit-text-fill-color:#F0BC48}
+html body #app#app#app#app#app#app#app#app#app .c21 .c21-hero h2{margin:6px 0 0;padding:0;font:700 27px/1.2 Fraunces,Georgia,serif;color:#fff;-webkit-text-fill-color:#fff;overflow-wrap:anywhere}
+html body #app#app#app#app#app#app#app#app#app .c21 .c21-hero .c21-lead{margin-top:8px;font:400 14px/1.5 Inter,system-ui,sans-serif;color:#C9D6F2;-webkit-text-fill-color:#C9D6F2}
+html body #app#app#app#app#app#app#app#app#app .c21 .c21-stats{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;margin-top:18px;border-top:1px solid #ffffff1f;padding-top:14px}
+html body #app#app#app#app#app#app#app#app#app .c21 .c21-stats div{display:flex;flex-direction:column-reverse;gap:2px;padding:0 0 0 12px;border-left:1px solid #ffffff1f}
+html body #app#app#app#app#app#app#app#app#app .c21 .c21-stats div:first-child{padding:0;border:0}
+html body #app#app#app#app#app#app#app#app#app .c21 .c21-stats dd{font:700 22px/1.2 Inter,system-ui,sans-serif;color:#fff;-webkit-text-fill-color:#fff;font-variant-numeric:tabular-nums}
+html body #app#app#app#app#app#app#app#app#app .c21 .c21-stats dt{font:500 11.5px/1.3 Inter,system-ui,sans-serif;color:#C9D6F2;-webkit-text-fill-color:#C9D6F2}
+html body #app#app#app#app#app#app#app#app#app .c21 button.c21-act{width:100%;min-height:48px;margin-top:18px;border:0;border-radius:14px;background:#E0A830!important;color:#041A4A!important;-webkit-text-fill-color:#041A4A;font-weight:700;font-size:14.5px}
+
+/* headings, cards, lists */
+html body #app#app#app#app#app#app#app#app#app .c21 .c21-h{display:flex;justify-content:space-between;align-items:center;margin:10px 4px 0;font:700 16px/1.3 Inter,system-ui,sans-serif;color:#041A4A;-webkit-text-fill-color:#041A4A}
+html body #app#app#app#app#app#app#app#app#app .c21 .c21-h span{font-size:13px;font-weight:600;color:#56688A;-webkit-text-fill-color:#56688A}
+html body #app#app#app#app#app#app#app#app#app .c21 :is(.c21-card,.c21-list,.c21-empty){margin:0;border:1px solid #E1E8F5;border-radius:20px;background:#fff}
+html body #app#app#app#app#app#app#app#app#app .c21 .c21-card{display:flex;flex-direction:column;gap:12px;padding:16px}
+html body #app#app#app#app#app#app#app#app#app .c21 .c21-card:is(.is-mine,.is-next,.c21-win){border-color:#E0A830}
+html body #app#app#app#app#app#app#app#app#app .c21 .c21-list{padding:0 16px}
+html body #app#app#app#app#app#app#app#app#app .c21 .c21-list>*{border-bottom:1px solid #EDF1F9}
+html body #app#app#app#app#app#app#app#app#app .c21 .c21-list>:last-child{border-bottom:0}
+html body #app#app#app#app#app#app#app#app#app .c21 button.c21-row{display:flex;align-items:center;gap:12px;width:100%;min-height:68px;padding:12px 0;border-width:0 0 1px;border-style:solid;border-color:#EDF1F9;border-radius:0;background:none!important;color:#041A4A!important;-webkit-text-fill-color:#041A4A;text-align:left}
+html body #app#app#app#app#app#app#app#app#app .c21 .c21-list>button.c21-row:last-child{border-bottom:0}
+html body #app#app#app#app#app#app#app#app#app .c21 :is(.c21-ic,.c21-pos){display:grid;place-items:center;flex:0 0 42px;height:42px;border-radius:13px;background:#EEF3FC;color:#062B72;-webkit-text-fill-color:#062B72;font-weight:700}
+html body #app#app#app#app#app#app#app#app#app .c21 .c21-date{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:0 0 48px;height:52px;border-radius:13px;background:#EEF3FC;color:#062B72}
+html body #app#app#app#app#app#app#app#app#app .c21 .c21-date i{font:700 10px Inter,system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#8A5F0E;-webkit-text-fill-color:#8A5F0E}
+html body #app#app#app#app#app#app#app#app#app .c21 .c21-date b{font-size:19px;line-height:1.1;color:#062B72;-webkit-text-fill-color:#062B72}
+html body #app#app#app#app#app#app#app#app#app .c21 :is(.c21-tx,.c21-who>div,.c21-open>span:not(.c21-date)){display:flex;flex:1;flex-direction:column;gap:2px;min-width:0;overflow-wrap:anywhere}
+html body #app#app#app#app#app#app#app#app#app .c21 :is(.c21-tx,.c21-who) b{font:700 14.5px/1.35 Inter,system-ui,sans-serif;color:#041A4A;-webkit-text-fill-color:#041A4A}
+html body #app#app#app#app#app#app#app#app#app .c21 :is(.c21-tx,.c21-who,.c21-foot,.c21-win,.c21-count) small,html body #app#app#app#app#app#app#app#app#app .c21 small:is(.c21-count){font:500 12.5px/1.45 Inter,system-ui,sans-serif;color:#56688A;-webkit-text-fill-color:#56688A}
+html body #app#app#app#app#app#app#app#app#app .c21 .c21-row>em{display:grid;place-items:center;min-width:26px;height:26px;padding:0 7px;border-radius:99px;background:#E0A830;color:#041A4A;-webkit-text-fill-color:#041A4A;font:700 12px Inter,sans-serif}
+html body #app#app#app#app#app#app#app#app#app .c21 :is(.c21-row,.c21-open)>i{font-style:normal;font-size:20px;color:#8A9AC0;-webkit-text-fill-color:#8A9AC0}
+html body #app#app#app#app#app#app#app#app#app .c21 .c21-who{display:flex;align-items:center;gap:12px}
+html body #app#app#app#app#app#app#app#app#app .c21 button.c21-open{width:100%;padding:0;border:0;background:none!important;text-align:left}
+html body #app#app#app#app#app#app#app#app#app .c21 .vc-av{display:grid;place-items:center;flex:0 0 40px;width:40px;height:40px;border-radius:50%;background:#062B72;color:#fff;-webkit-text-fill-color:#fff;font:700 15px Inter,sans-serif}
+html body #app#app#app#app#app#app#app#app#app .c21 .c21-chip{flex:none;align-self:flex-start;padding:5px 10px;border-radius:99px;background:#EEF3FC;color:#062B72;-webkit-text-fill-color:#062B72;font:700 11.5px Inter,sans-serif}
+html body #app#app#app#app#app#app#app#app#app .c21 .c21-chip.gold{background:#FDF0CF;color:#6E4A06;-webkit-text-fill-color:#6E4A06}
+html body #app#app#app#app#app#app#app#app#app .c21 .c21-tag{font:700 11px/1.4 Inter,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#8A5F0E;-webkit-text-fill-color:#8A5F0E}
+html body #app#app#app#app#app#app#app#app#app .c21 .c21-win b{font:700 19px/1.3 Fraunces,Georgia,serif;color:#041A4A}
+html body #app#app#app#app#app#app#app#app#app .c21 .c21-text{font:400 14.5px/1.6 Inter,system-ui,sans-serif;color:#22345F;-webkit-text-fill-color:#22345F;overflow-wrap:anywhere;white-space:pre-line}
+html body #app#app#app#app#app#app#app#app#app .c21 .c21-book{display:flex;gap:8px;align-items:center;font:700 13px/1.4 Inter,sans-serif;color:#062B72;-webkit-text-fill-color:#062B72}
+html body #app#app#app#app#app#app#app#app#app .c21 .c21-book svg{width:16px;height:16px;color:#8A5F0E}
+html body #app#app#app#app#app#app#app#app#app .c21 .c21-meter{height:6px;border-radius:99px;background:#E8EDF7;overflow:hidden}
+html body #app#app#app#app#app#app#app#app#app .c21 .c21-meter i{display:block;height:100%;border-radius:99px;background:#062B72}
+html body #app#app#app#app#app#app#app#app#app .c21 .c21-foot{display:flex;align-items:center;justify-content:flex-end;gap:10px;flex-wrap:wrap}
+html body #app#app#app#app#app#app#app#app#app .c21 .c21-foot>small:first-of-type{margin-right:auto}
+html body #app#app#app#app#app#app#app#app#app .c21 :is(button,a).c21-btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border:1px solid #062B72;border-radius:13px;background:#062B72!important;color:#fff!important;-webkit-text-fill-color:#fff;font:700 13.5px Inter,sans-serif;text-decoration:none}
+html body #app#app#app#app#app#app#app#app#app .c21 :is(button,a).c21-btn.ghost{border-color:#C9D6F2;background:#fff!important;color:#062B72!important;-webkit-text-fill-color:#062B72}
+html body #app#app#app#app#app#app#app#app#app .c21 button.c21-btn.sm{min-height:38px;padding:0 16px}
+html body #app#app#app#app#app#app#app#app#app .c21 a.c21-btn.wide{width:100%;box-sizing:border-box}
+html body #app#app#app#app#app#app#app#app#app .c21 button.c21-link{align-self:flex-start;min-height:40px;padding:0 4px;border:0;background:none!important;color:#062B72!important;-webkit-text-fill-color:#062B72;font:700 13.5px Inter,sans-serif}
+html body #app#app#app#app#app#app#app#app#app .c21 button.c21-link.danger{align-self:center;color:#9B2C22!important;-webkit-text-fill-color:#9B2C22}
+html body #app#app#app#app#app#app#app#app#app .c21 .c21-seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:16px;background:#E6ECF8}
+html body #app#app#app#app#app#app#app#app#app .c21 .c21-seg button{width:100%;min-height:42px;border:0;border-radius:12px;background:none!important;color:#41527F!important;-webkit-text-fill-color:#41527F;font:700 13.5px Inter,sans-serif}
+html body #app#app#app#app#app#app#app#app#app .c21 .c21-seg button[aria-pressed=true]{background:#fff!important;color:#062B72!important;-webkit-text-fill-color:#062B72}
+html body #app#app#app#app#app#app#app#app#app .c21 .c21-rxs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding-top:12px;border-top:1px solid #EDF1F9}
+html body #app#app#app#app#app#app#app#app#app .c21 button.c21-rx{display:flex;align-items:center;justify-content:center;gap:5px;width:100%;min-height:40px;padding:0 4px;border:1px solid #E1E8F5;border-radius:12px;background:#fff!important;color:#062B72!important;-webkit-text-fill-color:#062B72;font:600 12px Inter,sans-serif}
+html body #app#app#app#app#app#app#app#app#app .c21 button.c21-rx b{font-weight:600}
+html body #app#app#app#app#app#app#app#app#app .c21 button.c21-rx.on{border-color:#E0A830;background:#FDF0CF!important}
+html body #app#app#app#app#app#app#app#app#app .c21 .c21-rx em{font-style:normal;font-weight:800}
+html body #app#app#app#app#app#app#app#app#app .c21 button.c21-more{display:flex;align-items:center;gap:6px;align-self:flex-start;min-height:36px;padding:0;border:0;background:none!important;color:#062B72!important;-webkit-text-fill-color:#062B72;font:700 13px Inter,sans-serif}
+html body #app#app#app#app#app#app#app#app#app .c21 .c21-more i{font-style:normal}
+
+/* comments and composers */
+html body #app#app#app#app#app#app#app#app#app .c21 .cc-thread{display:flex;flex-direction:column;gap:12px;padding-top:12px;border-top:1px solid #EDF1F9}
+html body #app#app#app#app#app#app#app#app#app .c21 .cc-cm{display:flex;gap:10px;margin:0;padding:0;border:0;background:none}
+html body #app#app#app#app#app#app#app#app#app .c21 .cc-cm.sub{margin-left:36px}
+html body #app#app#app#app#app#app#app#app#app .c21 .cc-cm>div{flex:1;min-width:0;padding:10px 12px;border-radius:14px;background:#F5F8FE;font-size:13.5px;overflow-wrap:anywhere}
+html body #app#app#app#app#app#app#app#app#app .c21 .cc-cm .vc-av{flex-basis:32px;width:32px;height:32px;font-size:12px}
+html body #app#app#app#app#app#app#app#app#app .c21 .cc-ch{display:flex;flex-wrap:wrap;gap:2px 8px;font-size:12px;color:#56688A}
+html body #app#app#app#app#app#app#app#app#app .c21 .cc-ch b{color:#041A4A}
+html body #app#app#app#app#app#app#app#app#app .c21 button.cc-link{min-height:32px;padding:0;border:0;background:none!important;color:#062B72!important;-webkit-text-fill-color:#062B72;font-weight:700}
+html body #app#app#app#app#app#app#app#app#app .c21 .cc-comp{display:flex;flex-direction:column;gap:8px;margin:0;padding:0;border:0;background:none;box-shadow:none}
+html body #app#app#app#app#app#app#app#app#app .c21 .cc-comp .vc-row{display:flex;justify-content:flex-end;margin:0}
+html body #app#app#app#app#app#app#app#app#app .c21 .cc-comp .vc-btn{min-height:42px;padding:0 20px;border:0;border-radius:13px;background:#062B72!important;color:#fff!important;-webkit-text-fill-color:#fff;font-weight:700}
+
+/* forms */
+html body #app#app#app#app#app#app#app#app#app .c21 .c21-form{gap:8px}
+html body #app#app#app#app#app#app#app#app#app .c21 .c21-form h3{font:700 19px/1.3 Fraunces,Georgia,serif;color:#041A4A;-webkit-text-fill-color:#041A4A}
+html body #app#app#app#app#app#app#app#app#app .c21 .c21-form p{font-size:13px;color:#56688A}
+html body #app#app#app#app#app#app#app#app#app .c21 .c21-form label{margin:6px 0 0;font:700 13px Inter,sans-serif;color:#041A4A}
+html body #app#app#app#app#app#app#app#app#app .c21 :is(.c21-form,.cc-comp) :is(input,textarea){box-sizing:border-box;width:100%;min-height:48px;margin:0;padding:12px 14px;border:1px solid #C9D6F2;border-radius:13px;background:#F8FAFF;color:#041A4A;font:400 15px/1.5 Inter,sans-serif}
+html body #app#app#app#app#app#app#app#app#app .c21 .c21-count{text-align:right}
+
+/* small pieces */
+html body #app#app#app#app#app#app#app#app#app .c21 .c21-empty{display:flex;flex-direction:column;align-items:center;gap:4px;padding:28px 20px;text-align:center}
+html body #app#app#app#app#app#app#app#app#app .c21 .c21-empty b{font-size:15px}
+html body #app#app#app#app#app#app#app#app#app .c21 :is(.c21-empty span,.c21-note){font-size:13px;color:#56688A}
+html body #app#app#app#app#app#app#app#app#app .c21 .c21-avs{display:flex}
+html body #app#app#app#app#app#app#app#app#app .c21 .c21-avs .vc-av{flex-basis:30px;width:30px;height:30px;margin-right:-8px;border:2px solid #fff;font-size:12px}
+html body #app#app#app#app#app#app#app#app#app .c21 .c21-avs+small{margin:0 auto 0 10px}
+html body #app#app#app#app#app#app#app#app#app .c21 .c21-pills{display:flex;flex-wrap:wrap;gap:8px}
+html body #app#app#app#app#app#app#app#app#app .c21 .c21-pills>span{display:flex;align-items:center;gap:8px;padding:5px 12px 5px 5px;border:1px solid #E1E8F5;border-radius:99px;background:#fff;font:600 13px Inter,sans-serif}
+html body #app#app#app#app#app#app#app#app#app .c21 .c21-pills .vc-av{flex-basis:28px;width:28px;height:28px;font-size:11px}
+html body #app#app#app#app#app#app#app#app#app .c21 .c21-feed>div{display:flex;flex-direction:column;gap:8px;padding:14px 0}
+html body #app#app#app#app#app#app#app#app#app .c21 .c21-metric{display:flex;flex-direction:column;gap:8px;padding:16px 0}
+html body #app#app#app#app#app#app#app#app#app .c21 .c21-metric p{display:flex;justify-content:space-between;gap:12px;font-size:13.5px}
+html body #app#app#app#app#app#app#app#app#app .c21 .c21-badges{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+html body #app#app#app#app#app#app#app#app#app .c21 .c21-badges div{display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px 6px;border:1px solid #E1E8F5;border-radius:16px;background:#fff;text-align:center;font-size:12px}
+html body #app#app#app#app#app#app#app#app#app .c21 .c21-badges span{font-size:24px}
+
+/* the portal lays out <header> as a row: stack it here */
+html body #app#app#app#app#app#app#app#app#app .c21 header.c21-hero{display:block!important;height:auto!important;min-height:0!important}
+html body #app#app#app#app#app#app#app#app#app .c21-msg .c21-nav{margin-bottom:12px}
+html body #app#app#app#app#app#app#app#app#app .c21-msg .cc-b button{width:auto;min-height:28px;margin:4px 0 0;padding:0 4px;border:0!important;background:none!important;box-shadow:none!important;color:inherit!important;-webkit-text-fill-color:currentColor;font:600 12px Inter,sans-serif;opacity:.85}
+html body #app#app#app#app#app#app#app#app#app .vc.c21-msg .wa-top{background:#041A4A!important;border-radius:24px!important;border-top:3px solid #E0A830!important}
+/* Book club + Library + Reflections on one page */
+html body #app#app#app#app#app#app#app#app#app .c21 :is(button,a).c21-btn.wide{width:100%;box-sizing:border-box}
+html body #app#app#app#app#app#app#app#app#app .c21 a.c21-btn.sm{min-height:38px;padding:0 16px}
+html body #app#app#app#app#app#app#app#app#app .c21 .c21-lib{display:flex;align-items:center;flex-wrap:wrap;justify-content:flex-end;gap:8px;padding:14px 0}
+html body #app#app#app#app#app#app#app#app#app .c21 .c21-lib.c21-lib>span.c21-tx{flex:1 1 calc(100% - 54px)}
+html body #app#app#app#app#app#app#app#app#app .c21 #c21refl,html body #app#app#app#app#app#app#app#app#app .c21 #c21rform,html body #app#app#app#app#app#app#app#app#app .c21 #c21sform{scroll-margin-top:90px}
+html body #app#app#app#app#app#app#app#app#app .c21 .c21-note:empty{display:none}
+
+/* ===== Community homepage, 2100 ===== */
+html body #app#app#app#app#app#app#app#app#app .c30{max-width:560px;margin:0 auto;padding:12px;border-radius:32px;background:#020A22;color:#EAF0FF;font-family:Inter,system-ui,sans-serif;text-align:left}
+html body #app#app#app#app#app#app#app#app#app .c30 :is(h1,h2,p,dl,dd,dt,blockquote){margin:0;padding:0}
+html body #app#app#app#app#app#app#app#app#app .c30 button{box-sizing:border-box;margin:0;min-width:0;width:auto;box-shadow:none;font-family:inherit;cursor:pointer;transform:none;background:none!important;border:0!important;color:#EAF0FF!important;-webkit-text-fill-color:currentColor}
+html body #app#app#app#app#app#app#app#app#app .c30 button:focus-visible{outline:3px solid #F0BC48!important;outline-offset:2px}
+html body #app#app#app#app#app#app#app#app#app .c30 button:active{filter:brightness(1.25)}
+html body #app#app#app#app#app#app#app#app#app .c30 .c30-sky{position:relative;overflow:hidden;margin:-12px -12px 0;padding:24px 12px 18px;border-radius:32px;border:1px solid #27428A;text-align:center;background:radial-gradient(1.5px 1.5px at 12% 18%,#fff9,transparent 100%),radial-gradient(1px 1px at 84% 12%,#fff8,transparent 100%),radial-gradient(1px 1px at 92% 58%,#fff7,transparent 100%),radial-gradient(1.5px 1.5px at 8% 70%,#fff7,transparent 100%),radial-gradient(1px 1px at 70% 30%,#fff6,transparent 100%),radial-gradient(1px 1px at 28% 44%,#fff6,transparent 100%),radial-gradient(ellipse 70% 45% at 50% 52%,#1A4BBE88,transparent 100%),#020A22}
+html body #app#app#app#app#app#app#app#app#app .c30 .c30-date{font:600 11px/1.4 Inter,sans-serif;letter-spacing:.22em;text-transform:uppercase;color:#F0BC48;-webkit-text-fill-color:#F0BC48}
+html body #app#app#app#app#app#app#app#app#app .c30 h1{margin-top:6px;font:700 31px/1.15 Fraunces,Georgia,serif;color:#fff;-webkit-text-fill-color:#fff}
+html body #app#app#app#app#app#app#app#app#app .c30 .c30-stage{position:relative;width:100%;aspect-ratio:1;margin-top:10px}
+html body #app#app#app#app#app#app#app#app#app .c30 .c30-orbits{position:absolute;inset:0;width:100%;height:100%;fill:none}
+html body #app .c30 .c30-orbits .far{stroke:#4667B855;stroke-width:1.2;stroke-dasharray:.25 2.2}
+html body #app .c30 .c30-orbits .path{stroke:#6F93E866;stroke-width:.25}
+html body #app .c30 .c30-orbits .spin{stroke:#F0BC4888;stroke-width:.35;stroke-dasharray:18 7 2 7;transform-origin:50px 48px;animation:c30spin 40s linear infinite}
+html body #app .c30 .c30-orbits .spin.back{stroke:#7FD4FF66;stroke-dasharray:1 3;stroke-width:.7;animation-direction:reverse;animation-duration:60s}
+html body #app .c30 .c30-orbits line{stroke:#6F93E833;stroke-width:.25}
+html body #app .c30 .c30-orbits line.live{stroke:#F0BC48;stroke-width:.5;stroke-dasharray:2 1.5}
+@keyframes c30spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){html body #app .c30 .c30-orbits .spin{animation:none!important}}
+html body #app#app#app#app#app#app#app#app#app .c30 button.c30-core{position:absolute;left:50%;top:48%;width:29%;aspect-ratio:1;padding:0;border-radius:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 30%,#1E4AB0,#06195099 60%,#030E30)!important}
+html body #app#app#app#app#app#app#app#app#app .c30 .c30-core::before{content:"";position:absolute;inset:-6px;border-radius:50%;box-shadow:0 0 36px #F0BC4866;pointer-events:none}
+html body #app#app#app#app#app#app#app#app#app .c30 .c30-core svg{position:absolute;inset:0;width:100%;height:100%;fill:none}
+html body #app .c30 .c30-core circle{stroke:#FFFFFF22;stroke-width:4}
+html body #app .c30 .c30-core circle.on{stroke:#F0BC48;stroke-linecap:round}
+html body #app#app#app#app#app#app#app#app#app .c30 .c30-core b{position:relative;font:700 34px/1 Inter,sans-serif;color:#fff;-webkit-text-fill-color:#fff}
+html body #app#app#app#app#app#app#app#app#app .c30 .c30-core small{position:relative;margin-top:4px;font:700 10px Inter,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#F0BC48;-webkit-text-fill-color:#F0BC48}
+html body #app#app#app#app#app#app#app#app#app .c30 button.c30-node{position:absolute;width:24%;padding:0;transform:translate(-50%,-30px);display:flex;flex-direction:column;align-items:center;gap:5px}
+html body #app#app#app#app#app#app#app#app#app .c30 .c30-node>span{position:relative;display:grid;place-items:center;width:56px;height:56px;border-radius:19px;border:1px solid #6F93E8;background:linear-gradient(155deg,#1C3F96,#07163F 70%);color:#fff;box-shadow:inset 0 1px 0 #ffffff40,0 8px 20px #0009}
+html body #app#app#app#app#app#app#app#app#app .c30 .c30-node.live>span{border-color:#F0BC48;box-shadow:inset 0 1px 0 #ffffff40,0 0 22px #F0BC4888}
+html body #app#app#app#app#app#app#app#app#app .c30 .c30-node svg{width:25px;height:25px}
+html body #app#app#app#app#app#app#app#app#app .c30 .c30-node small{font:600 11.5px/1.2 Inter,sans-serif;color:#EAF0FF;-webkit-text-fill-color:#EAF0FF;white-space:nowrap}
+html body #app#app#app#app#app#app#app#app#app .c30 .c30-node em{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;border-radius:10px;background:#F0BC48;color:#041A4A;-webkit-text-fill-color:#041A4A;font:800 11px/20px Inter,sans-serif;font-style:normal}
+html body #app#app#app#app#app#app#app#app#app .c30 .c30-read{display:grid;grid-template-columns:repeat(3,1fr);margin-top:6px;border-top:1px solid #27428A;padding-top:14px}
+html body #app#app#app#app#app#app#app#app#app .c30 .c30-read div{display:flex;flex-direction:column-reverse;gap:3px;border-left:1px solid #27428A}
+html body #app#app#app#app#app#app#app#app#app .c30 .c30-read div:first-child{border:0}
+html body #app#app#app#app#app#app#app#app#app .c30 .c30-read dd{font:700 22px/1 Inter,sans-serif;color:#fff;-webkit-text-fill-color:#fff}
+html body #app#app#app#app#app#app#app#app#app .c30 .c30-read dt{font:600 10px Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#93A8D8;-webkit-text-fill-color:#93A8D8}
+html body #app#app#app#app#app#app#app#app#app .c30 .c30-panel{margin-top:12px;padding:18px 16px;border:1px solid #27428A;border-radius:24px;background:linear-gradient(160deg,#0B1D50,#05113A)}
+html body #app#app#app#app#app#app#app#app#app .c30 .c30-panel h2{display:flex;align-items:center;gap:10px;margin-bottom:12px;font:700 12px Inter,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:#F0BC48;-webkit-text-fill-color:#F0BC48}
+html body #app#app#app#app#app#app#app#app#app .c30 .c30-panel h2::after{content:"";order:1;flex:1;height:1px;background:linear-gradient(90deg,#F0BC4866,transparent)}
+html body #app#app#app#app#app#app#app#app#app .c30 .c30-panel h2 span{order:2;letter-spacing:0;color:#C9D6F2;-webkit-text-fill-color:#C9D6F2}
+html body #app#app#app#app#app#app#app#app#app .c30 :is(.c30-steps,.c30-feed) button{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:8px 0;text-align:left;border-bottom:1px solid #1B3170!important}
+html body #app#app#app#app#app#app#app#app#app .c30 :is(.c30-steps,.c30-feed) button:last-child{border-bottom:0!important}
+html body #app#app#app#app#app#app#app#app#app .c30 .c30-steps i{display:grid;place-items:center;flex:0 0 26px;height:26px;border-radius:9px;border:1.5px solid #6F93E8;font-style:normal;font-weight:800}
+html body #app#app#app#app#app#app#app#app#app .c30 .c30-steps .ok i{border-color:#F0BC48;background:#F0BC48;color:#041A4A;-webkit-text-fill-color:#041A4A}
+html body #app#app#app#app#app#app#app#app#app .c30 .c30-steps b{flex:1;font:600 14.5px Inter,sans-serif}
+html body #app#app#app#app#app#app#app#app#app .c30 .c30-steps em{font:700 12.5px Inter,sans-serif;font-style:normal;color:#F0BC48;-webkit-text-fill-color:#F0BC48}
+html body #app#app#app#app#app#app#app#app#app .c30 .c30-feed span{display:grid;place-items:center;flex:0 0 44px;height:44px;border-radius:15px;border:1px solid #35559F;background:#0E2562;color:#9FD8FF}
+html body #app#app#app#app#app#app#app#app#app .c30 .c30-feed svg{width:21px;height:21px}
+html body #app#app#app#app#app#app#app#app#app .c30 .c30-feed b{flex:1;min-width:0;font:700 14.5px/1.35 Inter,sans-serif;overflow-wrap:anywhere}
+html body #app#app#app#app#app#app#app#app#app .c30 .c30-feed small{display:block;margin-top:2px;font:500 12.5px/1.45 Inter,sans-serif;color:#93A8D8;-webkit-text-fill-color:#93A8D8}
+html body #app#app#app#app#app#app#app#app#app .c30 .c30-feed i{font-style:normal;font-size:20px;color:#6F93E8;-webkit-text-fill-color:#6F93E8}
+html body #app#app#app#app#app#app#app#app#app .c30 .c30-voice .who{font:600 12.5px Inter,sans-serif;color:#93A8D8}
+html body #app#app#app#app#app#app#app#app#app .c30 .c30-voice blockquote{margin-top:8px;padding-left:14px;border-left:3px solid #F0BC48;font:400 15px/1.6 Inter,sans-serif;color:#EAF0FF;background:none;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+html body #app#app#app#app#app#app#app#app#app .c30 .c30-voice button{width:100%;min-height:48px;margin-top:14px;border-radius:15px;background:#F0BC48!important;color:#041A4A!important;font-weight:700}
+/* sky and panels share one width */
+html body #app#app#app#app#app#app#app#app#app .c30{padding:0;border-radius:0;background:transparent}
+html body #app#app#app#app#app#app#app#app#app .c30 .c30-sky{margin:0}
+
+/* ===== Homepage colours: white first, navy #062B72 for ink and icons, gold #E0A830 for highlights ===== */
+html body #app#app#app#app#app#app#app#app#app .c30{color:#062B72}
+html body #app#app#app#app#app#app#app#app#app .c30 button{color:#062B72!important}
+html body #app#app#app#app#app#app#app#app#app .c30 .c30-sky{border:1px solid #E6E9F1;background:radial-gradient(ellipse 66% 42% at 50% 52%,#FBEBC2AA,transparent 100%),#fff;box-shadow:0 14px 36px #062B7214}
+html body #app#app#app#app#app#app#app#app#app .c30 .c30-sky::before{content:"";position:absolute;left:28px;right:28px;top:0;height:4px;border-radius:0 0 4px 4px;background:linear-gradient(90deg,#062B72 0 50%,#E0A830 50%)}
+html body #app#app#app#app#app#app#app#app#app .c30 :is(.c30-date,.c30-panel h2,.c30-steps em){color:#8A5F0E;-webkit-text-fill-color:#8A5F0E}
+html body #app#app#app#app#app#app#app#app#app .c30 :is(h1,.c30-read dd,.c30-node small){color:#062B72;-webkit-text-fill-color:#062B72}
+html body #app .c30 .c30-orbits .far{stroke:#062B7240}
+html body #app .c30 .c30-orbits :is(.path,line){stroke:#062B7226}
+html body #app .c30 .c30-orbits .spin{stroke:#E0A830}
+html body #app .c30 .c30-orbits .spin.back{stroke:#062B7259}
+html body #app .c30 .c30-orbits line.live{stroke:#E0A830}
+html body #app#app#app#app#app#app#app#app#app .c30 button.c30-core{background:#fff!important;box-shadow:0 10px 28px #062B7226}
+html body #app#app#app#app#app#app#app#app#app .c30 .c30-core::before{box-shadow:0 0 30px #E0A83073}
+html body #app .c30 .c30-core circle{stroke:#062B721F}
+html body #app .c30 .c30-core circle.on{stroke:#E0A830}
+html body #app#app#app#app#app#app#app#app#app .c30 .c30-core b{color:#062B72;-webkit-text-fill-color:#062B72}
+html body #app#app#app#app#app#app#app#app#app .c30 .c30-core small{color:#8A5F0E;-webkit-text-fill-color:#8A5F0E}
+html body #app#app#app#app#app#app#app#app#app .c30 .c30-node>span{border:1.5px solid #E0A830;background:#fff;color:#062B72;box-shadow:0 8px 18px #062B721F}
+html body #app#app#app#app#app#app#app#app#app .c30 .c30-node.live>span{background:#E0A830;border-color:#E0A830;box-shadow:0 0 22px #E0A83099}
+html body #app#app#app#app#app#app#app#app#app .c30 .c30-node em{background:#062B72;color:#fff;-webkit-text-fill-color:#fff}
+html body #app#app#app#app#app#app#app#app#app .c30 :is(.c30-read,.c30-read div){border-color:#E6E9F1}
+html body #app#app#app#app#app#app#app#app#app .c30 .c30-read div:first-child{border:0}
+html body #app#app#app#app#app#app#app#app#app .c30 :is(.c30-read dt,.c30-feed small,.c30-voice .who,.c30-panel h2 span){color:#5B6478;-webkit-text-fill-color:#5B6478}
+html body #app#app#app#app#app#app#app#app#app .c30 .c30-panel{border:1px solid #E6E9F1;background:#fff;box-shadow:0 8px 24px #062B720F}
+html body #app#app#app#app#app#app#app#app#app .c30 :is(.c30-steps,.c30-feed) button{border-bottom-color:#EEF0F5!important}
+html body #app#app#app#app#app#app#app#app#app .c30 .c30-steps i{border-color:#062B72}
+html body #app#app#app#app#app#app#app#app#app .c30 .c30-steps .ok i{border-color:#E0A830;background:#E0A830;color:#062B72;-webkit-text-fill-color:#062B72}
+html body #app#app#app#app#app#app#app#app#app .c30 .c30-feed span{border:1px solid #E0A83066;background:#FDF6E3;color:#062B72}
+html body #app#app#app#app#app#app#app#app#app .c30 .c30-feed i{color:#E0A830;-webkit-text-fill-color:#E0A830}
+html body #app#app#app#app#app#app#app#app#app .c30 .c30-voice blockquote{color:#1D2B4F;border-left-color:#E0A830}
+html body #app#app#app#app#app#app#app#app#app .c30 .c30-voice button{background:#E0A830!important;color:#062B72!important}
+
+/* ===== Office workspace colours: navy gradient header, white cards, gold icon circles, navy headings ===== */
+html body #app#app#app#app#app#app#app#app#app .c30 header.c30-hero{display:block!important;height:auto!important;margin:0 0 14px;padding:28px 24px;border:0;border-radius:32px;background:linear-gradient(160deg,#041A4A,#062B72)!important;box-shadow:0 18px 36px #062B7233;text-align:left}
+html body #app#app#app#app#app#app#app#app#app .c30 .c30-hero .c30-date{font:600 12px/1.4 Inter,sans-serif;letter-spacing:.06em;color:#BFE9FF;-webkit-text-fill-color:#BFE9FF}
+html body #app#app#app#app#app#app#app#app#app .c30 .c30-hero h1{margin-top:12px;font:700 29px/1.2 Inter,system-ui,sans-serif;color:#fff;-webkit-text-fill-color:#fff}
+html body #app#app#app#app#app#app#app#app#app .c30 .c30-hero .c30-lead{margin-top:10px;font:400 15px/1.5 Inter,sans-serif;color:#E4ECFF;-webkit-text-fill-color:#E4ECFF}
+html body #app#app#app#app#app#app#app#app#app .c30 .c30-hero button{min-height:44px;margin-top:18px;padding:0 20px;border-radius:12px;background:#fff!important;color:#041A4A!important;font-weight:700}
+html body #app#app#app#app#app#app#app#app#app .c30 .c30-sky{padding:8px 12px 16px;border:1px solid #E3E9FA;border-radius:24px;background:#fff;box-shadow:0 8px 24px rgba(46,72,160,.07)}
+html body #app#app#app#app#app#app#app#app#app .c30 .c30-sky::before{content:none}
+html body #app .c30 .c30-orbits .spin.back{stroke:#062B7233}
+html body #app#app#app#app#app#app#app#app#app .c30 .c30-node>span{width:54px;height:54px;border-radius:50%;border:0;background:#E0A830;color:#041A4A;box-shadow:0 0 0 5px #E0A83030}
+html body #app#app#app#app#app#app#app#app#app .c30 .c30-node.live>span{box-shadow:0 0 0 6px #E0A83055,0 0 22px #E0A830}
+html body #app#app#app#app#app#app#app#app#app .c30 :is(.c30-node small,.c30-read dd,.c30-core b){color:#0A1440;-webkit-text-fill-color:#0A1440}
+/* sections: headings outside, one white card per row, like "Needs attention" in the offices */
+html body #app#app#app#app#app#app#app#app#app .c30 .c30-panel{margin-top:22px;padding:0;border:0;border-radius:0;background:none;box-shadow:none}
+html body #app#app#app#app#app#app#app#app#app .c30 .c30-panel h2{justify-content:space-between;margin:0 4px 12px;font:700 17px/1.3 Inter,sans-serif;letter-spacing:-.01em;text-transform:none;color:#062B72;-webkit-text-fill-color:#062B72}
+html body #app#app#app#app#app#app#app#app#app .c30 .c30-panel h2::after{content:none}
+html body #app#app#app#app#app#app#app#app#app .c30 :is(.c30-steps,.c30-feed) button{box-sizing:border-box;min-height:84px;margin-bottom:12px;padding:14px 16px;border:1px solid #E3E9FA!important;border-radius:24px;background:#fff!important;box-shadow:0 8px 24px rgba(46,72,160,.07)}
+html body #app#app#app#app#app#app#app#app#app .c30 .c30-feed span,html body #app#app#app#app#app#app#app#app#app .c30 .c30-steps i{display:grid;place-items:center;flex:0 0 46px;height:46px;margin:4px;border:0;border-radius:50%;background:#E0A830;color:#041A4A;-webkit-text-fill-color:#041A4A;box-shadow:0 0 0 5px #E0A83030}
+html body #app#app#app#app#app#app#app#app#app .c30 .c30-steps button:not(.ok) i{background:#F3F6FD;box-shadow:none}
+html body #app#app#app#app#app#app#app#app#app .c30 :is(.c30-feed b,.c30-steps b){color:#0A1440;-webkit-text-fill-color:#0A1440;font-weight:800}
+html body #app#app#app#app#app#app#app#app#app .c30 .c30-feed small{color:#56628A;-webkit-text-fill-color:#56628A}
+html body #app#app#app#app#app#app#app#app#app .c30 .c30-feed i{color:#9AABCB;-webkit-text-fill-color:#9AABCB}
+html body #app#app#app#app#app#app#app#app#app .c30 .c30-voice{padding:0}
+html body #app#app#app#app#app#app#app#app#app .c30 .c30-voice :is(.who,blockquote,button){margin-left:4px;margin-right:4px}
+html body #app#app#app#app#app#app#app#app#app .c30 .c30-voice button{width:calc(100% - 8px);background:#062B72!important;color:#fff!important}
+/* inner Community pages: the same header and icon circles */
+html body #app#app#app#app#app#app#app#app#app .c21 header.c21-hero,html body #app#app#app#app#app#app#app#app#app .vc.c21-msg .wa-top{background:linear-gradient(160deg,#041A4A,#062B72)!important}
+html body #app#app#app#app#app#app#app#app#app .c21 .c21-hero .c21-eye{color:#BFE9FF;-webkit-text-fill-color:#BFE9FF}
+html body #app#app#app#app#app#app#app#app#app .c21 .c21-hero h2{font-family:Inter,system-ui,sans-serif}
+html body #app#app#app#app#app#app#app#app#app .c21 button.c21-act{background:#fff!important;color:#041A4A!important;-webkit-text-fill-color:#041A4A}
+html body #app#app#app#app#app#app#app#app#app .c21 :is(.c21-ic,.c21-pos){border-radius:50%;background:#E0A830;color:#041A4A;-webkit-text-fill-color:#041A4A}
+html body #app#app#app#app#app#app#app#app#app .c30 .c30-steps button:not(.ok) i{box-sizing:border-box;border:2px solid #E0A830}
+
+/* One ring only: a single gold circle that the icons sit on */
+html body #app#app#app#app#app#app#app#app#app .c30 .c30-orbits circle{fill:none;stroke:#E0A830;stroke-width:.6}
+html body #app#app#app#app#app#app#app#app#app .c30 button.c30-core{background:#062B72!important;box-shadow:none}
+html body #app#app#app#app#app#app#app#app#app .c30 .c30-core::before{content:none}
+html body #app#app#app#app#app#app#app#app#app .c30 .c30-core b{color:#fff;-webkit-text-fill-color:#fff}
+html body #app#app#app#app#app#app#app#app#app .c30 .c30-core small{color:#F3CB6A;-webkit-text-fill-color:#F3CB6A}
+html body #app#app#app#app#app#app#app#app#app .c30 :is(.c30-node>span,.c30-node.live>span){box-shadow:none}
+html body #app#app#app#app#app#app#app#app#app .c30 .c30-node small{padding:1px 6px;border-radius:8px;background:#fff}
+html body #app#app#app#app#app#app#app#app#app .c30 :is(.c30-feed span,.c30-steps .ok i){box-shadow:none}
