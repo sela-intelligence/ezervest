@@ -21,15 +21,17 @@ describe('Ezer Forge case studies', () => {
   const score = { studyId: 'c1', uid: 'mem1', solves: 5, feasible: 4, viable: 4, note: 'Clear', by: 'head', byName: 'head', at: ts() };
   const win = { uid: 'mem1', name: 'mem1', title: 'T', idea: 'My idea', reason: 'Clear', by: 'head', createdAt: ts() };
   it('ideas are assessed after closing, and only an assessed idea can win', async () => {
+    // Uses its own challenge (c2) so that c1 stays open for the suggestion test below.
     await env.withSecurityRulesDisabled(async ctx => {
-      await setDoc(doc(ctx.firestore(), 'forgeStudies', 'c1'), { kind: 'challenge', status: 'closed', title: 'T' });
-      await setDoc(doc(ctx.firestore(), 'forgeIdeas', 'c1_mem1'), { studyId: 'c1', uid: 'mem1', name: 'mem1', text: 'My idea' });
+      const d = ctx.firestore(); // call once per context: a second call throws
+      await setDoc(doc(d, 'forgeStudies', 'c2'), { kind: 'challenge', status: 'closed', title: 'T' });
+      await setDoc(doc(d, 'forgeIdeas', 'c2_mem1'), { studyId: 'c2', uid: 'mem1', name: 'mem1', text: 'My idea' });
     });
-    await assertFails(setDoc(doc(db('head'), 'forgeWinners', 'c1'), win));
-    await assertFails(setDoc(doc(db('mem2'), 'forgeAssess', 'c1_mem1'), score));
-    await assertSucceeds(setDoc(doc(db('head'), 'forgeAssess', 'c1_mem1'), score));
-    await assertSucceeds(setDoc(doc(db('head'), 'forgeWinners', 'c1'), win));
-    await assertSucceeds(getDoc(doc(db('mem2'), 'forgeWinners', 'c1')));
+    await assertFails(setDoc(doc(db('head'), 'forgeWinners', 'c2'), win));
+    await assertFails(setDoc(doc(db('mem2'), 'forgeAssess', 'c2_mem1'), { ...score, studyId: 'c2' }));
+    await assertSucceeds(setDoc(doc(db('head'), 'forgeAssess', 'c2_mem1'), { ...score, studyId: 'c2' }));
+    await assertSucceeds(setDoc(doc(db('head'), 'forgeWinners', 'c2'), win));
+    await assertSucceeds(getDoc(doc(db('mem2'), 'forgeWinners', 'c2')));
   });
   it('only the Forge publishes', async () => {
     await assertSucceeds(setDoc(doc(db('head'), 'forgeStudies', 'n1'), study('challenge', 'head')));
