@@ -1,0 +1,55 @@
+/* Digital Twin standard for Role Description, Call centre and Office applications. */
+dialog.tw{width:min(760px,100%);max-width:100%;height:100%;max-height:100%;margin:0 0 0 auto;padding:0;border:0;background:#F4F7FD;color:#041A4A;overflow:auto;font-family:Inter,system-ui,sans-serif;line-height:1.5}
+dialog.tw::backdrop{background:#041A4Acc}
+.tw header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:calc(20px + env(safe-area-inset-top)) 18px 56px;background:#062B72;color:#fff}
+.tw header h2{margin:0;font-size:24px;color:#fff}
+.tw header p{margin:4px 0 0;color:#D6E0F5}
+.tw header button{padding:9px 16px;border:1px solid #E0A830;border-radius:20px;background:none;color:#fff;font:600 14px Inter,sans-serif}
+.tw main{padding:0 14px calc(32px + env(safe-area-inset-bottom))}
+.tw main>:first-child{margin-top:-36px}
+.tw .tw-stats{display:flex;margin-bottom:14px;padding:14px 4px;background:#fff;border:1px solid #E1E8F5;border-radius:22px}
+.tw-stats div{flex:1;text-align:center;padding:0 6px}
+.tw-stats div+div{border-left:1px solid #E1E8F5}
+.tw-stats b{display:block;font-size:22px}
+.tw-stats span,.tw small{font-size:13px;color:#4A5B80}
+.tw h3{margin:22px 4px 10px;font-size:17px}
+.tw section,.tw .tw-card{margin-bottom:12px;padding:16px;background:#fff;border:1px solid #E1E8F5;border-radius:22px}
+.tw input,.tw select,.tw textarea{box-sizing:border-box;width:100%;margin:6px 0;padding:12px;border:1px solid #C9D5F0;border-radius:12px;background:#fff;color:#041A4A;font:400 16px Inter,sans-serif}
+.tw textarea{min-height:96px}
+.tw main button{margin:8px 8px 0 0;padding:12px 18px;border:0;border-radius:24px;background:#062B72;color:#fff;font:600 15px Inter,sans-serif}
+.tw :is(button,input,select,textarea,summary,a):focus-visible{outline:3px solid #E0A830;outline-offset:2px}
+.tw summary{cursor:pointer;font-weight:600}
+.tw .tw-card summary{display:flex;align-items:center;gap:12px;list-style:none}
+.tw-card summary span{flex:1;min-width:0}
+.tw-card summary b,.tw-card summary small{display:block}
+.tw-card summary small{font-weight:400}
+.tw-mark{display:grid;place-items:center;flex:none;width:46px;height:46px;border-radius:50%;background:#062B72;color:#E0A830;font-style:normal;font-weight:700;font-size:19px}
+.tw h4{margin:14px 0 4px;font-size:13px;color:#4A5B80}
+.tw ul{margin:4px 0;padding-left:18px}
+.tw [hidden]{display:none}
+.tw-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.tw-pill{flex:none;padding:3px 10px;border-radius:12px;font:600 12px Inter,sans-serif}
+.tw-pill.ok{background:#E3F4E8;color:#14602F}
+.tw-pill.wait{background:#FFF1D0;color:#6B4A00}
+.tw-pill.bad{background:#FDE5E5;color:#9B1C1C}
+.tw progress{display:block;width:100%;height:8px;margin:12px 0 4px;accent-color:#E0A830}
+.tw-steps{display:flex;gap:6px;margin:14px 0 0;padding:0;list-style:none}
+.tw-steps li{flex:1;padding-top:8px;border-top:4px solid #E1E8F5;font-size:13px;color:#4A5B80}
+.tw-steps li.on{border-color:#E0A830;color:#041A4A;font-weight:600}
+.tw .x{overflow-x:auto}
+.tw table{width:100%;min-width:520px;border-collapse:collapse}
+.tw th,.tw td{padding:8px;border-bottom:1px solid #E1E8F5;text-align:left;vertical-align:top}
+.tw label.p{display:block;padding:6px 0}
+.tw label.p input{width:auto;margin:0 8px 0 0}
+.tw .tw-profile{display:flex;align-items:center;gap:14px;margin-bottom:12px;padding:16px;background:#fff;border:1px solid #E1E8F5;border-radius:22px}
+.tw-profile h3{margin:0;font-size:20px}
+.tw .tw-role:first-child .tw-profile h3{margin:0}
+.tw .tw-purpose{margin:0 6px 14px;font-size:17px}
+.tw section h3{margin:0 0 6px;font-size:16px}
+.tw section p{margin:4px 0}
+.tw-role+.tw-role{margin-top:28px}
+dialog.tw header{border-bottom:0}
+.tw progress{-webkit-appearance:none;appearance:none;border:0;border-radius:4px;overflow:hidden;background:#E1E8F5}
+.tw progress::-webkit-progress-bar{background:#E1E8F5}
+.tw progress::-webkit-progress-value{background:#E0A830}
+.tw progress::-moz-progress-bar{background:#E0A830}

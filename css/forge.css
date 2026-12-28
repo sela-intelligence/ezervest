@@ -1,0 +1,58 @@
+/* Forge case studies: a problem-to-solution path on a light field under a deep navy sky. */
+dialog#fg.tw{background:#EEF2FB}
+#fg header{display:block;position:relative;overflow:hidden;padding:calc(18px + env(safe-area-inset-top)) 22px 68px;background:radial-gradient(120% 90% at 100% 0%,#1B55C9 0%,#0A2A70 45%,#041440 100%)}
+#fg header button{display:block;position:relative;z-index:1;margin:0 0 34px auto;border-color:#ffffff55;background:#ffffff14}
+#fg header h2{position:relative;margin:6px 0 10px;font-size:34px;line-height:1.08;letter-spacing:-.025em}
+#fg header p{position:relative;max-width:300px;margin:0;color:#C9D8FF}
+.fg-orbit{position:absolute;right:-90px;top:40px;width:260px;height:260px}
+.fg-orbit i{position:absolute;inset:0;border:1px solid #ffffff26;border-radius:50%;animation:fg-spin 24s linear infinite}
+.fg-orbit i::after{content:"";position:absolute;top:-4px;left:50%;width:8px;height:8px;border-radius:50%;background:#F2BB45;box-shadow:0 0 14px 3px #F2BB4599}
+.fg-orbit i:nth-child(2){inset:40px;animation-duration:17s;animation-direction:reverse}
+.fg-orbit i:nth-child(3){inset:80px;animation-duration:11s}
+@keyframes fg-spin{to{transform:rotate(360deg)}}
+.tw#fg main>.fg-tabs{display:flex;gap:4px;position:relative;margin:-30px 0 18px;padding:6px;background:#ffffffee;border-radius:30px;box-shadow:0 14px 34px #0A2A7026}
+#fg main .fg-tabs button{flex:1;margin:0;padding:12px 4px;background:none;color:#40507A;font-size:14px;white-space:nowrap}
+#fg main .fg-tabs button[aria-pressed=true]{background:#062B72;color:#fff}
+.fg-tabs span{opacity:.65;margin-left:2px}
+#fg .fg-card{margin-bottom:16px;background:#fff;border-radius:28px;box-shadow:0 10px 30px #0A2A7014;overflow:hidden}
+#fg summary{list-style:none;cursor:pointer}#fg summary::-webkit-details-marker{display:none}
+#fg .fg-card>summary{display:block;position:relative;padding:20px 58px 20px 20px}
+.fg-card>summary::after,.fg-compose>summary::after{content:"+";position:absolute;right:18px;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:#EEF2FB;color:#062B72;font-size:20px}
+details[open].fg-card>summary::after,details[open].fg-compose>summary::after{content:"−"}
+.fg-card summary em{display:inline-block;padding:4px 11px;border-radius:20px;background:#E5EDFF;color:#0A3A9C;font:600 12px Inter,sans-serif}
+.fg-ch summary em{background:#FFEFC9;color:#6B4700}
+#fg .fg-card summary b{display:block;margin:12px 0 4px;font-size:22px;line-height:1.22;letter-spacing:-.015em;font-weight:700}
+#fg .fg-card summary small{display:block}
+#fg .fg-ch[open]>summary{background:linear-gradient(135deg,#FFF8E6,#fff 70%)}
+#fg .fg-card>div{padding:4px 20px 22px}
+.fg-path{margin:0;padding:0;list-style:none}
+.fg-path li{position:relative;padding:0 0 22px 34px}
+.fg-path li::before{content:"";position:absolute;left:2px;top:3px;width:12px;height:12px;border:3px solid #fff;border-radius:50%;background:#062B72;box-shadow:0 0 0 2px #062B72}
+.fg-path li:not(:last-child)::after{content:"";position:absolute;left:10px;top:25px;bottom:3px;border-left:2px solid #C3D0EE}
+.fg-path li:last-child{padding-bottom:0}
+.fg-path li.fg-solved::before{background:#F2BB45;box-shadow:0 0 0 2px #F2BB45,0 0 14px 3px #F2BB4577}
+.fg-path li.fg-empty::before{background:#fff;box-shadow:none;border:2px dashed #B98200;width:14px;height:14px}
+#fg .fg-path h4{margin:0 0 6px;font-size:13px}
+#fg .fg-path p,#fg .fg-ideas p{margin:0;font-size:16px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+#fg .fg-path .fg-hint{margin-bottom:8px;font-size:14px;color:#4A5B80}
+#fg .fg-path textarea{min-height:120px;border-radius:18px;background:#F7F9FE}
+#fg .fg-path small{display:block;text-align:right}
+#fg main .fg-path button{width:100%;margin:10px 0 0;padding:15px;background:linear-gradient(120deg,#0A3A9C,#062B72);box-shadow:0 10px 22px #062B7240}
+.fg-ideas blockquote{margin:10px 0;padding:14px;border-radius:18px;background:#F3F6FD}
+#fg main .fg-ghost{margin-top:14px;background:none;border:1px solid #062B72;color:#062B72}
+#fg .fg-compose{margin-bottom:16px;border-radius:24px;background:#062B72;color:#fff;overflow:hidden}
+#fg .fg-compose>summary{position:relative;padding:18px 60px 18px 20px;font-weight:700}
+.fg-compose>div{padding:4px 16px 18px;background:#fff;color:#041A4A}
+@media(prefers-reduced-motion:reduce){.fg-orbit i{animation:none}}
+.fg-wall{display:grid;gap:10px;margin-bottom:16px}
+.fg-win{padding:16px 18px;border-radius:22px;background:linear-gradient(130deg,#041440,#0A3A9C);color:#fff}
+.fg-win em,.fg-win b,.fg-win span{display:block}.fg-win em{color:#F2BB45;font:600 13px Inter,sans-serif}
+.fg-win b{margin:4px 0;font-size:20px}.fg-win span{font-size:14px;color:#C9D8FF}
+.fg-score{float:right;padding:3px 10px;border-radius:14px;background:#062B72;color:#fff;font:600 12px Inter,sans-serif}
+#fg .fg-assess summary{padding:10px 0;color:#0A3A9C;font-weight:600}
+#fg .fg-assess label{display:block;font-size:14px}
+.fg-honour{display:flex;align-items:center;gap:14px;box-sizing:border-box;width:100%;margin:0 0 16px;padding:16px;border:0;border-radius:22px;background:linear-gradient(130deg,#041440,#0A3A9C)!important;color:#fff!important;text-align:left;cursor:pointer;font-family:Inter,sans-serif}
+.fg-honour i{display:grid;place-items:center;flex:none;width:48px;height:48px;border-radius:50%;background:#F2BB45;color:#041440;font-style:normal;font-size:24px}
+.fg-honour small,.fg-honour b,.fg-honour em{display:block;color:#fff!important}
+.fg-honour small{color:#F2BB45!important;font-weight:600}.fg-honour b{font-size:18px}.fg-honour em{font-style:normal;font-size:13px}
+#fg .fg-card .fg-ideas{margin-top:20px}
