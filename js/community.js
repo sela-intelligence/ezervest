@@ -22,6 +22,64 @@ function cmSet(t){if(typeof cmRec!=='undefined'){if(cmRec)cmRecStop(false);if(cm
 /* Community navigation v3: a dashboard home (cmHome) of tiles; every tile opens its own page (cmSet) with a back button (cmBar).
    Page ids are unchanged: today, book, refl, circ, msg, jr, me. Directory opens the existing ppl page. */
 const CM_SVG=p=>`<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+document.head.insertAdjacentHTML('beforeend',`<style>
+#app .cq{max-width:520px;margin:0 auto;color:#041A4B}
+#app .cq-sky{border-radius:28px;padding:22px 12px 8px;background:radial-gradient(circle at 50% 58%,#1B4DB3 0,#062B72 30%,#020C2B 75%);color:#fff;text-align:center;overflow:hidden}
+#app .cq h1{margin:0;font-size:30px;font-weight:800;letter-spacing:-.02em;color:#fff!important}
+#app .cq-sky>p{margin:4px 0 0;color:#C9D6F2!important}
+#app .cq-map{position:relative;aspect-ratio:1;margin-top:8px}
+#app .cq-map>svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:#8FA9E040;stroke-width:.3}
+#app .cq-map line.live{stroke:#F0BC48;stroke-width:.7}
+#app .cq button{font-family:inherit;cursor:pointer}
+#app .cq-core,#app .cq-node{position:absolute;transform:translate(-50%,-50%);border:0;padding:0;background:none!important;color:#fff!important}
+#app .cq-core{left:50%;top:49%;width:27%;aspect-ratio:1;border-radius:50%;background:#E0A830!important;color:#041A4B!important;box-shadow:0 0 0 8px #E0A83026,0 0 34px #E0A83080;display:grid;place-content:center}
+#app .cq-core b{font-size:28px;line-height:1}
+#app .cq-core small{font-size:10px;font-weight:700;padding:0 6px}
+#app .cq-node{width:23%;display:grid;justify-items:center;gap:5px}
+#app .cq-node>span{position:relative;display:grid;place-content:center;width:52px;height:52px;border-radius:50%;background:#0A1C4F;border:1px solid #5F7DC4;color:#EAF0FF}
+#app .cq-node.live>span{border:2px solid #F0BC48}
+#app .cq svg{stroke-linecap:round;stroke-linejoin:round}
+#app .cq-node span svg,#app .cq-row span svg{width:23px;height:23px}
+#app .cq-node small{font-size:11.5px;color:#EAF0FF}
+#app .cq-node em{position:absolute;top:-4px;right:-4px;min-width:19px;border-radius:10px;background:#F0BC48;color:#041A4B;font:700 11px/19px sans-serif;font-style:normal}
+#app .cq-now h2{margin:22px 4px 10px;font-size:18px}
+#app .cq-row{display:flex;gap:14px;align-items:center;width:100%;min-height:64px;margin-bottom:10px;padding:12px 16px;border:1px solid #DCE5F7;border-radius:18px;background:#fff!important;color:#041A4B!important;text-align:left}
+#app .cq-row>span:first-child{display:grid;place-content:center;width:42px;height:42px;border-radius:13px;background:#E1E9F7;flex:none}
+#app .cq-row b,#app .cq-row small{display:block;overflow-wrap:anywhere}
+#app .cq-row small{color:#41527F}
+#app .cq-pulse,#app .cq-voice{margin-top:16px;padding:18px;border-radius:22px;background:#fff;border:1px solid #DCE5F7}
+#app .cq-pulse h2,#app .cq-voice h2{margin:0;font-size:18px}
+#app .cq-pulse p{margin:2px 0 0;color:#41527F}
+#app .cq-bar{display:flex;gap:6px;margin:12px 0}
+#app .cq-bar i{flex:1;height:8px;border-radius:4px;background:#E1E9F7}
+#app .cq-bar i.on{background:#E0A830}
+#app .cq ul{list-style:none;margin:0;padding:0}
+#app .cq li button{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;border:0;background:none!important;color:#041A4B!important;text-align:left}
+#app .cq li i{display:grid;place-content:center;width:24px;height:24px;border-radius:50%;border:2px solid #8FA9E0;font-style:normal;font-weight:700}
+#app .cq li .ok i{background:#E0A830;border-color:#E0A830}
+#app .cq li span{margin-left:auto;color:#8A5F0E}
+#app .cq-next,#app .cq-voice button{width:100%;min-height:50px;margin-top:12px;border:0;border-radius:15px;background:#041A4B!important;color:#fff!important;font-weight:700}
+#app .cq-voice{background:#FEF8E8;border-color:#F3CB6A}
+#app .cq-voice b{display:block;margin-top:10px;font-size:17px;overflow-wrap:anywhere}
+#app .cq-voice p{margin:4px 0 8px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+#app .cq button:active{filter:brightness(1.15);scale:.96}
+#app .cq-node.live>span{animation:cq-pulse 1.6s 3}
+@keyframes cq-pulse{50%{box-shadow:0 0 0 9px #F0BC4840}}
+@media(prefers-reduced-motion:reduce){#app .cq-node.live>span{animation:none}}
+#app#app#app .cq-dock{display:flex;gap:8px;overflow-x:auto;margin:0 0 14px;padding:8px;border-radius:20px;background:#020C2B;scrollbar-width:none}
+#app#app#app .cq-dock button{flex:none;min-height:42px;padding:0 15px;border:0;border-radius:14px;background:none!important;color:#C9D6F2!important;cursor:pointer}
+#app#app#app .cq-dock button[aria-current]{background:#E0A830!important;color:#041A4B!important;font-weight:700}
+#app#app#app .cx-page .cm-head,#app#app#app .cx-page .cx-hero{border-radius:26px;padding:24px 20px;background:radial-gradient(circle at 90% 0,#1B4DB3,transparent 62%),#031440!important;box-shadow:0 14px 34px #03144033}
+#app .cx-page .cm-head :is(h1,h2,h3,p,b,small){color:#fff!important}
+#app .cx-page :is(.vc-card,.vc-item,.cx-card,.lt-card,.tz-card,.cm-bk,.cc-post,.cx-item){border:1px solid #DCE5F7;border-radius:20px;box-shadow:0 6px 18px #03144012}
+#app .cx-page .vc-empty{border:1px dashed #8FA9E0;border-radius:20px;background:#fff;padding:22px;text-align:center}
+#app .cx-page .vc-btn{min-height:48px;border-radius:15px;font-weight:700}
+#app .cx-page .vc-btn.p{background:#041A4B!important;border-color:#041A4B!important;color:#fff!important}
+#app .cx-page .vc-chips{margin-top:14px}
+#app .cx-page .vc-chip{border-radius:14px;min-height:40px}
+#app .cx-page :is(input:not([type=checkbox]):not([type=radio]),textarea,select){border-radius:14px;border:1px solid #C9D6F2;background:#F8FAFF;min-height:46px}
+#app .cx-page :is(input,textarea,select,button):focus-visible{outline:3px solid #E0A830;outline-offset:2px}
+</style>`);
 const CM_TI={
  today:CM_SVG('<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4M9 15l2 2 4-4"/>'),
  book:CM_SVG('<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 19a2 2 0 0 1 2-2h13"/>'),
@@ -89,7 +147,17 @@ function cmHome(D,need){
  const nextEv=D.ev?esc(D.ev.title||'Next event'):'';
  const twinIc=CM_TI.twin;
  const row=(ic,t,sub,n,go)=>`<button type="button" class="mx-line" onclick="${go}"><span class="mx-ico">${ic}</span><span class="mx-txt"><b>${t}</b><small>${sub}</small></span>${n?`<span class="mx-count">${Number(n)||'New'}</span>`:'<span class="mx-go" aria-hidden="true">›</span>'}</button>`,card=(t,rows)=>`<section class="mx-card"><h2>${t}</h2>${rows}</section>`;
- return `<div class="mv"><div class="mx"><p class="mx-h" role="heading" aria-level="1">Community</p><section class="mx-bal"><p>Waiting for you</p><div class="mx-big">${need?vcPlural(need,'thing'):'All clear'}</div><span class="mx-status">${nextEv?'Next: '+nextEv:'Surveys, votes and events'}</span><button type="button" class="mx-next" onclick="cmSet('today')">Open Today</button></section>${soc?card('Ideas',row(CM_TI.biz,'Business Proposal','Pitch an idea for investment',0,"cmSet('biz')")):''}${card('Learn',row(CM_TI.book,'Book club',D.win?'Reading: '+esc(D.win.p.title):D.my?'You have voted ✓':D.rank.length?vcPlural(D.rank.length,'book')+' to vote on':'Suggest a book',0,"cmSet('book')")+row(CM_TI.refl,'Reflections',D.al.refl?[D.al.likes&&vcPlural(D.al.likes,'new like'),D.al.comments&&vcPlural(D.al.comments,'new comment')].filter(Boolean).join(' · '):D.refl.length?D.refl.length+' shared':'Share what you learn',D.al.refl,"cmSet('refl')"))}${card('Connect',row(CM_TI.circ,'Study circles',D.al.circ?'New in your circles':cs?vcPlural(cs,'circle'):'Start the first one',D.al.circ,"cmSet('circ')")+row(CM_TI.msg,'Messages',!soc?'Members only':D.al.msg?D.al.msg+' new':ms?vcPlural(ms,'chat'):'Talk privately',D.al.msg,"cmSet('msg')")+row(CM_TI.dir,'Member directory','Find and meet fellow members',0,"goTab('ppl')")+row(CM_TI.lit,'Financial Literacy',cmLitSub(),0,"cmSet('lit')"))}${card('Growth',row(CM_TI.me,'My activity',D.bd.length?vcPlural(D.bd.length,'badge'):'Earn your first badge',0,"cmSet('me')"))}</div></div>`;
+ const book=D.win?'Reading: '+esc(D.win.p.title):D.my?'You have voted':D.rank.length?vcPlural(D.rank.length,'book')+' to vote on':'Suggest a book';
+ const spaces=[soc&&['biz','Proposals',0,"cmSet('biz')"],['book','Book club',0,"cmSet('book')"],['refl','Reflections',D.al.refl,"cmSet('refl')"],['circ','Circles',D.al.circ,"cmSet('circ')"],['msg','Messages',D.al.msg,"cmSet('msg')"],['dir','Members',0,"goTab('ppl')"],['lit','Literacy',0,"cmSet('lit')"],['me','My activity',0,"cmSet('me')"]].filter(Boolean);
+ const xy=n=>{const a=n/spaces.length*2*Math.PI-Math.PI/2;return [(50+38*Math.cos(a)).toFixed(1),(49+38*Math.sin(a)).toFixed(1)]};
+ const now=(k,t,sub,go)=>`<button type="button" class="cq-row" onclick="${go}"><span>${CM_TI[k]}</span><span><b>${t}</b><small>${sub}</small></span></button>`;
+ const first=esc(String((typeof me!=='undefined'&&me&&me.name)||'').trim().split(/\s+/)[0]||''),month=ym(new Date());
+ const steps=[D.canV&&(D.my||D.rank.length)&&['Vote on a book',!!D.my,"cmSet('book')"],soc&&['Share a reflection',D.myR.some(p=>p.month===month),"cmSet('refl')"],soc&&['Join a study circle',circles.some(c=>cmIn(c.id)),"cmSet('circ')"]].filter(Boolean);
+ const done=steps.filter(x=>x[1]).length,next=steps.find(x=>!x[1]);
+ const pulse=steps.length?`<section class="cq-pulse"><h2>Your month</h2><p>${done} of ${steps.length} done</p><div class="cq-bar">${steps.map((x,n)=>`<i${n<done?' class="on"':''}></i>`).join('')}</div><ul>${steps.map(([t,ok,go])=>`<li><button type="button" class="${ok?'ok':''}" onclick="${go}"><i aria-hidden="true">${ok?'✓':''}</i>${t}<span>${ok?'Done':''}</span></button></li>`).join('')}</ul>${next?`<button type="button" class="cq-next" onclick="${next[2]}">${next[0]}</button>`:'<p>You showed up in full this month. Thank you.</p>'}</section>`:'';
+ const v=D.refl.filter(p=>p.uid!==(typeof U!=='undefined'&&U&&U.uid)).sort((a,b)=>cmMs(b)-cmMs(a))[0];
+ const voice=soc&&v?`<section class="cq-voice"><h2>From the community</h2><b>${esc(v.title||'')}</b><p>${esc(v.body||'')}</p><small>${esc(v.name||'A member')}</small><button type="button" onclick="cmSet('refl')">Read and reply</button></section>`:'';
+ return `<div class="cq"><section class="cq-sky"><h1>${first?'Hello, '+first:'Community'}</h1><p>${cs?vcPlural(cs,'study circle'):'Your circle starts here'}${D.refl.length?', '+vcPlural(D.refl.length,'reflection')+' shared':''}</p><div class="cq-map"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="49" r="38"/>${spaces.map((s,n)=>`<line x1="50" y1="49" x2="${xy(n)[0]}" y2="${xy(n)[1]}"${s[2]?' class="live"':''}/>`).join('')}</svg><button type="button" class="cq-core" onclick="cmSet('today')"><b>${need||'✓'}</b><small>${need?'waiting for you':'all clear'}</small></button>${spaces.map(([k,t,n,go],x)=>`<button type="button" class="cq-node${n?' live':''}" style="left:${xy(x)[0]}%;top:${xy(x)[1]}%" onclick="${go}"><span>${CM_TI[k]}${n?`<em>${Number(n)||'•'}</em>`:''}</span><small>${t}</small></button>`).join('')}</div></section>${pulse}${voice}<section class="cq-now"><h2>Happening now</h2>${D.ev?now('me',nextEv,'Next event. Open Today',"cmSet('today')"):''}${now('book','Book club',book,"cmSet('book')")}${now('lit','Financial Literacy',cmLitSub(),"cmSet('lit')")}</section></div>`;
 }
 function cmFilt(f){cmFilter=f;render()}
 function cmRing(p,val,lab,c){const r=26,L=2*Math.PI*r,d=Math.max(0,Math.min(1,p))*L;return `<div class="cm-ring"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="${r}" class="bg"/><circle cx="32" cy="32" r="${r}" class="fg" style="stroke:${c};stroke-dasharray:${d.toFixed(1)} ${L.toFixed(1)}${d<=0?';stroke-opacity:0':''}"/></svg><b>${val}</b><span>${lab}</span></div>`}
@@ -127,7 +195,10 @@ function com(){
  const page=cmTab==='book'?cmBook(D):cmTab==='refl'?cmRefl(D):cmTab==='me'?cmMe(D):cmTab==='circ'?cmCirc(D):cmTab==='msg'?cmMsg(D):cmTab==='today'?cmToday(D,need):cmTab==='biz'?cmBiz(D):cmTab==='lit'?cmLit():'';
  const flash=fl?`<div class="vc-flash" role="status">${esc(fl)}</div>`:'';
  if(cmTab==='home'||!page)return `<div class="vc cm cx cx-home">${flash}${cmHome(D,need)}</div>`;
- return `<div class="vc cm cx cx-page">${cmBar()}<div role="region" aria-label="${CM_LABEL[cmTab]||'Community'}">${flash}${page}</div></div>`;
+ const dock=cmThread?'':`<nav class="cq-dock" aria-label="Community spaces">${[['home','Map'],['today','Today'],cmCanSocial()&&['biz','Proposals'],['book','Book club'],['refl','Reflections'],['circ','Circles'],['msg','Messages'],['lit','Literacy'],['me','My activity']].filter(Boolean).map(([k,t])=>`<button type="button"${cmTab===k?' aria-current="page"':''} onclick="cmSet('${k}')">${t}</button>`).join('')}</nav>`;
+ /* keep the open space visible in the switcher */
+ setTimeout(()=>{const c=document.querySelector('.cq-dock [aria-current]');if(c)c.parentNode.scrollLeft=c.offsetLeft-c.parentNode.offsetLeft-40},0);
+ return `<div class="vc cm cx cx-page">${dock}<div role="region" aria-label="${CM_LABEL[cmTab]||'Community'}">${flash}${page}</div></div>`;
 }
 function cmToday(D,need){
  const rows=[];
