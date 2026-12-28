@@ -59,8 +59,7 @@ function assignForm(){
  return `<section><b>Assign calls</b><select id="ccType" aria-label="Spreadsheet">${Object.entries(T).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('')}</select><select id="ccWho" aria-label="Caller">${who}</select><label>Finish by<input id="ccDue" type="datetime-local"></label><details><summary>Choose members to call (${contacts.length})</summary>${contacts.map(c=>`<label class="p"><input type="checkbox" class="ccm" value="${esc(c.uid)}">${esc(c.name)} · ${esc(c.phone)}</label>`).join('')||'<p>The Administrator has not loaded the phone list yet.</p>'}</details>${btn('Assign','ccAssign()')}</section>`;
 }
 function adminCard(){
- const opts=ofHolders('hr').map((u,i)=>`<option value="${esc(u)}" ${head.headUid===u?'selected':''}>${esc((ofData.hr.names||[])[i]||'Member')}</option>`).join('');
- return `<section><b>Head of The Welcome House</b><select id="ccHead" aria-label="Head">${opts||'<option value="">Appoint someone to The Welcome House first</option>'}</select>${btn('Save head','ccSetHead()')}${btn('Update phone list','ccPhones()')}</section>`;
+ return `<section><b>Call list phone numbers</b><div>Choose the Head in Offices and appointments.</div>${btn('Update phone list','ccPhones()')}</section>`;
 }
 function draw(){
  const open=[...box.querySelectorAll('details[id][open]')].map(d=>d.id);
@@ -97,10 +96,6 @@ window.ccExcel=async function(id){
  w.columns=[['Name',28],['Phone',18],['Response',18],['Note',40]].map(([header,width])=>({header,width}));w.getRow(1).font={bold:true};
  s.rows.forEach((r,i)=>{const a=(s.responses||{})[i]||{};w.addRow([r.name,r.phone,a.r||'Not called',a.n||''])});
  const l=document.createElement('a');l.href=URL.createObjectURL(new Blob([await wb.xlsx.writeBuffer()]));l.download=`calls-${s.type}-${new Date(ms(s.dueAt)).toISOString().slice(0,10)}.xlsx`;l.click();
-};
-window.ccSetHead=async function(){
- const sel=$('ccHead');if(!sel.value)return;
- try{await db.collection('callCentre').doc('config').set({headUid:sel.value,headName:sel.options[sel.selectedIndex].text});alert('Saved.');refresh()}catch(e){fail(e)}
 };
 window.ccPhones=async function(){
  try{
