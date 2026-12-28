@@ -73,15 +73,16 @@ function hbStyles(){
 }
 const hbIc=(g,s)=>GI_P[g]?`<svg viewBox="0 0 24 24" width="${s||20}" height="${s||20}" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${GI_P[g]}</svg>`:g;
 const hbMoney=v=>NF(v).replace(/^UGX\s*/,'');
+const hbGo=t=>t.startsWith('js:')?t.slice(3):`goTab('${t}')`;
 function hbHub(o){
  hbStyles();
  const h=new Date().getHours(),g=h<12?'morning':h<17?'afternoon':'evening',nm=esc((me.name||'').trim().split(/\s+/)[0]||'');
  const kpi=(k,i)=>`<article class="gl-item${i?'':' gl-lead'}"><i aria-hidden="true">${hbIc(k[0],20)}</i><span class="gl-text"><span class="gl-label">${k[1]}</span><span class="gl-note">${k[3]}</span></span><span class="gl-value">${k[4]?'<small>UGX</small> ':''}${k[2]}</span></article>`;
- const tile=(t,i)=>`<div class="ez-tile tone-${(i%6)+1}" role="button" tabindex="0" aria-label="Open ${t[2]}" onclick="goTab('${t[0]}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();goTab('${t[0]}')}"><div class="ez-tile-top"><span class="ez-tile-icon" aria-hidden="true">${hbIc(t[1],22)}</span>${t[5]?`<em class="ez-tile-flag">${t[5]}</em>`:''}</div><div class="ez-tile-body"><span class="ez-tile-title">${t[2]}</span><strong class="ez-tile-stat">${t[3]}</strong><small class="ez-tile-cap">${t[4]}</small></div><div class="ez-tile-foot"></div></div>`;
+ const tile=(t,i)=>`<div class="ez-tile tone-${(i%6)+1}" role="button" tabindex="0" aria-label="Open ${t[2]}" onclick="${hbGo(t[0])}" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();${hbGo(t[0])}}"><div class="ez-tile-top"><span class="ez-tile-icon" aria-hidden="true">${hbIc(t[1],22)}</span>${t[5]?`<em class="ez-tile-flag">${t[5]}</em>`:''}</div><div class="ez-tile-body"><span class="ez-tile-title">${t[2]}</span><strong class="ez-tile-stat">${t[3]}</strong><small class="ez-tile-cap">${t[4]}</small></div><div class="ez-tile-foot"></div></div>`;
  /* Office home: what is urgent, then key figures, then every workspace in one searchable list. */
  const urgent=o.tiles.filter(t=>t[5]);
- const row=t=>`<button type="button" class="wk-row" onclick="goTab('${t[0]}')"><i aria-hidden="true">${hbIc(t[1],20)}</i><span><b>${t[2]}</b><small>${t[4]}</small><em>${t[3]}</em></span><u aria-hidden="true">›</u></button>`;
- const alert=t=>`<button type="button" class="ac2-task" onclick="goTab('${t[0]}')"><i aria-hidden="true">${hbIc(t[1],22)}</i><span><b>${t[2]}</b><small>${t[5]}</small></span><u aria-hidden="true">›</u></button>`;
+ const row=t=>`<button type="button" class="wk-row" onclick="${hbGo(t[0])}"><i aria-hidden="true">${hbIc(t[1],20)}</i><span><b>${t[2]}</b><small>${t[4]}</small><em>${t[3]}</em></span><u aria-hidden="true">›</u></button>`;
+ const alert=t=>`<button type="button" class="ac2-task" onclick="${hbGo(t[0])}"><i aria-hidden="true">${hbIc(t[1],22)}</i><span><b>${t[2]}</b><small>${t[5]}</small></span><u aria-hidden="true">›</u></button>`;
  const find=o.tiles.length>4?`<input type="search" class="wk-find" placeholder="Find a workspace" aria-label="Find a workspace" oninput="const q=this.value.trim().toLowerCase();this.parentNode.querySelectorAll('.wk-row').forEach(function(r){r.hidden=!r.textContent.toLowerCase().includes(q)});this.parentNode.querySelectorAll('.wk-group').forEach(function(x){x.hidden=!x.querySelector('.wk-row:not([hidden])')})">`:'';
  /* Two views (Today, Workspaces); workspaces are grouped by what they are for. */
  const groups=[['Communication',/announc|meeting|messag|communi/i],['People',/member|people|director/i],['Money and investment',/invest|financ|payment|portfolio|proposal|treasur|saving/i],['Governance and records',/./]];

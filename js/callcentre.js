@@ -14,15 +14,7 @@ const btn=(l,c)=>`<button type="button" onclick="${c}">${l}</button>`;
 const fail=e=>alert('Not completed. '+(e.code==='permission-denied'?'You do not have permission, or the deadline has passed.':e.message));
 document.head.insertAdjacentHTML('beforeend',`<style>
 .drawer-cc.drawer-cc{display:block;width:100%;margin:0 0 12px;padding:14px;border:1px solid #E0A830;border-radius:14px;background:#062B72!important;color:#fff!important;font-weight:700;text-align:left}
-a.bottom-nav-item{position:relative}.cc-nb{position:absolute;top:2px;left:calc(50% + 8px);min-width:18px;padding:0 4px;border-radius:9px;background:#C62828;color:#fff;font:700 11px/18px sans-serif;text-align:center}
-#cc{width:min(860px,100%);max-width:100%;height:100%;max-height:100%;margin:0 0 0 auto;padding:0;border:0;background:#F4F7FD;color:#041A4A;overflow:auto}
-#cc header{display:flex;justify-content:space-between;align-items:center;padding:calc(16px + env(safe-area-inset-top)) 16px 16px;background:#041A4A;color:#fff;border-bottom:3px solid #E0A830}
-#cc main{padding:16px 16px calc(32px + env(safe-area-inset-bottom))}
-#cc section{background:#fff;border:1px solid #E1E8F5;border-radius:16px;padding:14px;margin-bottom:12px}
-#cc button{padding:9px 14px;margin:4px 6px 4px 0;border:0;border-radius:20px;background:#E0A830;color:#041A4A;font-weight:700}
-#cc select,#cc input{box-sizing:border-box;width:100%;padding:9px;margin:4px 0;border:1px solid #C9D5F0;border-radius:10px;background:#fff;color:#041A4A}
-#cc .x{overflow-x:auto}#cc table{width:100%;min-width:520px;border-collapse:collapse}#cc th,#cc td{padding:7px;border-bottom:1px solid #E1E8F5;text-align:left;vertical-align:top}
-#cc label.p{display:block}#cc label.p input{width:auto;margin-right:8px}</style>`);
+a.bottom-nav-item{position:relative}.cc-nb{position:absolute;top:2px;left:calc(50% + 8px);min-width:18px;padding:0 4px;border-radius:9px;background:#C62828;color:#fff;font:700 11px/18px sans-serif;text-align:center}</style>`);
 
 async function load(){
  head=(await db.collection('callCentre').doc('config').get()).data()||{};
@@ -52,7 +44,8 @@ function queue(s){
 }
 function card(s){
  const mine=s.callerUid===U.uid&&s.status==='open',h=isHead();
- return `<section><b>${T[s.type][0]}</b><div>${esc(s.callerName)} · due ${when(s.dueAt)} · ${s.status}${s.status==='open'&&Date.now()>ms(s.dueAt)?' (time is up)':''}</div><details id="d_${s.id}"><summary>${mine?'Start calling':'Open spreadsheet'} (${s.rows.length})</summary>${mine?queue(s):table(s)}</details>${mine&&(Date.now()>=ms(s.dueAt)||Object.keys(s.responses||{}).length>=s.rows.length)?btn('Submit to Head',`ccStatus('${s.id}','submitted')`):''}${h&&s.status==='submitted'?btn('Share with Chair and Auditor',`ccStatus('${s.id}','shared')`):''}${h&&s.status==='open'?btn('Give 24 more hours',`ccExtend('${s.id}')`):''}${mine?'':btn('Download Excel',`ccExcel('${s.id}')`)}</section>`;
+ const late=s.status==='open'&&Date.now()>ms(s.dueAt),n=Object.keys(s.responses||{}).length;
+ return `<section><div class="tw-top"><b>${T[s.type][0]}</b><em class="tw-pill ${late?'bad':s.status==='open'?'wait':'ok'}">${late?'Time is up':s.status[0].toUpperCase()+s.status.slice(1)}</em></div><small>${esc(s.callerName)}, due ${when(s.dueAt)}</small><progress max="${s.rows.length}" value="${n}" aria-label="Calls recorded"></progress><small>${n} of ${s.rows.length} calls recorded</small><details id="d_${s.id}"><summary>${mine?'Start calling':'Open spreadsheet'} (${s.rows.length})</summary>${mine?queue(s):table(s)}</details>${mine&&(Date.now()>=ms(s.dueAt)||Object.keys(s.responses||{}).length>=s.rows.length)?btn('Submit to Head',`ccStatus('${s.id}','submitted')`):''}${h&&s.status==='submitted'?btn('Share with Chair and Auditor',`ccStatus('${s.id}','shared')`):''}${h&&s.status==='open'?btn('Give 24 more hours',`ccExtend('${s.id}')`):''}${mine?'':btn('Download Excel',`ccExcel('${s.id}')`)}</section>`;
 }
 function assignForm(){
  const who=ofHolders('calls').map((u,i)=>u===U.uid?'':`<option value="${esc(u)}">${esc((ofData.calls.names||[])[i]||'Member')}</option>`).join('');
@@ -61,16 +54,21 @@ function assignForm(){
 function adminCard(){
  return `<section><b>Call list phone numbers</b><div>Choose the Head in Offices and appointments.</div>${btn('Update phone list','ccPhones()')}</section>`;
 }
+function summary(){
+ if(me.role==='admin'||!sheets.length)return '';
+ const open=sheets.filter(s=>s.status==='open'),done=sheets.reduce((a,s)=>a+Object.keys(s.responses||{}).length,0),total=sheets.reduce((a,s)=>a+s.rows.length,0);
+ return `<div class="tw-stats"><div><b>${open.length}</b><span>Open sheets</span></div><div><b>${done} of ${total}</b><span>Calls recorded</span></div><div><b>${open.filter(s=>Date.now()>ms(s.dueAt)).length}</b><span>Past deadline</span></div></div>`;
+}
 function draw(){
  const open=[...box.querySelectorAll('details[id][open]')].map(d=>d.id);
- box.querySelector('main').innerHTML=(me.role==='admin'?adminCard():'')+(isHead()?assignForm():'')+(me.role==='admin'?'':sheets.map(card).join('')||'<section>No call records yet.</section>');
+ box.querySelector('main').innerHTML=summary()+(me.role==='admin'?adminCard():'')+(isHead()?assignForm():'')+(me.role==='admin'?'':sheets.map(card).join('')||'<section>No call records yet.</section>');
  open.forEach(id=>{const d=document.getElementById(id);if(d)d.open=true});
 }
 const refresh=()=>load().then(draw).catch(fail);
 window.ccOpen=function(){
  toggleWorkspaceDrawer(false);
- if(!box){box=document.createElement('dialog');box.id='cc';document.body.appendChild(box)}
- box.innerHTML=`<header><b>Call centre</b>${btn('Close',"this.closest('dialog').close()")}</header><main>Loading…</main>`;
+ if(!box){box=document.createElement('dialog');box.id='cc';box.className='tw';document.body.appendChild(box)}
+ box.innerHTML=`<header><div><h2>Call centre</h2><p>The Welcome House</p></div>${btn('Close',"this.closest('dialog').close()")}</header><main>Loading…</main>`;
  box.showModal();refresh();
 };
 window.ccAssign=async function(){

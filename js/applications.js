@@ -9,13 +9,11 @@ const hr=()=>U&&headUid===U.uid&&ofHolders('hr').includes(U.uid);
 const VERDICT={recommended:'Recommended',reserve:'Possible later',not:'Not recommended'};
 let box,rows=[];
 document.head.insertAdjacentHTML('beforeend',`<style>
-.drawer-ap.drawer-ap{display:block;width:100%;margin:0 0 12px;padding:14px;border:1px solid #E0A830;border-radius:14px;background:transparent!important;color:inherit!important;font-weight:700;text-align:left}
-#apd{width:min(640px,100%);max-width:100%;height:100%;max-height:100%;margin:0 0 0 auto;padding:0;border:0;background:#F4F7FD;color:#041A4A;overflow:auto}
-#apd header{display:flex;justify-content:space-between;align-items:center;padding:calc(16px + env(safe-area-inset-top)) 16px 16px;background:#041A4A;color:#fff;border-bottom:3px solid #E0A830}
-#apd main{padding:16px 16px calc(32px + env(safe-area-inset-bottom))}
-#apd section{background:#fff;border:1px solid #E1E8F5;border-radius:16px;padding:14px;margin-bottom:12px}
-#apd button{padding:9px 14px;margin:4px 0;border:0;border-radius:20px;background:#E0A830;color:#041A4A;font-weight:700}
-#apd select,#apd textarea{box-sizing:border-box;width:100%;padding:9px;margin:4px 0;border:1px solid #C9D5F0;border-radius:10px;background:#fff;color:#041A4A}</style>`);
+.drawer-ap.drawer-ap{display:block;width:100%;margin:0 0 12px;padding:14px;border:1px solid #E0A830;border-radius:14px;background:transparent!important;color:inherit!important;font-weight:700;text-align:left}</style>`);
+function track(a){
+ const at={applied:1,interviewed:2,appointed:3,declined:3}[a.status]||1;
+ return `<section><div class="tw-top"><b>${esc(title(a.office))}</b><em class="tw-pill ${a.status==='appointed'?'ok':a.status==='declined'?'bad':'wait'}">${a.status[0].toUpperCase()+a.status.slice(1)}</em></div><ol class="tw-steps">${['Applied','Interview','Decision'].map((x,i)=>`<li class="${i<at?'on':''}">${x}</li>`).join('')}</ol></section>`;
+}
 function interviewCard(a){
  const form=a.status==='applied'&&a.uid!==U.uid;
  return `<section><b>${esc(a.name)}</b><div>${esc(title(a.office))} · ${esc(a.status)}</div><p>${esc(a.reason)}</p>${form?
@@ -26,13 +24,13 @@ async function refresh(){
  headUid=((await db.collection('callCentre').doc('config').get()).data()||{}).headUid||'';
  const mine=(await A().where('uid','==',U.uid).get()).docs.map(d=>d.data());
  rows=hr()?(await A().get()).docs.map(d=>({id:d.id,...d.data()})):[];
- box.querySelector('main').innerHTML=`<section><b>Apply for an office</b><select id="apOffice" aria-label="Office">${Object.entries(all()).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select><textarea id="apReason" maxlength="1000" aria-label="Why you are applying" placeholder="Why you are applying and relevant experience"></textarea><button type="button" onclick="apSend()">Send application</button>${mine.map(a=>`<div>${esc(title(a.office))}: ${esc(a.status)}</div>`).join('')}</section>`+(hr()?`<h3>Applications to interview</h3>`+(rows.map(interviewCard).join('')||'<section>No applications yet.</section>'):'');
+ box.querySelector('main').innerHTML=`<div class="tw-stats"><div><b>${mine.filter(a=>['applied','interviewed'].includes(a.status)).length}</b><span>In progress</span></div><div><b>${mine.length}</b><span>Your applications</span></div></div><section><b>Apply for an office</b><select id="apOffice" aria-label="Office">${Object.entries(all()).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select><textarea id="apReason" maxlength="1000" aria-label="Why you are applying" placeholder="Why you are applying and relevant experience"></textarea><button type="button" onclick="apSend()">Send application</button></section>`+(mine.length?'<h3>Your applications</h3>'+mine.map(track).join(''):'')+(hr()?`<h3>Applications to interview</h3>`+(rows.map(interviewCard).join('')||'<section>No applications yet.</section>'):'');
 }
 const fail=e=>alert('Not saved. '+e.message);
 window.apOpen=function(){
  toggleWorkspaceDrawer(false);
- if(!box){box=document.createElement('dialog');box.id='apd';document.body.appendChild(box)}
- box.innerHTML=`<header><b>Office applications</b><button type="button" onclick="this.closest('dialog').close()">Close</button></header><main>Loading…</main>`;
+ if(!box){box=document.createElement('dialog');box.id='apd';box.className='tw';document.body.appendChild(box)}
+ box.innerHTML=`<header><div><h2>Office applications</h2><p>Apply, interview, decision</p></div><button type="button" onclick="this.closest('dialog').close()">Close</button></header><main>Loading…</main>`;
  box.showModal();refresh().catch(fail);
 };
 window.apSend=async function(){

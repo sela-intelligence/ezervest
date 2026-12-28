@@ -58,5 +58,4 @@ window.fmReply=(id,status)=>{
 };
 window.fmPay=(id,status)=>{if(confirm((status==='approved'?'Approve':'Decline')+' this record?'))save(db.collection('secondApprovals').doc(id).update({status,approvedBy:U.uid,approvedAt:TS()}))};
 window.fmApprove=()=>{if(confirm('Record that members approved this investment?'))save(db.collection('investments').doc($('fmInv').value).update({status:'approved',pollId:$('fmPoll').value,updatedAt:TS()}))};
-EZ_MORE.push(['✓','Forms and consent','fmOpen',()=>true]);
 })();
