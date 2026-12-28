@@ -1,20 +1,19 @@
-/* OFFICES: Chairperson, Vice Chairperson, Investment Committee (and its offices), Human Resource, Reception, Relationship.
+/* OFFICES: Chairperson, Vice Chairperson, InvestaRoom (and its offices), Human Resource, Reception, Relationship.
    These are held IN ADDITION to a person's role: offices/{key} lists the holders, and only the Administrator writes it.
    Nothing here changes members' roles or gives access to money records. See the matching blocks in firestore.rules. */
 const OF_LIST={
- chair:['Chairperson','Meetings, leadership and follow-up of resolutions'],
- vice:['Vice Chairperson','Supports the Chairperson and acts when authorised'],
- invcom:['Investment Committee','Researches, evaluates and monitors investments'],
- research:['Research and Due Diligence','Checking opportunities before they are recommended'],
- assets:['Real Estate and Assets','Land, property and other assets'],
- ventures:['Business Ventures','Member and Ezervest business opportunities'],
- portfolio:['Portfolio Monitoring and Risk','Performance and risk of investments'],
- innovation:['Ezer Innovation Hub','New ideas and innovations'],
- hr:['Human Resource Manager','Officers, roles and appointments'],
- reception:['Receptionist','General enquiries and directions'],
- relationship:['Relationship Officer','New members and member care']
+ chair:['The Helm','Leadership, meetings and follow-up of resolutions'],
+ invcom:['InvestaRoom','Every part of Ezervest investment, led by the Chief Investment Officer'],
+ research:['InsightLab','Research, due diligence, performance and risk'],
+ assets:['LandWorks','Land, property and other assets'],
+ ventures:['Ezer Forge','Member businesses, Ezervest ventures and new ideas'],
+ hr:['The Welcome House','Enquiries, new members, appointments and oversight of calls'],
+ calls:['The Call Room','Calling members and recording their responses']
 };
-const OF_INVEST=['invcom','research','assets','ventures','portfolio','innovation'];
+/* Offices merged away: old records still name them. */
+const OF_OLD={vice:'chair',portfolio:'research',innovation:'ventures',reception:'hr',relationship:'hr'};
+const ofTitle=k=>(OF_LIST[k]||OF_LIST[OF_OLD[k]]||[k])[0];
+const OF_INVEST=['invcom','research','assets','ventures'];
 let ofData={},ofCache={},ofUn=[],ofUser='',ofDraft={};
 
 const ofHolders=k=>(ofData[k]&&ofData[k].holders)||[];
@@ -69,7 +68,7 @@ function ofLinks(){
 }
 function ofApprovalsCard(office){
  const done=ofListen('approvals',db.collection('officeApprovals'));
- const row=(kind,id,title,sub)=>{const a=done.find(x=>x.id===kind+'_'+id);return `<div class="of-row"><div><b>${esc(title)}</b><small>${esc(sub)}</small></div>${a?`<span class="of-tag">Approved · ${esc(OF_LIST[a.office][0])}</span>`:ofBtn('Approve',`ofApprove('${kind}','${esc(id)}','${office}')`)}</div>`};
+ const row=(kind,id,title,sub)=>{const a=done.find(x=>x.id===kind+'_'+id);return `<div class="of-row"><div><b>${esc(title)}</b><small>${esc(sub)}</small></div>${a?`<span class="of-tag">Approved · ${esc(ofTitle(a.office))}</span>`:ofBtn('Approve',`ofApprove('${kind}','${esc(id)}','${office}')`)}</div>`};
  return ofCard('Resolutions to approve',resolutions.map(r=>row('resolution',r.id,r.title,r.id+' · '+(r.date||''))).join('')||ofEmpty('No resolutions recorded yet.'))
   +ofCard('Minutes to approve',minutes.map(m=>row('minutes',m.id,m.title,m.meetingDate||'')).join('')||ofEmpty('No minutes uploaded yet.'));
 }
@@ -80,7 +79,7 @@ async function ofApprove(kind,refId,office){
 }
 const OF_VERDICT={support:'Supports',revise:'Needs revision',decline:'Does not support'};
 function ofAdviceRows(pid,advice){
- return advice.filter(a=>a.proposalId===pid).map(a=>`<div class="of-advice"><b>${esc(OF_LIST[a.office]?OF_LIST[a.office][0]:a.office)}: ${OF_VERDICT[a.verdict]||''}</b><small>${esc(a.byName||'')}${a.note?' · '+esc(a.note):''}</small></div>`).join('');
+ return advice.filter(a=>a.proposalId===pid).map(a=>`<div class="of-advice"><b>${esc(ofTitle(a.office))}: ${OF_VERDICT[a.verdict]||''}</b><small>${esc(a.byName||'')}${a.note?' · '+esc(a.note):''}</small></div>`).join('');
 }
 function ofProposalsCard(office){
  const list=ofListen('proposals',db.collection('businessProposals')).slice().sort((a,b)=>ofMs(b)-ofMs(a)),advice=ofListen('advice',db.collection('officeAdvice'));
@@ -98,7 +97,7 @@ async function ofRecommend(office,pid){
 }
 function ofMyRequests(type){
  const rows=ofListen('mine_'+type,db.collection('officeRequests').where('by','==',U.uid)).filter(r=>r.type===type).sort((a,b)=>ofMs(b)-ofMs(a));
- return ofCard('Sent to the Administrator',rows.map(r=>`<div class="of-row"><div><b>${esc(r.name)}</b><small>${r.type==='appoint'?esc(OF_LIST[r.office][0]):'Membership activation'}</small></div><span class="of-tag ${r.status}">${esc(r.status)}</span></div>`).join('')||ofEmpty('Nothing sent yet.'));
+ return ofCard('Sent to the Administrator',rows.map(r=>`<div class="of-row"><div><b>${esc(r.name)}</b><small>${r.type==='appoint'?esc(ofTitle(r.office)):'Membership activation'}</small></div><span class="of-tag ${r.status}">${esc(r.status)}</span></div>`).join('')||ofEmpty('Nothing sent yet.'));
 }
 function ofHrCard(){
  const office=ofVal('hr_office'),who=ofVal('hr_who');
@@ -128,12 +127,13 @@ function officeDeskPage(key){
  if(!o||!ofHeld().includes(key))return `<div class="workspace-page">${workspacePageIntro('OFFICES','Office','This page opens for the person appointed to the office.')}</div>`;
  const unread=(ofUnreadDesk[key]||0);
  let body=ofSummary()+ofBtn('Member messages'+(unread?` <em>${unread}</em>`:''),`ofMessages('${key}')`)+ofLinks();
- if(key==='chair'||key==='vice')body+=ofApprovalsCard(key);
- if(key==='invcom')body+=ofCard('Offices under the Committee',OF_INVEST.slice(1).map(k=>`<div class="of-row"><div><b>${OF_LIST[k][0]}</b><small>${esc(ofNames(k))}</small></div></div>`).join('')+'<div class="of-row"><div><b>Investment Office (CIO)</b><small>Held by the Chief Investment Officer</small></div></div>');
+ if(key==='chair')body+=ofApprovalsCard(key);
+ if(key==='invcom')body+=ofCard('Offices in InvestaRoom',OF_INVEST.slice(1).map(k=>`<div class="of-row"><div><b>${OF_LIST[k][0]}</b><small>${esc(ofNames(k))}</small></div></div>`).join('')+'<div class="of-row"><div><b>Led by</b><small>Held by the Chief Investment Officer</small></div></div>');
  if(OF_INVEST.includes(key))body+=ofProposalsCard(key);
+ if(key==='calls')body+=ofBtn('Open my call sheets','ccOpen()');
  if(key==='hr')body+=ofHrCard();
- if(key==='relationship')body+=ofRelationshipCard();
- return `<div class="workspace-page of-page">${workspacePageIntro(OF_INVEST.includes(key)&&key!=='invcom'?'INVESTMENT COMMITTEE':'OFFICE',o[0],o[1]+'.')}${body}</div>`;
+ if(key==='hr')body+=ofRelationshipCard();
+ return `<div class="workspace-page of-page">${workspacePageIntro(OF_INVEST.includes(key)&&key!=='invcom'?'INVESTAROOM':'OFFICE',o[0],o[1]+'.')}${body}</div>`;
 }
 
 /* ---------- Administrator ---------- */
@@ -142,7 +142,7 @@ function ofManagePage(){
  const reqs=ofListen('requests',db.collection('officeRequests')).filter(r=>r.status==='pending');
  const active=Object.values(members).filter(m=>m.status==='active').sort((a,b)=>String(a.name).localeCompare(String(b.name)));
  const card=k=>`<div class="card of-card${OF_INVEST.includes(k)&&k!=='invcom'?' of-sub':''}"><h3>${OF_LIST[k][0]}</h3>${ofHolders(k).map((u,i)=>`<div class="of-row"><div><b>${esc((ofData[k].names||[])[i]||'Member')}</b></div>${ofBtn('Remove',`ofRemove('${k}','${esc(u)}')`,true)}</div>`).join('')||ofEmpty('Not yet appointed.')}<div class="of-add"><select id="add_${k}" aria-label="Member to appoint"><option value="">Choose a member</option>${active.filter(m=>!ofHolders(k).includes(m.id)).map(m=>`<option value="${esc(m.id)}">${esc(m.name)}</option>`).join('')}</select>${ofBtn('Appoint',`ofAdd('${k}',document.getElementById('add_${k}').value)`)}</div></div>`;
- const req=reqs.map(r=>`<div class="of-row"><div><b>${esc(r.name)}</b><small>${r.type==='appoint'?'Appoint as '+esc(OF_LIST[r.office][0]):'Activate membership'} · from ${esc(r.byName)}${r.note?' · '+esc(r.note):''}</small></div><span class="of-acts">${ofBtn(r.type==='appoint'?'Confirm':'Review',`ofDecide('${r.id}',true)`)}${ofBtn(r.type==='appoint'?'Decline':'Close',`ofDecide('${r.id}',false)`,true)}</span></div>`).join('');
+ const req=reqs.map(r=>`<div class="of-row"><div><b>${esc(r.name)}</b><small>${r.type==='appoint'?'Appoint as '+esc(ofTitle(r.office)):'Activate membership'} · from ${esc(r.byName)}${r.note?' · '+esc(r.note):''}</small></div><span class="of-acts">${ofBtn(r.type==='appoint'?'Confirm':'Review',`ofDecide('${r.id}',true)`)}${ofBtn(r.type==='appoint'?'Decline':'Close',`ofDecide('${r.id}',false)`,true)}</span></div>`).join('');
  return `<div class="workspace-page of-page">${workspacePageIntro('ADMINISTRATOR','Offices and appointments','Appoint the people who hold each office. Their existing role stays the same.')}${ofCard('Waiting for your confirmation',req||ofEmpty('Nothing is waiting.'))}${Object.keys(OF_LIST).map(card).join('')}</div>`;
 }
 async function ofSave(k,holders,names){await db.collection('offices').doc(k).set({holders,names,updatedAt:TS()})}
@@ -176,6 +176,6 @@ function ofAdviceFooter(){
  const advice=ofListen('advice',db.collection('officeAdvice'));
  if(!advice.length)return '';
  const list=ofListen('proposals',db.collection('businessProposals'));
- return ofCard('Investment Committee recommendations',list.filter(p=>advice.some(a=>a.proposalId===p.id)).map(p=>`<div class="of-prop"><b>${esc(p.title)}</b>${ofAdviceRows(p.id,advice)}</div>`).join(''));
+ return ofCard('InvestaRoom recommendations',list.filter(p=>advice.some(a=>a.proposalId===p.id)).map(p=>`<div class="of-prop"><b>${esc(p.title)}</b>${ofAdviceRows(p.id,advice)}</div>`).join(''));
 }
 (function(){const r=render;render=function(){ofWatch();const x=r.apply(this,arguments);try{const c=document.querySelector('.portal-content'),f=c&&ofAdviceFooter();if(f)c.insertAdjacentHTML('beforeend',f)}catch(e){console.warn('offices',e)}return x}})();

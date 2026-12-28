@@ -1,6 +1,6 @@
 /* Ask an office: a member chooses an office and chats with it; whoever holds that office replies.
    Collection officeMessages (see firestore.rules). Addressed to the office, not a person, so a change of officer loses nothing. */
-const OC_OFFICES={cfo:['Finance Office','Savings, payments, subscriptions, fines, statements'],secretary:['Secretary’s Office','Meetings, attendance, minutes, membership records'],cio:['Investment Office','Investments, proposals and the portfolio'],auditor:['Audit Office','Concerns about records, accountability and fairness'],admin:['Administration','Account access, certificates and portal help']};
+const OC_OFFICES={cfo:['The Treasury','Savings, payments, subscriptions, fines, statements'],secretary:['The Registry','Meetings, attendance, minutes, membership records'],cio:['InvestaRoom (CIO)','Investments, proposals and the portfolio'],auditor:['The Watchtower','Concerns about records, accountability and fairness'],admin:['Control Centre','Account access, certificates and portal help']};
 let ocFilter='all',ocQuery='',ocMine=[],ocDesk=[],ocUn=[],ocKey='',ocOffice='',ocMember='',ocDraft={},ocError='',ocDeskBy={},ocDeskOffice='';
 /* The offices this person answers for: their role's desk, plus any office they are appointed to (js/offices.js). */
 const ocRoleDesks=['cfo','secretary','cio','auditor','admin'],

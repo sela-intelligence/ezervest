@@ -226,7 +226,7 @@ function compactNavigationGroups(groups){
   cio:['lib','experience','badgeBoard','officeInbox','orgtwin','twin','dash','prof','myCerts','proDev','resView','cal','minutes','cioInv','cioPortfolio','inv','cioReport','polls']
  };
  const allowed=new Set(idSets[me.role]||idSets.member);
- const labels={admin:{MEMBERSHIP:'MEMBERSHIP & OVERSIGHT', 'INSTITUTIONAL OPERATIONS':'INSTITUTIONAL OPERATIONS'},cfo:{'FINANCE & TREASURY':'FINANCE & TREASURY'},secretary:{SECRETARIAT:'SECRETARIAT'},auditor:{'INDEPENDENT OVERSIGHT':'INDEPENDENT OVERSIGHT'},cio:{'INVESTMENT OFFICE':'INVESTMENT OFFICE'}};
+ const labels={admin:{MEMBERSHIP:'MEMBERSHIP & OVERSIGHT', 'INSTITUTIONAL OPERATIONS':'INSTITUTIONAL OPERATIONS'},cfo:{'FINANCE & TREASURY':'THE TREASURY'},secretary:{SECRETARIAT:'THE REGISTRY'},auditor:{'INDEPENDENT OVERSIGHT':'THE WATCHTOWER'},cio:{'INVESTMENT OFFICE':'INVESTAROOM'}};
  return groups.map(g=>({...g,label:(labels[me.role]||{})[g.label]||g.label,items:g.items.filter(x=>allowed.has(x[0]))})).filter(g=>g.items.length);
 }
 
