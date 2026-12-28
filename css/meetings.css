@@ -1,0 +1,52 @@
+.mt{margin-top:12px;border-top:1px solid #dfe5f0;padding-top:12px}
+.mt-when{font-weight:700;color:#0D3990;margin-bottom:8px}
+.mt-row{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.mt button{width:auto;margin:0;padding:10px 14px;border:1px solid #0D3990;border-radius:10px;background:#fff;color:#0D3990;font-weight:600}
+.mt button.on{background:#0D3990;color:#fff}
+.mt-count{font-size:14px;color:#55617a}
+.mt-live{padding-left:20px}
+.mt-live li{margin:8px 0}
+.mt-live li.now{font-weight:700;color:#0D3990}
+.mt-live li.done{color:#8a93a6}
+.mt-live em{margin:0 8px;color:#9a7412}
+.mt-live button{padding:4px 10px;margin-left:8px}
+.mt-circle{margin-top:12px}
+.mt input.mt-note{width:100%;box-sizing:border-box}
+.mt-seats{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;margin-top:10px}
+.mt-seat{display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;padding:10px;border:1px solid #dfe5f0;border-radius:14px}
+.mt-seat.up{border-color:#c9a227;background:#fff9e8}
+.mt-seat i{font-style:normal;font-size:30px}
+.mt-seat small,.mt-seat q{font-size:12px;color:#55617a;overflow-wrap:anywhere}
+.mt a.mt-join{display:inline-block;padding:12px 18px;border-radius:10px;background:#0D3990;color:#fff;font-weight:700;text-decoration:none}
+.at-hero{display:flex;flex-wrap:wrap;gap:16px;align-items:center;padding:18px;border-radius:20px;background:linear-gradient(140deg,#08245f,#0D3990);color:#fff}
+.at-tiles{flex:1;min-width:180px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.at-tile{padding:10px 12px;border-radius:14px;background:#ffffff14}
+.at-tile b{display:block;font-size:22px;color:#e8c766}
+.at-tile span{font-size:12px}
+.at-ring{width:52px;height:52px;flex:none;border-radius:50%;display:grid;place-items:center;background:radial-gradient(closest-side,#fff 76%,#0000 78%),conic-gradient(#c9a227 calc(var(--p)*1%),#e6eaf3 0);color:#0D3990;font-size:13px;font-weight:700}
+.at-ring.big{width:104px;height:104px;font-size:24px}
+.at-chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.at-chips button{width:auto;margin:0;padding:8px 16px;border-radius:99px;border:1px solid #cdd6e8;background:#fff;color:#0D3990;font-weight:600}
+.at-chips button.on{background:#0D3990;border-color:#0D3990;color:#fff}
+.at-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.at-card{display:grid;grid-template-columns:44px 1fr 52px;gap:12px;align-items:center;padding:12px;border:1px solid #dfe5f0;border-radius:18px;background:#fff;color:#16213d;box-shadow:0 4px 14px #0d39900f}
+.at-card.low{background:#fff6f5;border-color:#efc4c0}
+.at-face{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:#0D3990;color:#e8c766;font-weight:700}
+.at-board[data-show=low] .at-card:not(.low),.at-board[data-show=full] .at-card:not(.full){display:none}
+.at-dots{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.at-dots i,.at-key i{width:9px;height:9px;border-radius:50%;background:#b3261e;display:inline-block}
+.at-dots i.p,.at-key i.p{background:#0D3990}
+.at-dots i.e,.at-key i.e{background:#c9a227}
+.at-key{font-size:12px}
+.at-key i{margin:0 4px 0 10px}
+.attendance-workspace .att-present,.attendance-workspace .att-excused{width:24px;height:24px;accent-color:#0D3990}
+@media(max-width:640px){
+.attendance-workspace .attendance-table thead,.attendance-workspace .attendance-table td:first-child{display:none}
+.attendance-workspace .attendance-table,.attendance-workspace .attendance-table tbody{display:block;width:100%;min-width:0}
+.attendance-workspace .attendance-table tr[data-member-id]:not([style*="none"]){display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;margin:10px 0;padding:12px;border:1px solid #dfe5f0;border-radius:16px}
+.attendance-workspace .attendance-table td{display:block;border:0;padding:0;min-width:0;text-align:left}
+.attendance-workspace .attendance-table td:nth-child(2),.attendance-workspace .attendance-table td:nth-child(3),.attendance-workspace .attendance-table td:nth-child(6){grid-column:1/-1}
+.attendance-workspace .attendance-table td:nth-child(4)::after{content:" Present"}
+.attendance-workspace .attendance-table td:nth-child(5)::after{content:" Excused"}
+.attendance-workspace .attendance-table td input.att-note{width:100%;box-sizing:border-box}
+}
