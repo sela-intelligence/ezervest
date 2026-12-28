@@ -51,6 +51,8 @@ async function load(){
  const seen=box.querySelector('.fg-card'),open=[...box.querySelectorAll('details[open]')].map(d=>d.id);
  const n=k=>studies.filter(s=>k==='all'||s.kind===k).length;
  box.querySelector('main').innerHTML=`<nav class="fg-tabs" aria-label="Show">${[['all','All'],['study','Case studies'],['challenge','Challenges']].map(([k,l])=>`<button type="button" data-v="${k}" aria-pressed="${view===k}" onclick="fgView('${k}')">${l} <span>${n(k)}</span></button>`).join('')}</nav>${winners.length?`<div class="fg-wall">${winners.map(winCard).join('')}</div>`:''}${forge()?composer():''}${studies.map(card).join('')||'<section>The first case study is on its way.</section>'}`;
+ const go=want&&document.getElementById('fgc_'+want);want='';
+ if(go){go.hidden=false;go.open=true;go.scrollIntoView();const t=go.querySelector('textarea[aria-label="Your value proposition"]');if(t)t.focus()}
  if(seen)open.forEach(id=>{const d=document.getElementById(id);if(d)d.open=true});
  else{const first=box.querySelector('.fg-ch')||box.querySelector('.fg-card');if(first)first.open=true}
 }
@@ -92,12 +94,44 @@ function recognise(){
  if(Date.now()-at>2592e6||c.querySelector('.fg-honour'))return;
  c.insertAdjacentHTML('afterbegin',`<button type="button" class="fg-honour" onclick="fgOpen()"><i aria-hidden="true">★</i><span><small>${w.uid===U.uid?'Congratulations, your idea was chosen':'Most viable idea'}</small><b>${esc(w.name)}</b><em>${esc(w.title)}</em></span></button>`);
 }
+/* New Forge posts: a message on the home page until the member answers, reads it or puts it aside. Shown for 30 days. */
+let posts=[],answered=new Set(),want='',stops=[];
+document.head.insertAdjacentHTML('beforeend',`<style>
+.fg-news{position:relative;margin:0 0 16px;padding:20px;border-radius:22px;border:1px solid #E0A83080;background:radial-gradient(circle at 90% 0,#1B4DB3,transparent 60%),#031440;color:#fff;box-shadow:0 10px 30px #03144040}
+.fg-news small{display:flex;align-items:center;gap:8px;color:#F3CB6A;font-weight:700}
+.fg-news small i{width:8px;height:8px;border-radius:50%;background:#F3CB6A;animation:fg-ping 1.6s 3}
+@keyframes fg-ping{50%{box-shadow:0 0 0 7px #F3CB6A33}}
+@media(prefers-reduced-motion:reduce){.fg-news small i{animation:none}}
+.fg-news b{display:block;margin:10px 0 6px;font-size:22px;line-height:1.25;color:#fff;overflow-wrap:anywhere}
+.fg-news p{margin:0;color:#C9D6F2!important;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.fg-news div{display:flex;gap:10px;margin-top:16px}
+.fg-news button{min-height:46px;padding:0 20px;border-radius:14px;border:1px solid #8FA9E0;background:transparent!important;color:#fff!important;font:inherit;font-weight:700;cursor:pointer}
+.fg-news button.go{flex:1;border:0;background:#E0A830!important;color:#041A4B!important}</style>`);
+const key=()=>'fgSeen:'+U.uid;
+const seenIds=()=>{try{return JSON.parse(localStorage.getItem(key()))||[]}catch(e){return []}};
+const mark=id=>{try{localStorage.setItem(key(),JSON.stringify([...seenIds(),id].slice(-100)))}catch(e){}};
+function news(){
+ const c=document.querySelector('.portal-content');if(!c)return;
+ const old=c.querySelector('.fg-news');if(old)old.remove();
+ if(!['home','dash'].includes(tab))return;
+ const done=seenIds(),list=posts.filter(p=>p.by!==U.uid&&!(p.kind==='challenge'&&ofHeld().includes('ventures'))&&p.status==='open'&&!answered.has(p.id)&&!done.includes(p.id)&&(!p.createdAt||!p.createdAt.toMillis||Date.now()-p.createdAt.toMillis()<2592e6));
+ const p=list[0];if(!p)return;
+ const ch=p.kind==='challenge';
+ c.insertAdjacentHTML('afterbegin',`<aside class="fg-news" aria-label="New from Ezer Forge"><small><i aria-hidden="true"></i>Ezer Forge ${ch?'wants your idea':'shared a case study'}${list.length>1?' (+'+(list.length-1)+' more)':''}</small><b>${esc(p.title)}</b><p>${esc(p.problem)}</p><div><button type="button" class="go" onclick="fgRespond('${esc(p.id)}')">${ch?'Send my idea':'Read it'}</button><button type="button" onclick="fgLater('${esc(p.id)}')">Not now</button></div></aside>`);
+}
+window.fgLater=id=>{mark(id);news()};
+window.fgRespond=id=>{const p=posts.find(x=>x.id===id);want=id;view='all';if(p&&p.kind==='study')mark(id);fgOpen();news()};
 function watch(){
  const id=U&&me&&me.status!=='pending'?U.uid:'';
  if(id===watched)return;
- if(stop)stop();stop=null;live=[];watched=id;
+ if(stop)stop();stop=null;stops.forEach(u=>u());stops=[];live=[];posts=[];answered=new Set();watched=id;
  if(id)stop=db.collection('forgeWinners').orderBy('createdAt','desc').limit(1).onSnapshot(q=>{live=rows(q);recognise()},e=>console.warn('forge',e.code||e));
+ if(id){
+  const warn=e=>console.warn('forge',e.code||e);
+  stops.push(S().orderBy('createdAt','desc').limit(10).onSnapshot(q=>{posts=rows(q);news()},warn));
+  stops.push(I().where('uid','==',id).onSnapshot(q=>{answered=new Set(q.docs.map(d=>d.data().studyId));news()},warn));
+ }
 }
-const draw=render;render=function(){const r=draw.apply(this,arguments);try{watch();recognise()}catch(e){console.warn('forge',e)}return r};
+const draw=render;render=function(){const r=draw.apply(this,arguments);try{watch();recognise();news()}catch(e){console.warn('forge',e)}return r};
 EZ_MORE.push(['◈','Forge case studies','fgOpen',()=>true]);
 })();

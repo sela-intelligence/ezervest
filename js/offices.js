@@ -135,8 +135,11 @@ async function ofRole(uid,role){
  const others=role==='member'?[]:Object.values(members).filter(x=>x.role===role&&x.id!==uid);
  const note=(OF_ROLES[m.role]?' They will leave '+OF_ROLES[m.role]+'.':'')+(others.length?' '+others.map(x=>x.name).join(', ')+' will become an ordinary member.':'');
  if(!confirm((role==='member'?'Remove '+m.name+' from office?':'Appoint '+m.name+' to '+OF_ROLES[role]+'?'+note)))return;
- try{const b=db.batch();others.forEach(x=>b.update(db.collection('members').doc(x.id),{role:'member'}));b.update(db.collection('members').doc(uid),{role});await b.commit();return true}
- catch(e){alert('Not saved. '+e.message)}
+ try{const b=db.batch();others.forEach(x=>b.update(db.collection('members').doc(x.id),{role:'member'}));b.update(db.collection('members').doc(uid),{role});await b.commit()}
+ catch(e){alert('Not saved. '+e.message);return false}
+ /* The member list is not live, so reload it; otherwise the old holder stays on screen. */
+ try{await refresh();render()}catch(e){console.warn('offices',e);alert('Saved. Reload the page to see the change.')}
+ return true
 }
 function ofHeadCard(){
  const head=ofListen('cchead',db.collection('callCentre'))[0]||{};
