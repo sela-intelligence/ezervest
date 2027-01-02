@@ -89,9 +89,8 @@ function nbReminders(){
   const months=Math.max(0,Math.floor((now-me.joinedAt.toDate())/2629800000)),req=ezCal(now),
    paid=A.filter(e=>e.type==='saving'&&e.date&&e.date.startsWith(ym(now))).reduce((v,e)=>v+(Number(e.amount)||0),0),due=ezDue(A,me.joinedAt.toDate(),now).left;
   if(due>0)push({id:'rem-saving-'+ym(now),kind:'saving',label:'REMINDER · SAVINGS',title:'Monthly saving due',body:'Your savings up to '+mon+' are not complete yet. You can pay in instalments.\n- Still to save: **'+NF(due)+'**\n- Approved this month: '+NF(paid),action:['Open NowPay','nowpay']});
-  const yrs=Math.floor(((now-me.joinedAt.toDate())/2629800000)/12),j=me.joinedAt.toDate(),st=new Date(new Date().getFullYear(),0,1),en=new Date(st.getFullYear()+1,0,1),need=ezSub(st),
-   sp=A.filter(e=>e.type==='subscription'&&(j.getFullYear()===st.getFullYear()||e.date>=ymd(st))&&e.date<ymd(en)).reduce((v,e)=>v+(Number(e.amount)||0),0);
-  if(sp<need)push({id:'rem-sub-'+yrs+'-'+day,kind:'subscription',label:'REMINDER · SUBSCRIPTION',title:'Annual subscription',body:'Your subscription for this year is not complete.\n- Still due: **'+NF(need-sp)+'**\nDeadline: '+nbFmt(new Date(st.getFullYear(),11,31)),action:['Open NowPay','nowpay']});
+  const j=me.joinedAt.toDate(),yrs=Math.floor(((now-j)/2629800000)/12),su=ezSubStatus(A,j,now);
+  if(!su.ok)push({id:'rem-sub-'+yrs+'-'+day,kind:'subscription',label:'REMINDER · SUBSCRIPTION',title:'Annual subscription',body:(su.carried?'Your 2026 subscription is not complete. Paying it also covers 2027.':'Your subscription for this year is not complete.')+'\n- Still due: **'+NF(su.left)+'**\nDeadline: '+nbFmt(su.deadline),action:['Open NowPay','nowpay']});
  }
  /* Fines: the system has no "fine owed" ledger, so this flags an unexcused absence (no accepted apology) from this or last month
     that has no fine record yet. The CFO decides whether a fine applies and records it. */

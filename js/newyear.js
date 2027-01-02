@@ -11,6 +11,7 @@
     img.style.cssText='display:block;max-width:100%;max-height:calc(100% - 56px);border-radius:14px';
     img.onload=()=>{
       const o=document.createElement('div');
+      o.id='ez-flier';
       o.setAttribute('role','dialog');
       o.setAttribute('aria-modal','true');
       o.setAttribute('aria-label','Happy New Year 2027');

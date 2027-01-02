@@ -305,6 +305,15 @@ const ezSub=d=>Math.min(25000,5000*Math.max(1,d.getFullYear()-EZ_SUB_FIRST_YEAR+
 const isCompany=m=>!!m&&(m.email||'').trim().toLowerCase()==='ezervest@gmail.com';
 const ezCal=d=>ezSave(Math.max(0,(d.getFullYear()-2026)*12+d.getMonth()-6));
 const ezStart=j=>new Date(j.getFullYear(),j.getMonth()+(j.getDate()>1?1:0),1);
+/* SUBSCRIPTION. One calendar year at a time, with one exception: anyone already a member on 2 January 2027
+   is not asked again until 2028. What they owed for 2026 covers 2027 too. */
+const EZ_SUB_CARRY_CUTOFF=Date.parse('2027-01-03T00:00:00+03:00');
+function ezSubStatus(A,j,n=new Date()){
+  const y=n.getFullYear(),carried=y===2027&&j.getTime()<EZ_SUB_CARRY_CUTOFF,from=carried?2026:y,
+    need=carried&&j.getFullYear()===2027?0:ezSub(new Date(from,0,1)),
+    paid=A.filter(e=>e.type==='subscription'&&(j.getFullYear()===y||String(e.date)>=from+'-01-01')&&String(e.date)<(y+1)+'-01-01').reduce((v,e)=>v+(Number(e.amount)||0),0);
+  return {need,paid,left:Math.max(0,need-paid),ok:paid>=need,carried,from,deadline:new Date(y,11,31)};
+}
 /* Each calendar month stands alone. Extra money is carried forward and only protects against a fine. */
 function ezMonths(A,j,n=new Date()){
   const out=[],d=ezStart(j),S=A.filter(e=>e.type==='saving'&&e.date);

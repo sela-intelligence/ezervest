@@ -35,7 +35,8 @@ function mlGroupUids(){
   case 'missed':{const L=mlLastMeeting();return L?L.ok:new Set(Object.keys(members||{}))}
   case 'nosav_m':return has('saving',month+'-01');
   case 'nosav_ever':return has('saving','0000');
-  case 'nosub_12':return has('subscription',cut);
+  case 'nosub_12':{const s=has('subscription',cut);/* members covered under the 2027 carry-over are not chased */
+   Object.values(members||{}).forEach(m=>{if(!m.joinedAt||!m.joinedAt.toDate)return;const u=ezSubStatus(A.filter(e=>e.uid===m.id&&e.status==='approved'),m.joinedAt.toDate());if(u.carried&&u.ok)s.add(m.id)});return s}
   case 'nosub_ever':return has('subscription','0000');
  }return null;
 }

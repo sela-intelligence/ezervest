@@ -70,6 +70,7 @@ function pushNagTick(){
  const box=document.getElementById('ez-nag');
  const due=!!EZ_VAPID_KEY&&!!U&&!!me&&me.status==='active'&&me.role!=='auditor'&&(pushNeedsInstall()||(pushBrowserOk()&&!pushIsOn()));
  if(!due){if(box)box.remove();return}
+ if(document.getElementById('ez-flier'))return;/* the New Year flier goes first */
  if(box||Date.now()<pushNagNext||document.hidden)return;
  const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return;/* never interrupt typing */
  pushNagShow();
