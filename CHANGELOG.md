@@ -6,6 +6,7 @@
 - Fixed: the New Year flier did not show because its file loaded before sign-in was set up.
 - The reminders box now waits until the New Year flier is closed.
 - New design for the slow-loading screen; it retries by itself when the connection returns.
+- Each member gets a 2026 statement (membership, savings, subscription) as a PDF, from a "Download My Statement" button under the New Year flier. It keeps showing until downloaded. No rules change.
 
 ## v29.59 (2026-12-28) - Role Description
 - Shown only to officers and office holders. No rules change.
