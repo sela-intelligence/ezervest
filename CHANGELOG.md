@@ -1,5 +1,12 @@
 # Changelog
 
+## v29.60 (2027-01-02) - Subscription carry-over
+- Members on the portal by 2 January 2027 are next asked for a subscription in 2028. The 2026 subscription (UGX 5,000) covers 2027; anyone who has not paid it still owes it.
+- People joining from 3 January 2027 pay the 2027 rate as before. No rules change.
+- Fixed: the New Year flier did not show because its file loaded before sign-in was set up.
+- The reminders box now waits until the New Year flier is closed.
+- New design for the slow-loading screen; it retries by itself when the connection returns.
+
 ## v29.59 (2026-12-28) - Role Description
 - Shown only to officers and office holders. No rules change.
 
