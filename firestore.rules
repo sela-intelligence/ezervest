@@ -310,11 +310,28 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+    match /companyLedger/{id} {
+      allow read: if signedIn() && (isAdmin() || (active() && role() in ['cfo', 'auditor'])
+        || (request.auth.token.email == 'ezervest@gmail.com' && request.auth.token.email_verified == true));
+      allow create: if signedIn() && (isAdmin() || (active() && role() == 'cfo'))
+        && request.resource.data.keys().hasAll(['kind','source','date','detail','amount','createdBy','createdAt'])
+        && request.resource.data.keys().hasOnly(['kind','source','date','detail','amount','createdBy','createdAt'])
+        && request.resource.data.kind in ['expense', 'profit']
+        && request.resource.data.source in ['ezervest', 'external']
+        && request.resource.data.date is string && request.resource.data.date.size() == 10
+        && request.resource.data.detail is string && request.resource.data.detail.size() > 0 && request.resource.data.detail.size() <= 300
+        && request.resource.data.amount is int && request.resource.data.amount != 0
+        && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.createdAt == request.time;
+      allow update, delete: if false;
+    }
     match /entries/{id} {
       // Least privilege: the Secretary sees attendance, reading and fines only; the CIO sees no member's records.
       allow read: if signedIn() && (resource.data.uid == request.auth.uid || isAdmin()
         || (active() && role() in ['cfo', 'auditor'])
-        || (active() && role() == 'secretary' && resource.data.type in ['attendance', 'reading', 'fine']));
+        || (active() && role() == 'secretary' && resource.data.type in ['attendance', 'reading', 'fine'])
+        || (request.auth.token.email == 'ezervest@gmail.com' && request.auth.token.email_verified == true
+            && resource.data.type in ['subscription', 'fine'] && resource.data.status == 'approved'));
       allow create: if active()
         && request.resource.data.keys().hasAll(['uid', 'type', 'date', 'status', 'createdBy', 'createdAt'])
         && request.resource.data.keys().hasOnly(['uid', 'type', 'date', 'amount', 'shares', 'detail', 'link', 'reverses', 'status', 'createdBy', 'createdAt', 'meetingId', 'recordedBy', 'recordedAt', 'movedFromEntry', 'fromEntry'])
