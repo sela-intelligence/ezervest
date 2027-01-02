@@ -1,6 +1,6 @@
 /* ===== FINES (Phase 3 Rules of Engagement) =====
    UGX 50,000 for missing three consecutive meetings.
-   UGX 25,000 for a monthly contribution not deposited within the first 15 days of the month.
+   UGX 5,000 for a month with less than half the monthly saving (carried-forward money counts).
    Every fine is deducted from the member's savings.
 
    How it works:
@@ -11,7 +11,7 @@
    Older fine records (no fineKind) are left exactly as they were. */
 const FINE_KINDS={
  missed_meetings:{amount:50000,label:'Missed three consecutive meetings',prefix:'fineM'},
- late_contribution:{amount:25000,label:'Late monthly contribution',prefix:'fineL'}
+ late_contribution:{amount:5000,label:'Missed monthly saving',prefix:'fineL'}
 };
 const FINE_MISSED_TRIGGER=3,CONTRIB_DEADLINE_DAY=15,FINES_DEFAULT_FROM='2027-01-01';
 /* Members are still migrating into the portal, so fines start in January 2027 unless the Treasurer sets an earlier month
@@ -52,7 +52,7 @@ const fineDeduction=(e,ids)=>{
 const finesDeducted=list=>{const a=(list||[]).filter(e=>e.status==='approved'),ids=deductedFineIds(a);return a.reduce((s,e)=>s+fineDeduction(e,ids),0)};
 const netSavings=list=>{const a=(list||[]).filter(e=>e.status==='approved');return a.filter(e=>e.type==='saving').reduce((s,e)=>s+(Number(e.amount)||0),0)-finesDeducted(a)};
 
-const fineMembers=()=>Object.values(members).filter(m=>m&&m.status==='active'&&m.role!=='admin');
+const fineMembers=()=>Object.values(members).filter(m=>m&&m.status==='active'&&m.role!=='admin'&&!isCompany(m));
 const fineWhen=iso=>{const d=new Date(iso+'T12:00:00');return isNaN(d)?iso:d.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})};
 
 /* Three unexcused absences in a row, counted across the recorded meetings in date order. A meeting the
@@ -82,28 +82,22 @@ function missedMeetingCandidates(){
  return out;
 }
 
-/* A month's contribution is late when no savings record (pending or approved) is dated within the first 15 days.
-   Every month from the fines start month (see fineFrom) up to the present is checked (at most 36 months back), and never the month a member joined. */
+/* Fined after a month ends if less than half its saving was paid or covered by carried-forward money. */
 function lateContributionCandidates(){
- const t=fineToday(),cy=+t.slice(0,4),cm=+t.slice(5,7),out=[],k=FINE_KINDS.late_contribution,
-  pool=[...allA,...queue].filter(e=>e.type==='saving'&&e.status!=='rejected'&&Number(e.amount)>0&&e.date&&!(String(e.id||'').startsWith('np')&&e.status!=='approved'));/* a NowPay claim counts only once the Treasurer has seen the money in the bank; its date is then the bank date */
- fineMembers().forEach(m=>{
-  const j=m.joinedAt&&m.joinedAt.toDate?m.joinedAt.toDate():(m.createdAt&&m.createdAt.toDate?m.createdAt.toDate():null);
-  if(!j)return;
-  const joinKey=ym(j);
-  for(let back=0;back<36;back++){
-   const key=ym(new Date(cy,cm-1-back,1)),deadline=key+'-'+String(CONTRIB_DEADLINE_DAY).padStart(2,'0');
-   if(key<=joinKey||t<=deadline||key+'-01'<fineFrom)continue;
-   if(pool.some(e=>e.uid===m.id&&e.date>=key+'-01'&&e.date<=deadline))continue;
-   const mStart=new Date(cy,cm-1-back,1);
-   if(jiCarry(pool.filter(e=>e.uid===m.id),j,mStart,m)>=reqFor(j,mStart,m))continue;/* already paid ahead */
-   const ref=key.slice(2,4)+key.slice(5,7);
-   out.push({id:k.prefix+m.id+ref,uid:m.id,kind:'late_contribution',amount:k.amount,ref,
-    summary:'No contribution recorded by '+fineWhen(deadline)+' for '+key,
-    detail:'Auto-deducted from savings: '+k.label+' for '+key+' (not deposited by '+fineWhen(deadline)+')'});
-  }
- });
- return out;
+  const now=new Date(fineToday()+'T12:00:00'),out=[],k=FINE_KINDS.late_contribution,
+    pool=[...allA,...queue].filter(e=>e.type==='saving'&&e.status!=='rejected'&&Number(e.amount)>0&&e.date&&!(String(e.id||'').startsWith('np')&&e.status!=='approved'));
+  fineMembers().forEach(m=>{
+    const j=m.joinedAt&&m.joinedAt.toDate?m.joinedAt.toDate():(m.createdAt&&m.createdAt.toDate?m.createdAt.toDate():null);
+    if(!j)return;
+    ezMonths(pool.filter(e=>e.uid===m.id),j,now).slice(0,-1).forEach(r=>{
+      if(r.covered>=r.req/2||r.key+'-01'<fineFrom)return;
+      const ref=r.key.slice(2,4)+r.key.slice(5,7);
+      out.push({id:k.prefix+m.id+ref,uid:m.id,kind:'late_contribution',amount:k.amount,ref,
+        summary:'Less than half the monthly saving recorded for '+r.key,
+        detail:'Auto-deducted from savings: '+k.label+' for '+r.key});
+    });
+  });
+  return out;
 }
 
 /* Candidates for fines that do not exist yet. Existing fine records (pending, approved or rejected) are skipped. */
@@ -143,5 +137,5 @@ function fineProposalsCard(){
  if(!isTreasurer())return '';
  if(!fineFromLoaded){fineFromLoaded=true;fineScheduleLoad().then(()=>render())}
  const rows=(fineProps||[]).map(c=>`<div class="row"><span><b>${esc((members[c.uid]||{}).name||c.uid)}</b><br><span class="s">${esc(FINE_KINDS[c.kind].label)} · ${esc(c.summary)}</span></span><b>${NF(c.amount)}</b></div>`).join('');
- return `<div class="card"><div class="admin-head"><div><h2>Fines due under the Rules</h2><p class="sub">${NF(FINE_KINDS.missed_meetings.amount)} for missing ${FINE_MISSED_TRIGGER} consecutive meetings. ${NF(FINE_KINDS.late_contribution.amount)} for a monthly contribution not deposited in the first ${CONTRIB_DEADLINE_DAY} days. Approved fines are deducted from the member\u2019s savings.</p></div></div>${fineErr?`<div class="msg">${esc(fineErr)}</div>`:''}${fineProps===null?'':(rows||'<p class="s">No new fines are due.</p>')}<div class="fin-start"><label class="s">Fines counted from<input type="month" id="fineFromIn" min="2025-01" value="${fineFrom.slice(0,7)}"></label><button type="button" onclick="saveFineStart()">Save</button><p class="s">Currently counted from <b>${esc(fineFromLabel())}</b>. Choose an earlier month to charge fines for previous months; you still approve or reject each fine.</p></div><div class="fin-actions"><button ${fineBusy?'disabled':''} onclick="loadFineProposals()">${fineBusy?'Checking\u2026':'Check for fines due'}</button>${fineProps&&fineProps.length?`<button class="p" onclick="createFineEntries()">Create ${fineProps.length} pending fine(s)</button>`:''}</div></div>`;
+ return `<div class="card"><div class="admin-head"><div><h2>Fines due under the Rules</h2><p class="sub">${NF(FINE_KINDS.missed_meetings.amount)} for missing ${FINE_MISSED_TRIGGER} consecutive meetings. ${NF(FINE_KINDS.late_contribution.amount)} for each month with less than half the monthly saving. Approved fines are deducted from the member\u2019s savings.</p></div></div>${fineErr?`<div class="msg">${esc(fineErr)}</div>`:''}${fineProps===null?'':(rows||'<p class="s">No new fines are due.</p>')}<div class="fin-start"><label class="s">Fines counted from<input type="month" id="fineFromIn" min="2025-01" value="${fineFrom.slice(0,7)}"></label><button type="button" onclick="saveFineStart()">Save</button><p class="s">Currently counted from <b>${esc(fineFromLabel())}</b>. Choose an earlier month to charge fines for previous months; you still approve or reject each fine.</p></div><div class="fin-actions"><button ${fineBusy?'disabled':''} onclick="loadFineProposals()">${fineBusy?'Checking\u2026':'Check for fines due'}</button>${fineProps&&fineProps.length?`<button class="p" onclick="createFineEntries()">Create ${fineProps.length} pending fine(s)</button>`:''}</div></div>`;
 }

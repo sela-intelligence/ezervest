@@ -142,7 +142,7 @@ const csvl=v=>String(v||'').split(',').map(x=>x.trim().slice(0,40)).filter(Boole
 const ovl=(a,b)=>(a||[]).filter(x=>(b||[]).some(y=>y.toLowerCase()===x.toLowerCase())).length;
 
 const AI={saving:'💰',subscription:'🧾',share:'📈',fine:'⚠️',dividend:'🎁'},byName=(a,b)=>a.name.localeCompare(b.name),today=()=>ymd(new Date());
-const reqFor=(j,d)=>{if(!j)return 0;const mo=(d.getFullYear()-j.getFullYear())*12+d.getMonth()-j.getMonth();return mo<0?0:ezSave(mo)};
+const reqFor=(j,d)=>!j||d<ezStart(j)?0:ezCal(d);
 let gr=[],lf={u:'',t:'',m:''};
 const blank=()=>({u:'',t:'saving',d:today(),v:'',r:''});
 

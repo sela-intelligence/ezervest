@@ -268,7 +268,7 @@ function render(){
  // CORRECTED PERMISSION: NowPay is available to ordinary members, CFOs and Admins.
  const permitted=['askOffice','askThread','officeInbox','officeThread'].includes(tab)?true:tab==='nowpay'?true:tab==='aud'?true:(isLeader?(OVERVIEW_TABS.has(tab)||groups.some(g=>g.items.some(x=>x[0]===tab))):MEMBER_ONLY_TABS.has(tab));
 
- const content=tab==='menu'?menuPage(navGroups):tab.startsWith('of_')?officeDeskPage(tab.slice(3)):(permitted?((routes[tab]||home)()):`<div class="workspace-page">${workspacePageIntro('ACCESS CONTROL','Page unavailable','This page is not included in the permissions assigned to your role. Use the navigation to open an authorised member feature.')}<div class="workspace-empty">Access to this destination is not available for your account.</div></div>`);
+ const content=tab==='menu'?menuPage(navGroups):tab.startsWith('of_')?officeDeskPage(tab.slice(3)):(permitted?(companyFundsCard(tab)+(routes[tab]||home)()):`<div class="workspace-page">${workspacePageIntro('ACCESS CONTROL','Page unavailable','This page is not included in the permissions assigned to your role. Use the navigation to open an authorised member feature.')}<div class="workspace-empty">Access to this destination is not available for your account.</div></div>`);
  show(`<div class="portal-layout"><section class="portal-main"><div class="portal-topbar"><div class="portal-brand"><img src="logo.jpg" alt="Ezervest"><span class="portal-brand-copy"><b>Ezervest</b><small>Digital Twin</small></span></div><div class="top-user header-actions">${typeof topMsgBtn==='function'?topMsgBtn():''}<button type="button" class="menu-toggle" aria-label="Open menu" id="workspaceMenuTrigger" aria-expanded="false" aria-controls="workspaceSidebar" onclick="toggleWorkspaceDrawer(true)"><span class="hamb">☰</span></button></div></div><div class="portal-content">${content}</div></section><div class="workspace-drawer-backdrop" id="workspaceBackdrop" aria-hidden="true" onclick="toggleWorkspaceDrawer(false)"></div>${sidebarMarkup(navGroups)}${bottomNav()}</div>`);
  /* Officer workspace pages get the shared office design (css/office.css); member pages do not. */
  if(isLeader&&!EZ_MEMBER_PAGES.has(tab))document.querySelector('.portal-content').classList.add('office');
@@ -300,12 +300,27 @@ function waShare(text){const url='https://wa.me/?text='+encodeURIComponent(Strin
 
 /* EXPECTED CONTRIBUTIONS. Change the rules here only. */
 const EZ_SUB_FIRST_YEAR=2026;
-const ezSave=m=>Math.min(50000,10000*(Math.floor(m/6)+1));
+const ezSave=m=>Math.min(50000,5000*(Math.floor(m/6)+1));
 const ezSub=d=>Math.min(25000,5000*Math.max(1,d.getFullYear()-EZ_SUB_FIRST_YEAR+1));
-/* All months since joining against all savings paid, so instalments add up and extra carries forward. */
+const isCompany=m=>!!m&&(m.email||'').trim().toLowerCase()==='ezervest@gmail.com';
+const ezCal=d=>ezSave(Math.max(0,(d.getFullYear()-2026)*12+d.getMonth()-6));
+const ezStart=j=>new Date(j.getFullYear(),j.getMonth()+(j.getDate()>1?1:0),1);
+/* Each calendar month stands alone. Extra money is carried forward and only protects against a fine. */
+function ezMonths(A,j,n=new Date()){
+  const out=[],d=ezStart(j),S=A.filter(e=>e.type==='saving'&&e.date);
+  let credit=0;
+  for(let i=0;ym(d)<=ym(n)&&i<600;i++){
+    const key=ym(d),req=ezCal(d),
+      paid=S.filter(e=>{const m=e.date.slice(0,7);return i?m===key:m<=key}).reduce((v,e)=>v+(Number(e.amount)||0),0);
+    const used=key<ym(n)&&paid<req/2?Math.min(credit,req-paid):0;
+    credit+=Math.max(0,paid-req)-used;
+    out.push({key,req,left:Math.max(0,req-paid),covered:paid+used,ahead:credit});
+    d.setMonth(d.getMonth()+1);
+  }
+  return out;
+}
 function ezDue(A,j,n=new Date()){
-  const months=Math.max(0,(n.getFullYear()-j.getFullYear())*12+n.getMonth()-j.getMonth());
-  let expected=0;for(let k=0;k<=months;k++)expected+=ezSave(k);
-  const paid=A.filter(e=>e.type==='saving').reduce((v,e)=>v+(Number(e.amount)||0),0);
-  return {month:ezSave(months),expected,paid,left:Math.max(0,expected-paid),ahead:Math.max(0,paid-expected)};
+  if(typeof me!=='undefined'&&isCompany(me))return {month:0,left:0,ahead:0};
+  const r=ezMonths(A,j,n).pop()||{req:ezCal(n),left:0,ahead:0};
+  return {month:r.req,left:r.left,ahead:r.ahead};
 }

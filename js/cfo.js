@@ -592,6 +592,7 @@ function cfoAccountsPage(){
  ${uid?`<section class="cfa-stat-grid" aria-label="Member financial summary">
   <article class="cfa-stat"><span class="cfa-stat-icon cfa-blue">S</span><div><small>APPROVED SAVINGS</small><strong>${NF(sum('saving'))}</strong><em>UGX</em></div></article>
   <article class="cfa-stat"><span class="cfa-stat-icon cfa-gold">₊</span><div><small>APPROVED SUBSCRIPTIONS</small><strong>${NF(sum('subscription'))}</strong><em>UGX</em></div></article>
+  <article class="cfa-stat"><span class="cfa-stat-icon cfa-gold">₊</span><div><small>EZERVEST GLOBAL · SUBSCRIPTIONS + FINES</small><strong>${NF(sum('subscription')+sum('fine'))}</strong><em>UGX</em></div></article>
   <article class="cfa-stat"><span class="cfa-stat-icon cfa-green">◇</span><div><small>SHARE UNITS</small><strong>${Number(sum('share')).toLocaleString('en-US')}</strong><em>Approved units</em></div></article>
  </section>`:''}
  <section class="card cfo-panel cfa-panel cfa-records">

@@ -325,8 +325,8 @@ function cmBot(st,shares,d){
 /* Month by month from joining: true = savings covered everything due to that month (ezSave rule), false = a break, null = this month still open. */
 function cmPaid(A,k){
  const j=me&&me.joinedAt&&me.joinedAt.toDate?me.joinedAt.toDate():null;if(!j)return null;
- const out=[];let due=0,d=new Date(j.getFullYear(),j.getMonth(),1);
- for(let i=0;ym(d)<=k&&i<600;i++){due+=ezSave(i);const key=ym(d),paid=A.filter(e=>e.type==='saving'&&(e.date||'').slice(0,7)<=key).reduce((v,e)=>v+(Number(e.amount)||0),0);out.push(paid>=due?true:key===ym(new Date())?null:false);d.setMonth(d.getMonth()+1)}
+ const out=[];let due=0,d=ezStart(j);
+ for(let i=0;ym(d)<=k&&i<600;i++){due+=ezCal(d);const key=ym(d),paid=A.filter(e=>e.type==='saving'&&(e.date||'').slice(0,7)<=key).reduce((v,e)=>v+(Number(e.amount)||0),0);out.push(paid>=due?true:key===ym(new Date())?null:false);d.setMonth(d.getMonth()+1)}
  return out;
 }
 const cmBotData=(A,k,c)=>({paid:cmPaid(A,k),divTot:A.filter(e=>e.type==='dividend'&&(e.date||'').slice(0,7)<=k).reduce((v,e)=>v+(Number(e.amount)||0),0),svM:c.svM,rd:c.rd,att:c.att,svNow:A.some(e=>e.type==='saving'&&(e.date||'').slice(0,7)===k),rdNow:A.some(e=>e.type==='reading'&&(e.date||'').slice(0,7)===k)});

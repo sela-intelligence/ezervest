@@ -85,13 +85,13 @@ function nbReminders(){
  if(!me||me.status!=='active')return [];
  const now=new Date(),A=mine.filter(e=>e.status==='approved'),out=[],mon=now.toLocaleDateString('en-GB',{month:'long',year:'numeric'}),day=ymd(now);
  const push=(o)=>out.push({tone:'reminder',dismissible:true,rank:2,t:0,when:'',action:null,...o});
- if(me.joinedAt&&me.joinedAt.toDate){
-  const months=Math.max(0,Math.floor((now-me.joinedAt.toDate())/2629800000)),req=ezSave(months),
+ if(me.joinedAt&&me.joinedAt.toDate&&!isCompany(me)){
+  const months=Math.max(0,Math.floor((now-me.joinedAt.toDate())/2629800000)),req=ezCal(now),
    paid=A.filter(e=>e.type==='saving'&&e.date&&e.date.startsWith(ym(now))).reduce((v,e)=>v+(Number(e.amount)||0),0),due=ezDue(A,me.joinedAt.toDate(),now).left;
   if(due>0)push({id:'rem-saving-'+ym(now),kind:'saving',label:'REMINDER · SAVINGS',title:'Monthly saving due',body:'Your savings up to '+mon+' are not complete yet. You can pay in instalments.\n- Still to save: **'+NF(due)+'**\n- Approved this month: '+NF(paid),action:['Open NowPay','nowpay']});
-  const yrs=Math.floor(((now-me.joinedAt.toDate())/2629800000)/12),j=me.joinedAt.toDate(),st=new Date(j.getFullYear()+yrs,j.getMonth(),j.getDate()),en=new Date(j.getFullYear()+yrs+1,j.getMonth(),j.getDate()),need=ezSub(st),
-   sp=A.filter(e=>e.type==='subscription'&&(yrs===0||e.date>=ymd(st))&&e.date<ymd(en)).reduce((v,e)=>v+(Number(e.amount)||0),0);
-  if(sp<need)push({id:'rem-sub-'+yrs+'-'+day,kind:'subscription',label:'REMINDER · SUBSCRIPTION',title:'Annual subscription',body:'Your subscription for this membership year is not complete.\n- Still due: **'+NF(need-sp)+'**\nDeadline: '+nbFmt(en),action:['Open NowPay','nowpay']});
+  const yrs=Math.floor(((now-me.joinedAt.toDate())/2629800000)/12),j=me.joinedAt.toDate(),st=new Date(new Date().getFullYear(),0,1),en=new Date(st.getFullYear()+1,0,1),need=ezSub(st),
+   sp=A.filter(e=>e.type==='subscription'&&(j.getFullYear()===st.getFullYear()||e.date>=ymd(st))&&e.date<ymd(en)).reduce((v,e)=>v+(Number(e.amount)||0),0);
+  if(sp<need)push({id:'rem-sub-'+yrs+'-'+day,kind:'subscription',label:'REMINDER · SUBSCRIPTION',title:'Annual subscription',body:'Your subscription for this year is not complete.\n- Still due: **'+NF(need-sp)+'**\nDeadline: '+nbFmt(new Date(st.getFullYear(),11,31)),action:['Open NowPay','nowpay']});
  }
  /* Fines: the system has no "fine owed" ledger, so this flags an unexcused absence (no accepted apology) from this or last month
     that has no fine record yet. The CFO decides whether a fine applies and records it. */
