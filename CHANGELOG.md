@@ -1,5 +1,11 @@
 # Changelog
 
+## EzerPage (2027-01-02)
+- Dark theme by default across website, portal and EzerPage, with a light switch.
+- Redesigned list layout and icon, full text controls, PDF download.
+- Rich text formatting in notes.
+- Notes app for all members (offline), password-locked private notes, Officer Record, and an opening choice. Deploy firestore.rules.
+
 ## v29.60 (2027-01-02) - Subscription carry-over
 - Members on the portal by 2 January 2027 are next asked for a subscription in 2028. The 2026 subscription (UGX 5,000) covers 2027; anyone who has not paid it still owes it.
 - People joining from 3 January 2027 pay the 2027 rate as before. No rules change.

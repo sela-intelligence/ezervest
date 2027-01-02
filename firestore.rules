@@ -1,6 +1,25 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    // EzerPage Officer Record: officers read and reply; entries cannot be edited or deleted.
+    function ezOfficer() {
+      return isAdmin() || (active() && role() in ['cfo', 'secretary', 'auditor', 'cio'])
+        || sits('chair') || sits('vice') || sits('research') || sits('assets') || sits('ventures') || sits('hr') || sits('calls');
+    }
+    match /officerRecords/{id} {
+      allow read: if ezOfficer();
+      allow create: if ezOfficer() && request.resource.data.uid == request.auth.uid && request.resource.data.name == mname()
+        && request.resource.data.status == 'open' && request.resource.data.replies == [];
+      allow update: if ezOfficer() && (
+        (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status']) && resource.data.uid == request.auth.uid
+          && request.resource.data.status in ['open', 'answered'])
+        || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['replies'])
+          && request.resource.data.replies.size() == resource.data.replies.size() + 1
+          && (resource.data.replies.size() == 0 || request.resource.data.replies[0:resource.data.replies.size()] == resource.data.replies)
+          && request.resource.data.replies[resource.data.replies.size()].uid == request.auth.uid
+          && request.resource.data.replies[resource.data.replies.size()].name == mname()));
+    }
+
     function signedIn() {
       return request.auth != null;
     }

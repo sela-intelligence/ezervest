@@ -1,0 +1,24 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>EzerPage</title><link rel="manifest" href="ezerpage.webmanifest"><link rel="icon" href="ezerpage-icon.svg"><meta name="theme-color" content="#f6f7fb">
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--ink:#101a36;--soft:#6a7390;--brand:#2147b8;--line:#e7e9f2;color-scheme:light}
+body.dark{--bg:#0c1020;--card:#171d31;--ink:#eef1fb;--soft:#99a2c0;--brand:#6f91ff;--line:#262e49;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif;padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+header{display:flex;gap:10px;align-items:center;max-width:720px;margin:auto;padding:calc(14px + env(safe-area-inset-top)) 18px 6px}header img{width:42px;height:42px}h1{margin:0;font-size:24px;letter-spacing:-.02em;flex:1;line-height:1.1}header small{display:block;font-size:12px;font-weight:500;color:var(--soft)}
+main{max-width:720px;margin:auto;padding:10px 16px}
+button,input,select{font:inherit;color:inherit;border:1px solid var(--line);background:var(--card);border-radius:14px;padding:9px 13px}button{cursor:pointer;min-height:42px}header button,header a{border:0;color:var(--brand);background:none;text-decoration:none;font-weight:600;padding:8px}
+.pri{background:var(--brand);color:#fff;border:0;font-weight:700}.on{color:var(--brand);font-weight:700;background:color-mix(in srgb,var(--brand) 13%,var(--card));border-color:transparent}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center}input[type=search]{width:100%;padding:13px 16px;margin-bottom:12px}
+.list{background:var(--card);border-radius:20px;overflow:hidden}.note{display:flex;gap:14px;width:100%;text-align:left;border:0;border-radius:0;border-bottom:1px solid var(--line);padding:15px}.note i{flex:none;width:12px;height:12px;border-radius:50%;background:var(--c);margin-top:6px}.note span{flex:1;min-width:0}.note b,.note em{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.note em{font-style:normal;font-size:14px;color:var(--soft)}.note small{color:var(--soft);font-size:12px}
+.go{display:block;text-align:center;text-decoration:none;font-weight:800;padding:15px;margin-bottom:12px;border-radius:999px;background:#f3cb6a;color:#041a4b}.fab{position:fixed;right:18px;bottom:calc(92px + env(safe-area-inset-bottom));border-radius:999px;padding:15px 22px;box-shadow:0 8px 24px #2147b855}
+.box{background:var(--card);border-radius:20px;padding:20px;margin-bottom:12px;overflow-wrap:anywhere;white-space:pre-line}.box input{width:100%;margin:6px 0}
+#title{width:100%;border:0;background:none;font-size:26px;font-weight:750;padding:4px 2px;margin-bottom:8px}
+#fmt{position:sticky;top:env(safe-area-inset-top);background:var(--bg);padding:6px 0;z-index:2}#fmt div{display:flex;gap:6px;overflow-x:auto;padding:3px 0}#fmt button,#fmt select,#fmt label{flex:none;min-width:42px}#fmt label{display:flex;gap:4px;align-items:center;font-size:14px}#fmt input{width:30px;height:32px;padding:2px}
+.page{background:var(--card);border-radius:20px;padding:24px 20px;min-height:52vh;overflow-wrap:anywhere}.page p,.page div{margin:0 0 .35em}.page h1,.page h2,.page h3{line-height:1.25;margin:.8em 0 .4em}.page h1{font-size:28px}.page h2{font-size:22px}.page h3{font-size:18px}.page ul,.page ol{padding-left:26px}.page blockquote{margin:10px 0;padding:10px 16px;border-radius:12px;background:#8090c022}mark,.page span[style*=background]{color:#101a36}mark{background:#ffe27a}
+details{margin:12px 0;color:var(--soft)}summary{cursor:pointer;padding:6px}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;gap:6px;justify-content:center;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line)}nav button{flex:1;max-width:220px;border:0}
+</style></head><body class="dark">
+<header><img src="ezerpage-icon.svg" alt=""><h1>EzerPage<small id="streak"></small></h1><button id="theme" aria-label="Dark mode">🌓</button><a href="portal.html#home">Portal</a></header>
+<main id="app">Opening your notes…</main>
+<nav><button data-tab="mine">My notes</button><button data-tab="vault">🔒 Private</button><button data-tab="record" id="recTab" hidden>Officer record</button></nav>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="js/ezerpage.js?v=5"></script></body></html>

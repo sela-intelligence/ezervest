@@ -1,6 +1,6 @@
 /* Ezervest service worker: (1) message alerts + "delivered" receipt, (2) offline copy of the portal.
    To force every device to rebuild its stored copy, change EZ_CACHE. */
-const EZ_CACHE = 'ez-offline-v10';
+const EZ_CACHE = 'ez-offline-v16';
 
 /* ---- 1) Push alerts. Wrapped so a failure here cannot stop offline mode. ---- */
 try {
@@ -59,7 +59,7 @@ self.addEventListener('install', e => e.waitUntil((async () => {
   const html = await page.clone().text();
   await keep(cache, 'portal.html', page);
   const assets = [...html.matchAll(/<(?:script[^>]*\ssrc|link[^>]*\shref)="([^"]+)"/g)].map(m => m[1]);
-  await Promise.all(['index.html', 'roe.html', 'logo.jpg', 'icon-192.png', 'icon-512.png', 'manifest.webmanifest', ...assets]
+  await Promise.all(['ezerpage.html', 'js/ezerpage.js?v=5', 'js/theme.js?v=1', 'ezerpage-icon.svg', 'ezerpage.webmanifest', 'ezerpage-192.png', 'ezerpage-512.png', 'index.html', 'roe.html', 'logo.jpg', 'icon-192.png', 'icon-512.png', 'manifest.webmanifest', ...assets]
     .map(async u => { try { await keep(cache, u, await fetch(u)); } catch (x) {} }));
 })()));
 
